@@ -385,3 +385,20 @@ Owner confirms **Wi-Fi works normally in Android on this unit**. That falsifies 
 earlier "unit-level hardware defect" conclusion derived from `FAULT_IND 0x801A`
 lines shared with stock Android. Bluetooth and analog audio are now proven working
 (A2DP to a speaker audible, 3.5 mm audible at Master 134 = Android parity).
+
+## 2026-12-02 — Wi-Fi: наблюдатель исправлен, скан завершается, но BSS ноль
+
+Дефект пробника (атрибуты SCAN_SSIDS=7/KEY_DATA, SCAN_FREQUENCIES=118, нет подписки на
+multicast scan) подтверждён по `include/uapi/linux/nl80211.h`: реальные значения 45 и 44,
+группа `scan` id=3. Исправленный `wscan_full.c` показывает штатное завершение:
+`EVT TRIGGER_SCAN` -> `ACK err=0` -> `EVT NEW_SCAN_RESULTS`, `total events=2`.
+`GET_SCAN` сразу после: `DONE, bss=0`.
+
+То есть гипотеза H2 плана `plans/2026-12-02-wifi-association.md` подтверждена измерением:
+скан доходит до конца и возвращает ноль BSS. Все прежние выводы «скан висит/не доходит до
+драйвера/прошивка мертва» — артефакты наблюдателя и отозваны.
+
+Следующее по плану: получить `MLME_ADD_SCAN_CFM`/`MLME_SCAN_IND` через hip4 sampler.
+Sampler включён (`hip4_sampler_enable=Y`), узлы `/sys/devices/virtual/hip4_sampler/*` и
+char-устройство 244:0 существуют, но чтение отдаёт 0 байт — нужен правильный reader
+(проверить, не требует ли sampler `hip4_sampler_start_stop_q`/`bot` активации).
