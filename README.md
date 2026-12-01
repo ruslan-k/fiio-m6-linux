@@ -6,11 +6,11 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM, so returning to stock Android 1.0.4 is a reboot.
 
 Status: **audio silent; Wi-Fi association fails with firmware PHY/MLME errors.**
-See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test gates and acceptance criteria. The observations below are measured on the device; causal interpretations are hypotheses unless explicitly verified.
+See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test gates and acceptance criteria. The [audio/Wi-Fi diagnostic procedures](AUDIO-WIFI-FIX-PLAN.md) supplement it with concrete commands, register targets, channel test matrix and decision gates; retain the main plan's HCF cold-boot check and stricter acceptance criteria. The observations below are measured on the device; causal interpretations are hypotheses unless explicitly verified.
 
 ### Latest findings (update 2)
 
-**Wi-Fi — a real defect was found and fixed; a second one blocks association.**
+**Wi-Fi — the missing MIB defect was corrected experimentally; association still fails.**
 - `scsc_mx` reads its MIB from `/system/etc/wifi/wlan.hcf`; the file was absent
   from the RAM-rootfs view (only `mx140.bin` / `mx140_t.bin` were there).
   Staging the stock `wlan.hcf` (2348 B, sha256
@@ -27,22 +27,22 @@ See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test g
   `mx140_request_file: vfs_stat() failed for /system/etc/wifi/mx140/conf/wlan/platform.txt`
   and `slsi_print_platform_id: Platform ID file NOT found`. `platform.txt`,
   `localmib.hcf` and `conf/wlan/mac.txt` are absent from the image *and* from
-  the OTA zip — they are not shipped by FiiO at all.
+  the OTA zip; whether stock generates or needs them at runtime remains unverified.
 - EFS MAC is picked up correctly (`slsi_get_hw_mac_address: MAC address loaded
   from /efs/wifi/.mac.info`), so identity is not the problem.
 
-**Audio — the codec is answering; the vendor routing is not.**
+**Audio — regmap bypass suggests live access; physical transport and routing remain unresolved.**
 - `/sys/kernel/debug/regmap/4-0048-codec_es9018_regmap/registers` is readable and
-  with `cache_bypass=1` it shows *live* register values. Idle: `00:00 01:80
+  with `cache_bypass=1` it reports values consistent with live reads (physical bus transactions not independently confirmed). Idle: `00:00 01:80
   02:18 03:10 04:00 05:68 06:4a 07:83 08:88 09:22 0a:02 0b:02 0c:5a 0d:40 0e:8a
   0f:50`. While a stream is RUNNING register `07` goes `0x83 -> 0x80` and returns
   to `0x83` after stop; register `0e` goes `0x8a -> 0x09`.
 - A parallel raw read through `/dev/i2c-4` (address 0x48) returns `ENXIO` for
   every register even while regmap serves values. The reason is unresolved;
   this does not prove a dead chip. Prefer driver-owned regmap reads.
-- `out_sel` writes during a running stream do not reach the driver at all (no new
-  `OUT MUX` line in dmesg); before the first PCM open they only change
-  `line_out_flags`.
+- `out_sel` writes during a running stream produce no new `OUT MUX` line in
+  dmesg; before the first PCM open they change `line_out_flags`. Neither
+  observation establishes physical mux state.
 - `h2w` reports `state=1` (headset inserted), yet no headset event is ever
   logged. Whether this prevents analog routing remains unknown.
 
@@ -106,8 +106,8 @@ es9018q2c-aif: can't set tristate -22
 Readings that matter:
 
 1. **Codec register state changes during playback.** The cached volume/amp
-   messages alone do not establish physical I2C access; update 2 adds live
-   regmap readbacks.
+   messages alone do not establish physical I2C access; update 2 adds cache-bypass
+   readbacks that suggest live access.
 2. **The driver logs AM_OUT.** The actual hardware mux state and whether
    AM_OUT is the correct headphone route are not established; compare stock playback.
 3. **`line_out_flags` is writable from userspace** through the codec's debug
@@ -142,7 +142,7 @@ Master=80,80 default. DAC_AMP_POWER_TEST, CH1 Mixer En, DOUT Select default 0/DM
 `Speaker Volume`, `Headphone Volume`, `Line Out` controls from the stock
 `mixer_paths.xml` **do not exist** on this ASoC card.
 
-### Facts already ruled out (reversible A/B, each restored)
+### Previous changes without a verified audio fix (reversible A/B, each restored)
 
 | Change | Result |
 |---|---|
@@ -205,6 +205,8 @@ player/src/audio/output/      # ALSA output path
 player/src/network/wifi/      # wpa_ctrl wrapper (abstract socket reply fix)
 player/scripts/device/        # m6_chroot sandbox, launch helpers
 player/tests/                 # test_fiio_m6.py, test_m6_boot_image.py, test_wifi_ctrl.py
+BRINGUP-PLAN.md              # primary recovery plan
+AUDIO-WIFI-FIX-PLAN.md        # supplemental diagnostic procedures
 DECON-ANIMATION.md            # display pipeline notes
 BUILDROOT-STAGE-FROZEN.md     # frozen cross toolchain stage
 ```
