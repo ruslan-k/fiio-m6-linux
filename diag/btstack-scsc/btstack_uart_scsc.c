@@ -11,6 +11,7 @@
 #include "btstack_run_loop.h"
 #include "btstack_debug.h"
 
+
 static btstack_data_source_t ds;
 static void (*block_received)(void);
 static void (*block_sent)(void);
@@ -57,8 +58,11 @@ static void process_write(btstack_data_source_t *d)
 
 static void process(btstack_data_source_t *d, btstack_data_source_callback_type_t type)
 {
-    if (type == DATA_SOURCE_CALLBACK_WRITE) process_write(d);
-    else                                    scsc_receive_block(NULL, 0);
+    if (type == DATA_SOURCE_CALLBACK_WRITE) {
+        process_write(d);
+    } else if (!tx_len && block_received) {
+        block_received();   /* flush: hand h4 whatever arrived (was a spin on len=0) */
+    }
 }
 
 static int scsc_open(void)
@@ -107,6 +111,7 @@ static void scsc_receive_block(uint8_t *buf, uint16_t len)
         btstack_run_loop_enable_data_source_callbacks(&ds, DATA_SOURCE_CALLBACK_READ);
         return;
     }
+    if (buf == NULL) return;   /* h4 re-asks on the next readable event */
     memcpy(buf, sx_buf, len);
     if (sx_len > len) {
         memmove(sx_buf, sx_buf + len, sx_len - len);

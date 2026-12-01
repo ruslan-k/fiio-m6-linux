@@ -74,6 +74,30 @@ SCSC_RX 2 040e              <- Command Complete follows
 outgoing path and the fragment reassembly are now correct, and the remaining work
 is the event → substate transition for the Read Local Version Command Complete.
 
+## Root cause of the stall: the fd flush called `receive_block(NULL, 0)`
+A run-loop spin was hiding everything else: every readable event called
+`scsc_receive_block(NULL, 0)`, which returned immediately, leaving h4's
+`bytes_to_read` untouched. The stack was burning CPU in `R` state (95 124 calls in
+4 s) and never handed the driver bytes to h4, so only the Reset got through by
+accident of the timer path.
+
+Fixed by flushing through h4's own callback:
+
+```c
+} else if (!tx_len && block_received) {
+    block_received();   /* hand h4 whatever arrived; was a spin on len=0 */
+}
+```
+
+With the flush, the full sequence runs every time (3/3 runs):
+
+```
+SCSC_TX 4 01030c00  Reset
+SCSC_RX 2 040e / 04 / 0103 / 0c0004 / 0e / 04 / 0103   Command Status
+SCSC_TX 4 01011000  Read Local Version (0x1001)
+SCSC_RX 2 040e                                          Command Complete
+```
+
 ## Next
 Trace `hci_initializing_event_handler_command_completed` for opcode `0x1001`
 (the `last_cmd_opcode` compare) and, if it matches, why
