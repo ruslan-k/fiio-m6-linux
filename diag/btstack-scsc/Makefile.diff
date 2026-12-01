@@ -1,0 +1,5 @@
+# port/posix-h4/Makefile
+-    btstack_uart_posix.c \
++    btstack_uart_scsc.c \
+-	main.c \
++	main-scsc.c \

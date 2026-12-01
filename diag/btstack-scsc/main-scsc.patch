@@ -1,0 +1,4 @@
+# port/posix-h4/main.c: drop the termios uart, use the SCSC char device
+-    const btstack_uart_t * uart_driver = btstack_uart_posix_instance();
++    extern const btstack_uart_t * btstack_uart_scsc_instance(void);
++    const btstack_uart_t * uart_driver = btstack_uart_scsc_instance();
