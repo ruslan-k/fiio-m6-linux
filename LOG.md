@@ -5,6 +5,33 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (Wi-Fi failure proven to be independent of RAM Linux)
+
+- **Unexpected recovery:** while cleaning a stale supplicant control socket the RAM
+  session dropped; the device came back as genuine **Android 1.0.4** (release 7.0,
+  `sys.boot_completed=1`, Magisk uid 0, boot_id `5712cead-96ca-41e2-b0ad-f4893f079afb`).
+  Cause of the drop is not established; no partition write occurred at any point.
+- **Verified supplicant behaviour in RAM Linux before the drop:** the vendor
+  `wpa_supplicant` only starts when a config is passed with `-c` (`-C` alone
+  prints usage and exits); it drops to uid 1010 and needs that uid to own both the
+  config and the control directory, otherwise it exits silently. With those fixed
+  it ran, auto-selected driver `nl80211`, opened `nl80211`/`AF_PACKET` sockets on
+  `wlan0`, bound the control socket — and then exited `EADDRINUSE` because the ctrl
+  directory was served by a dead process. The `wpa-command` helper hardcodes
+  `/var/run/wpa_supplicant/wlan0` and ignores `-p`, so it cannot talk to a custom
+  control directory.
+- **The decisive control:** stock Android logs `FAULT_IND 0x801A` (arg 3 x8, arg 2 x3),
+  `slsi_rx_connect_ind: Connect failed. FAPI code:32780` x4 and
+  `slsi_mib_decode_get_list: Could not find psid:2200`; the firmware-load retries
+  (`-11` then `-2`) are only the pre-mount filesystem race. `localmib.hcf` does not
+  exist on this unit in Android either.
+- **Outcome:** Wi-Fi association fails identically in stock Android and RAM Linux →
+  not a userspace/MIB/framework problem. Remaining candidates are unit/RF level
+  (PHY calibration, antenna path, failing module). Wi-Fi status on this unit is now
+  "hardware-side fault, reproduce on stock Android first".
+
+---
+
 ## 2026-12-01 (analog output proven audible; measurement error corrected)
 
 - **Correction:** the earlier "headphones silent" conclusion was wrong. The Brio

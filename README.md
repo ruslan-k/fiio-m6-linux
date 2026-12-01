@@ -9,6 +9,20 @@ ADB reboot request alone is not proof that a restart occurred.
 Status: **analog audio verified audible (quiet; loudness parity open); Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
+### Wi-Fi failure reproduced on stock Android (2026-12-01, 16:28 UTC)
+
+The RAM session died during a supplicant experiment and the device returned to
+**genuine Android 1.0.4** on its own. That gave the control we needed: stock
+Android logs the **same** `FAULT_IND |cpu PHY|id 0x801A|arg 3` burst and the same
+`slsi_rx_connect_ind: Connect failed. FAPI code:32780` when `wpa_supplicant`
+associates. Fault census in one Android boot: `0x801A/arg 3` x8, `0x801A/arg 2` x3,
+`0xC031` x1, `0x0053` x1; the optional `localmib.hcf` is simply absent on this unit.
+
+Conclusion: **the Wi-Fi failure is not caused by RAM Linux, our MIB overlay or the
+missing framework.** Remaining candidates are unit/RF-level (PHY calibration,
+antenna path, failing radio module) and cannot be resolved by more userspace work.
+Details: [stock Android Wi-Fi fault](docs/wifi-phy-fault-on-stock-android.md).
+
 ### Analog output measured (2026-12-01, evening)
 
 The 3.5 mm jack **does produce audible sound** from the RAM Linux image. Earlier
