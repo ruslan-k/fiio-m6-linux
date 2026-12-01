@@ -5,8 +5,8 @@ Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 partitions are never flashed; the image is staged over fastboot and boots into
 RAM, so returning to stock Android 1.0.4 is a reboot.
 
-Status: **audio silent, Wi-Fi association rejected by firmware.**
-Everything below is measured on the device, not inferred.
+Status: **audio silent; Wi-Fi association fails with firmware PHY/MLME errors.**
+See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test gates and acceptance criteria. The observations below are measured on the device; causal interpretations are hypotheses unless explicitly verified.
 
 ### Latest findings (update 2)
 
@@ -38,13 +38,13 @@ Everything below is measured on the device, not inferred.
   0f:50`. While a stream is RUNNING register `07` goes `0x83 -> 0x80` and returns
   to `0x83` after stop; register `0e` goes `0x8a -> 0x09`.
 - A parallel raw read through `/dev/i2c-4` (address 0x48) returns `ENXIO` for
-  every register even while regmap serves values — a race with the driver's own
-  transfers, not proof of a dead chip.
+  every register even while regmap serves values. The reason is unresolved;
+  this does not prove a dead chip. Prefer driver-owned regmap reads.
 - `out_sel` writes during a running stream do not reach the driver at all (no new
   `OUT MUX` line in dmesg); before the first PCM open they only change
   `line_out_flags`.
 - `h2w` reports `state=1` (headset inserted), yet no headset event is ever
-  logged — the vendor analog path is never switched to the jack.
+  logged. Whether this prevents analog routing remains unknown.
 
 
 ---
@@ -86,8 +86,8 @@ regmap_read cached amp 0x60
 LINK Ctrl:   -------------- POWER Enable !!!
 LINK Ctrl:   MCLK Enable  48 FS  IO 62 61
 LINK Ctrl:   ----HW Rest level High-------------
-LINK Ctrl:   OUT MUX Enable  AM_OUT          <-- wrong sink
-es9018_out_sel: line_out_flags == 0          <-- driver thinks no headphone
+LINK Ctrl:   OUT MUX Enable  AM_OUT          <-- route meaning unverified
+es9018_out_sel: line_out_flags == 0          <-- flag state
 Enter::es9018_mute----969--mute=0
 [es9018] Trigger CMD SNDRV_PCM_TRIGGER_START
 config_setup: bfs=64
@@ -105,25 +105,28 @@ es9018q2c-aif: can't set tristate -22
 
 Readings that matter:
 
-1. **The codec is alive and controlled over I2C.** `regmap_read cached vol 80`
-   and `cached amp 0x60` mirror `Master Playback Volume` / `DAC_AMP_POWER_TEST`.
-2. **The DAC sink is AM_OUT, not LINE_OUT.** `OUT MUX Enable AM_OUT` is the mux
-   selection actually programmed; `es9018_out_sel: line_out_flags == 0` follows it.
+1. **Codec register state changes during playback.** The cached volume/amp
+   messages alone do not establish physical I2C access; update 2 adds live
+   regmap readbacks.
+2. **The driver logs AM_OUT.** The actual hardware mux state and whether
+   AM_OUT is the correct headphone route are not established; compare stock playback.
 3. **`line_out_flags` is writable from userspace** through the codec's debug
    attribute: `/sys/class/es9018/debug/out_sel` (0/1). Writing `1` changes the
    *flag* (`line_out_flags == 1` appears in dmesg) but `OUT MUX Enable` still
    logged `AM_OUT` on the next stream — the mux write path ignores it, or the
    value must be set before the link init and re-read is cached.
-4. **Headphone detection is not wired.** `h2w` switch reads `state=1`,
-   `enable=0`; nothing in `dmesg` logs a headset event. System firmware agreed
-   to the jack but this kernel path never sees it (`line_out_flags == 0`).
-5. **MCLK source is 90 316 796 Hz** (`p1_aud_pll`, `d1_dispaud_mi2s`), reported as
-   `RCLK_SRC=98303970Hz`, i.e. 256×48 kHz would need 12.288 MHz; 98.3 MHz / 8 = 12.29 MHz
-   is 8 % high. Non-integer relation to 44.1/48 kHz families.
+4. **Headphone event handling is unresolved.** `h2w` reads `state=1`,
+   `enable=0`; no headset event appears in dmesg. The relationship to
+   `line_out_flags` and physical routing needs a stock comparison.
+5. **The logged 48 kHz divider is correct.** `RCLK_SRC=98303970Hz PSR=8`
+   yields 12,287,996.25 Hz, versus 12,288,000 Hz expected at 256fs
+   (about -0.305 ppm). The separate `p1_aud_pll=90316796` reading needs a
+   clock-parent comparison; neither value proves a physical DAC MCLK signal.
 6. **`pxmxdx_oscclk_aud` never enables** (clk_enable_count 0 while streaming),
    yet FLL shutdown insists `MCLK1 is used for FLL1`, then fails `-EINVAL`.
-7. **`snd_soc_dai_set_tristate` returns `-EINVAL`** both on startup and shutdown,
-   i.e. the AIF DAI has no tristate callback — vendor patch expected one.
+7. **Tristate returns `-EINVAL`** on startup and shutdown. Published ASoC core
+   returns this when a callback is absent; a callback may also reject arguments.
+   The same distinction applies to FLL/PLL operations. Cause not yet confirmed.
 
 ### Amixer controls present on this board
 
@@ -152,8 +155,9 @@ Master=80,80 default. DAC_AMP_POWER_TEST, CH1 Mixer En, DOUT Select default 0/DM
 | `/sys/audio_bridge/debug` writes ("FPGA Bridge Enable", prefixed form) | `dmesg` accepts (`debug store get fw size NN`) but `fpga_en` stays `fpga not enabled`; attribute is read-only (`0444`) |
 | `/sys/audio_bridge/boot` write | returns 0, read stays `-EIO` |
 
-FPGA audio bridge (`FPGA_OEM_V1`) is the vendor DMA path for the DAC; it is
-disabled in this build and cannot be enabled from userspace.
+The FPGA audio bridge (`FPGA_OEM_V1`) reports disabled. Its role on the M6,
+activation interface and whether it is required for DAC playback remain unverified.
+Do not attempt arbitrary debug/boot writes.
 
 ### Microphone measurement harness
 
@@ -176,18 +180,19 @@ CTRL-EVENT-NETWORK-TEMP-DISABLED ... CONN_FAILED
 ```
 
 - AP: 2.4 GHz ch5, RSSI −26 dBm, WPA2.
-- `NL80211_CMD_GET_REG` → `NL80211_GLOBAL_COUNTRY=00` (no regulatory domain).
+- `NL80211_CMD_GET_REG` → `NL80211_GLOBAL_COUNTRY=00` (world regulatory domain; not by itself a fault).
 - `wpa_supplicant SET country GE` → same reject; unsupported overrides:
   `GET_NETWORK 0 disable_ht` returns `FAIL`.
 - Changing the interface MAC → same reject. Pinning BSSID → same reject.
 - Daemon restart, `ip link down/up`, EFS MAC re-applied → same reject.
-- Vendor symbols contain `mm_confirm_probe_req` and fault id `0x801A`, i.e. the
-  firmware drops the probe/association locally rather than the AP refusing.
+- Vendor strings contain `mm_confirm_probe_req`. Update 2 records actual FAPI
+  and PHY faults, but their precise meaning and the first failing over-the-air
+  stage remain unknown. Status 1 alone does not identify the origin.
 
-Untested hypotheses (in priority order): firmware RF calibration/`mx140`
-boot parameters sourced from a path this image does not mount; country/PHY
-capability mismatch; vendor supplicant expecting `nl80211` extensions absent
-in this vendor kernel build.
+The main HCF defect is confirmed and addressed experimentally (update 2).
+Remaining priorities: preserve the HCF load on cold boot; compare successful
+stock association with RAM failure over the air; inspect stock-specific PHY,
+firmware and WLAN initialization. See [BRINGUP-PLAN.md](BRINGUP-PLAN.md).
 
 ---
 
@@ -209,7 +214,7 @@ vendor toolchain are **not** in this repo — they are FiiO/Samsung firmware.
 
 ---
 
-## 5. What we need help with
+## 5. Open technical questions (see recovery plan)
 
 1. **Audio:** given `OUT MUX Enable AM_OUT` + `line_out_flags == 0` + MCLK at
    98 303 970 Hz and `pxmxdx_oscclk_aud` never enabled — what is the most likely
