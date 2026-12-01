@@ -41,8 +41,10 @@ headphone output has no valid positive-control measurement.
   Its saved network was not a usable positive control; the settings UI remained
   behind keyguard and the compositor capture was black (not physical-panel
   evidence). `adb reboot bootloader` returned to Android after a bounded wait.
-  At this checkpoint the device is on **stock Android**, not the hw9 RAM image.
-  Recovery entry/manual fastboot and physical audio setup are separate gates.
+  A subsequently approved `adb reboot recovery` removed the device from ADB;
+  bounded checks found neither ADB nor fastboot afterward. Its physical screen
+  and current boot mode are unverified. A screen photo is required before any
+  menu action; no installation, wipe or partition flash was requested.
 
 ### Reproducing the offline checks
 

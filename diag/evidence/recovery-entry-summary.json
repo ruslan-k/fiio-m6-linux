@@ -1,0 +1,85 @@
+{
+  "action": "user-approved recovery entry only; no install/wipe/flash commands",
+  "observation_count": 15,
+  "observations": [
+    {
+      "utc": "2026-12-01T10:41:46.636350+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:48.771990+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:50.906448+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:53.047244+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:55.184387+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:57.320035+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:41:59.452515+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:01.587721+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:03.725034+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:05.862409+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:07.998987+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:10.134820+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:12.264129+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:14.398866+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    },
+    {
+      "utc": "2026-12-01T10:42:16.533137+00:00",
+      "adb_target_present": false,
+      "fastboot_target_present": false
+    }
+  ],
+  "recognized_samsung_or_google_usb_seen": false,
+  "physical_screen_verified": false,
+  "stop_gate": "Need a physical screen photo before any recovery menu action",
+  "manufacturer_forced_restart_reference": "https://www.fiio.com/newsinfo/139036.html"
+}

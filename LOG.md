@@ -5,6 +5,28 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (approved recovery entry: physical-screen gate)
+
+- After publishing hw9 source/tests/evidence in `8c0d3d1`, read back all 17
+  changed files through GitHub; worktree clean. The clean test environment passed
+  39 offline tests without skips. This is not full firmware acceptance.
+- Reconfirmed stock Android 1.0.4, boot complete, shell UID 2000, no fastboot;
+  host Ethernet route and managed Wi-Fi restored, no test namespace/forward.
+- User explicitly approved recovery entry only and confirmed physical access.
+  No permission for installation, wipe or partition changes was requested or used.
+- Manufacturer recovery-from-freeze reference was checked before the mode change:
+  https://www.fiio.com/newsinfo/139036.html specifies Power + Play around 10 s.
+  This is a physical fallback, not an action executed remotely.
+- Executed only `adb -s 0000048df47627d4 reboot recovery`, exit 0. Fifteen bounded
+  observations from 10:41:46Z through 10:42:16Z found no ADB or fastboot target;
+  recognized Samsung/Google USB identifiers were absent from the final inventory.
+  Exit 0 proves the reboot request, not successful recovery/fastboot entry.
+- Current physical screen/boot mode is unknown. No menu selection, installation,
+  wipe, repeated reboot, raw framebuffer read or flash was attempted. Need a
+  photo of the device screen before selecting a safe return/bootloader item.
+- Sanitized transport observations: `diag/evidence/recovery-entry-summary.json`.
+  Full host USB inventory stays in private local evidence, not the public repo.
+
 ## 2026-12-01 (published-tree verification completed)
 
 - Reproduced the previous published-tree failure: its clock-compatibility test
