@@ -333,7 +333,10 @@ test -x "$W" || exit 1
 sleep 8
 "$W" SCAN_RESULTS
 "$W" STATUS
-"$W" ENABLE_NETWORK 0
+"$W" LIST_NETWORKS
+# STOP here unless scan succeeded and the sole network is disabled, id 0.
+# After manual verification, execute the next line separately:
+"$W" "ENABLE_NETWORK 0"
 ```
 Команда ENABLE_NETWORK 0 только если LIST_NETWORKS (проверить локально
 до enable) подтверждает единственный network id 0 и disabled state;
