@@ -5,6 +5,52 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (hw8: recovery harness and corrected evidence)
+
+This entry supersedes earlier path/causality claims; older entries remain as history.
+
+- **Guard:** source requests a reboot after 120 seconds unless a verified SSH
+  session writes `/run/m6-boot-accepted`. Accepted hw7 session survived beyond
+  500 seconds with the same kernel boot UUID. Repeated prior fastboot returns
+  are not evidence of a load-induced USB defect.
+- **MIB:** traced `mgt.c:631-634` into `mx140_file.c:120-130`. Actual input is
+  `/system/etc/wifi/mx140/conf/wlan/wlan.hcf`, already present on read-only stock
+  system; SHA-256 is `91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342`.
+  Removed flat `/system/etc/wifi/wlan.hcf` overlay. `platform.txt` is used for
+  a printed platform ID (`mgt.c`), not proof of missing RF calibration.
+- **RAM lifecycle:** mount `/run` and `/tmp` before staging files. Old Wi-Fi
+  factory MAC copy was independently equal to this unit's EFS source, so a bad
+  Wi-Fi MAC is not established by the mount-order finding.
+- **WPA:** package local ARM32 vendor libraries, loader, supplicant and static
+  control helpers into `/opt/m6-wpa`, stage them to `/run/m6-wpa` on every boot.
+  The packer rejects profiles, symlinks and non-ARM ELF; no PSK is bundled.
+- **Bluetooth:** node missing from `/dev` despite existing `scsc_h4_0` sysfs
+  class. Create it from `dev_t` (observed 246:0) and copy only this unit's own
+  EFS Bluetooth address into `/efs/bluetooth/bt_addr` in RAM. HCI/RF/pairing not
+  tested yet at this checkpoint; no Bluetooth success claimed.
+- **Offline:** four regression tests failed before changes; then boot suite
+  19/19, M6-pattern suite 33/33 (includes boot suite), WPA suite 1/1; no skips.
+- **Fresh hw8 boot:** strict SSH pin taken from a fresh successful ADB pull,
+  PID 1/image/cmdline checked, guard accepted at 34.51 s uptime. Runtime present
+  without manual restaging; packaged/staged supplicant SHA-256 both
+  `8a0ea67f5542c8915582e0e697293f73b835477e5e5d8170cdbe757456be3c5b`.
+  MIB payload 2340 bytes loads; Bluetooth device node and own address are present.
+- **Image:** RAM adapter SHA-256
+  `09a1250c5d11ed7695462f8dbf1280cf3a5bb6dd93a2aa1bf8867030fa19dc75`.
+- **PCAP reanalysis:** parsed radiotap + 802.11 address fields directly: old
+  capture has 393 packets (332 beacons, 45 probe requests, 16 probe responses),
+  zero frames mentioning the target address. Capture overlap with an actual
+  connect attempt and a positive RF capture control were not proved; do not
+  extrapolate to "M6 never transmits". Counts are not EAPOL/association proof.
+- **Audio corrections:** one early test had no fixture and PCM stayed closed.
+  Two valid tests reached RUNNING and changed 07/40, but 00/0e differed across
+  boots. Line 41 was register 0x28, not 0x2a. Zero amp-named gate count and a
+  nominal DAC lock bit do not prove either analog amplifier power or sample data.
+  The microphone recording was not proven synchronized; physical output remains
+  unverified, not conclusively disproved by that recording.
+- **Rollback:** boot preserved hw7 RAM adapter or reboot to stock. No partition
+  flashing, formatting, kernel rebuild or cross-unit calibration/IDs.
+
 ## 2026-12-01 (update 3)
 
 ### Audio

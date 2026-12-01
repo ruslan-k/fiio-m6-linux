@@ -1,0 +1,14 @@
+{
+  "artifact": "prior_ch5_capture",
+  "bytes": 145909,
+  "packets": 393,
+  "types_type_subtype": {
+    "0:8": 332,
+    "0:4": 45,
+    "0:5": 16
+  },
+  "target_frames_any_address": {},
+  "distinct_beacon_sources": 1,
+  "malformed": 0,
+  "caveat": "Old tcpdump output lacked -e; absence of printed MAC was not a valid no-TX test."
+}

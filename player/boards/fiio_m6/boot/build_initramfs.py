@@ -8,6 +8,7 @@ import json
 import pathlib
 import stat
 import struct
+import sys
 import tarfile
 import zipfile
 import zlib
@@ -15,6 +16,9 @@ import zlib
 HERE = pathlib.Path(__file__).resolve().parent
 OTA_SHA256 = '18aade002af1f2822c27fa3d55a76b980e628a864aceb0ada4c52b8977fece9c'
 ROOTFS_SHA256 = 'c43495b8d4d77a1d14669123a94cf441ab4b03b76b3a55346d29042d377565f1'
+
+sys.path.insert(0, str(HERE))
+from m6_system_overlay import load_stock_hcf  # noqa: E402
 
 
 
@@ -46,11 +50,35 @@ def usb_firmware_overlay(root):
             raise ValueError('firmware overlay must not contain symlinks')
         if path.is_dir():
             continue
+        if relative == 'mx140/conf/wlan/wlan.hcf':
+            # mgt.c adds wlan/ and mx140_file_request_conf adds variant/conf/.
+            load_stock_hcf(path)
         if relative != 'mx140.bin' and not relative.startswith('mx140/'):
             raise ValueError('only production mx140 firmware is permitted, not credentials')
         files['system/etc/wifi/' + relative] = path.read_bytes()
     if 'system/etc/wifi/mx140.bin' not in files:
         raise ValueError('production mx140.bin clock firmware missing')
+    return files
+
+
+def wifi_runtime_overlay(root):
+    """Allow only local ARM ELF executables/libraries, never saved profiles."""
+    files = {}
+    for path in sorted(root.iterdir()):
+        name = path.name
+        if (path.is_symlink() or not path.is_file() or
+                not (name in ('wpa_supplicant', 'ld.so', 'wpa-command', 'wpa-monitor') or
+                     (name.startswith('lib') and name.endswith('.so')))):
+            raise ValueError('Wi-Fi runtime accepts only binaries, never profiles/credentials')
+        data = path.read_bytes()
+        if (len(data) < 52 or len(data) > 8*1024*1024 or
+                data[:6] != b'\x7fELF\x01\x01' or
+                struct.unpack_from('<H', data, 18)[0] != 40):
+            raise ValueError('Wi-Fi runtime must contain ARM32 little-endian ELF')
+        files['opt/m6-wpa/' + name] = data
+    for required in ('wpa_supplicant', 'ld.so', 'libc.so'):
+        if 'opt/m6-wpa/' + required not in files:
+            raise ValueError('Wi-Fi runtime missing ' + required)
     return files
 
 
@@ -325,6 +353,9 @@ def build(args):
     firmware = usb_firmware_overlay(args.usb_firmware_dir) if args.usb_firmware_dir else {}
     for name, data in firmware.items():
         regular(name, data)
+    runtime = wifi_runtime_overlay(args.wifi_runtime_dir) if args.wifi_runtime_dir else {}
+    for name, data in runtime.items():
+        regular(name, data, 0o755)
     regular('etc/m6-boot-id', b'M6_LINUX_RAM_BOOT stage=A bootloader-format-not-runtime-verified\n')
     regular('etc/fstab', b'# RAM-only prototype: internal storage must remain unmounted.\n')
     regular('etc/hostname', b'm6-linux-ramdiag\n')
@@ -361,6 +392,8 @@ def build(args):
         adb_public_key_sha256=sha256(entries['adb_keys']['data']),
         usb_clock_firmware={name:dict(bytes=len(data),sha256=sha256(data))
                             for name,data in firmware.items()},
+        wifi_runtime={name:dict(bytes=len(data),sha256=sha256(data))
+                      for name,data in runtime.items()},
         compas_bundled=False, gui_autostart=False,
         transport='vendor static adbd + loopback-only key-authenticated Dropbear; runtime unverified',
         automatic_return='reboot after 120 s unless /run/m6-boot-accepted exists; runtime unverified')
@@ -373,6 +406,7 @@ def main():
     for name in ('ota', 'trusted-certs', 'rootfs', 'backup-dir', 'public-key', 'adb-public-key', 'output'):
         parser.add_argument('--' + name, type=pathlib.Path, required=True)
     parser.add_argument('--usb-firmware-dir', type=pathlib.Path)
+    parser.add_argument('--wifi-runtime-dir', type=pathlib.Path)
     args = parser.parse_args()
     build(args)
 

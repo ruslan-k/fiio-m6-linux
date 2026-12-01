@@ -8,14 +8,36 @@ RAM, so returning to stock Android 1.0.4 is a reboot.
 Status: **audio silent; Wi-Fi association fails with firmware PHY/MLME errors.**
 See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test gates and acceptance criteria. The [audio/Wi-Fi diagnostic procedures](AUDIO-WIFI-FIX-PLAN.md) supplement it with concrete commands, register targets, channel test matrix and decision gates; retain the main plan's HCF cold-boot check and stricter acceptance criteria. The observations below are measured on the device; causal interpretations are hypotheses unless explicitly verified.
 
-### Latest findings (update 2)
+### Latest verified state: hw8 (2026-12-01)
 
-**Wi-Fi — the missing MIB defect was corrected experimentally; association still fails.**
-- `scsc_mx` reads its MIB from `/system/etc/wifi/wlan.hcf`; the file was absent
-  from the RAM-rootfs view (only `mx140.bin` / `mx140_t.bin` were there).
-  Staging the stock `wlan.hcf` (2348 B, sha256
-  `91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342`) via a
-  bind-mounted rootfs made the driver load it:
+- The 120-second reboot guard explains the repeated returns to fastboot when a
+  session was not accepted. After independently reading the RAM identity and
+  temporary SSH public key over ADB, strict pinned SSH wrote the acceptance
+  marker; the hw7 session remained reachable beyond 500 seconds.
+- **Correction:** the actual MIB input is
+  `/system/etc/wifi/mx140/conf/wlan/wlan.hcf` (`mgt.c:631-634`,
+  `mx140_file.c:120-130`), not the flat path previously claimed below.
+  That stock file already exists and matches the audited SHA-256. hw8 removes
+  the unrelated flat-file bind mount. A causal missing-MIB fix is not established.
+- hw8 bundles the local vendor WPA runtime and static control helpers, with an
+  ARM-ELF-only input allowlist and no network profiles/PSKs. First fresh RAM boot
+  verified identical packaged/staged supplicant hashes and its `v2.6` banner.
+- Bluetooth first bring-up: stock kernel exposes
+  `/sys/class/scsc_char/scsc_h4_0/dev`. hw8 creates `/dev/scsc_h4_0` from that
+  device number and stages **this unit's** EFS `bluetooth/bt_addr` into RAM.
+  This is transport preparation, not working pairing, RF or Bluetooth audio.
+- Unit checks: 19 boot tests; 33 M6-pattern tests (includes boot tests); one WPA
+  control test. No skips in these runs. Runtime acceptance is separate.
+- RAM adapter SHA-256:
+  `09a1250c5d11ed7695462f8dbf1280cf3a5bb6dd93a2aa1bf8867030fa19dc75`.
+
+### Historical findings (update 2; path/cause superseded above)
+
+**Wi-Fi — stock MIB loads; association still fails.**
+- The actual variant/conf MIB is 2348 B, SHA-256
+  `91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342`.
+  The flat-file overlay previously added was not this driver's MIB input.
+  These logs confirm a load, not the overlay's causal effect:
   `hip4_init: Loading MIB into shared memory, size (2340)`,
   `sap_mlme_version_supported: Reported version: 13.2`,
   `slsi_start: HW Version : 0xA102`.
@@ -36,7 +58,8 @@ See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test g
   with `cache_bypass=1` it reports values consistent with live reads (physical bus transactions not independently confirmed). Idle: `00:00 01:80
   02:18 03:10 04:00 05:68 06:4a 07:83 08:88 09:22 0a:02 0b:02 0c:5a 0d:40 0e:8a
   0f:50`. While a stream is RUNNING register `07` goes `0x83 -> 0x80` and returns
-  to `0x83` after stop; register `0e` goes `0x8a -> 0x09`.
+  to `0x83` after stop. Register `0e` was `0x09` in one boot and remained
+  `0x8a` in another: no consistent cross-boot transition is established.
 - A parallel raw read through `/dev/i2c-4` (address 0x48) returns `ENXIO` for
   every register even while regmap serves values. The reason is unresolved;
   this does not prove a dead chip. Prefer driver-owned regmap reads.
@@ -189,10 +212,10 @@ CTRL-EVENT-NETWORK-TEMP-DISABLED ... CONN_FAILED
   and PHY faults, but their precise meaning and the first failing over-the-air
   stage remain unknown. Status 1 alone does not identify the origin.
 
-The main HCF defect is confirmed and addressed experimentally (update 2).
-Remaining priorities: preserve the HCF load on cold boot; compare successful
-stock association with RAM failure over the air; inspect stock-specific PHY,
-firmware and WLAN initialization. See [BRINGUP-PLAN.md](BRINGUP-PLAN.md).
+MIB loading is verified, but the earlier claim that a flat-path HCF overlay
+fixed a missing driver input is withdrawn. Remaining priorities: compare
+successful stock association with RAM failure over the air and inspect
+stock-specific PHY, firmware and WLAN initialization. See [LOG.md](LOG.md).
 
 ---
 

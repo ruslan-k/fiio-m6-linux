@@ -1,0 +1,11 @@
+ACCEPTED
+26837b44-ef68-43c2-b922-595c5d119864
+34.51 51.64
+crw-------    1 root     root      246,   0 Dec  1 09:44 /dev/scsc_h4_0
+-rw-------    1 root     root            18 Dec  1 09:44 /efs/bluetooth/bt_addr
+8a0ea67f5542c8915582e0e697293f73b835477e5e5d8170cdbe757456be3c5b  /run/m6-wpa/wpa_supplicant
+8a0ea67f5542c8915582e0e697293f73b835477e5e5d8170cdbe757456be3c5b  /opt/m6-wpa/wpa_supplicant
+wpa_supplicant v2.6-devel-7.0
+Copyright (c) 2003-2016, Jouni Malinen <j@w1.fi> and contributors
+[   14.263686]  [0:       ifconfig: 1514] hip4_init: Loading MIB into shared memory, size (2340)
+[   14.271886]  [0:       ifconfig: 1514] hip4_init: Loading MIB into shared memory, size (2340)
