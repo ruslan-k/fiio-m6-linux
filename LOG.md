@@ -5,6 +5,29 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (stock Bluetooth brings the controller to HCI-ready)
+
+- **Change:** enabled Bluetooth on the recovered stock Android boot
+  (`service call bluetooth_manager 6`); no pairing, no scanning, no config edits.
+- **Evidence:** `slsi_sm_bt_service_start` from `hci_thread` with
+  `using stack supplied Bluetooth address`; userspace chain
+  `start_up -> event_finish_startup -> firmware_config_callback -> do_postload ->
+  event_postload -> sco_config_callback postload finished`; `dumpsys
+  bluetooth_manager` reports `state: STATE_ON`, address `22:22:F5:CA:0C:8C`,
+  name `FiiO M6`, 0 bonded devices, GATT/HFP/A2DP/AVRCP/MAP/HID loaded.
+- **Non-fatal driver warnings:** `bt.hcf` absent under
+  `/system/etc/wifi/mx140/conf/bluetooth/`; `/efs/bluetooth/bt_addr` open fails `-13`;
+  SELinux permissive denials for `scsc_h4_0` and `bluetooth_address`.
+- **Meaning for the RAM image:** the radio and vendor stack can bring the
+  controller up, so the missing piece in RAM Linux is the HCI stack itself
+  (kernel registers no HCI/L2CAP/SCO protocols). Either a `CONFIG_BT` kernel or a
+  self-contained userspace stack over `/dev/scsc_h4_0` is required; stock
+  `bluetooth.default.so` is now proven loadable there.
+- **State:** no partition write, no bond created, Bluetooth left enabled on the
+  stock boot.
+
+---
+
 ## 2026-12-01 (Wi-Fi failure proven to be independent of RAM Linux)
 
 - **Unexpected recovery:** while cleaning a stale supplicant control socket the RAM

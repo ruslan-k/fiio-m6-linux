@@ -9,6 +9,24 @@ ADB reboot request alone is not proof that a restart occurred.
 Status: **analog audio verified audible (quiet; loudness parity open); Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
+### Stock Android Bluetooth reaches HCI-ready (2026-12-01, 16:33 UTC)
+
+Bringing the stock stack up on the same Android boot shows why the RAM image has
+no Bluetooth: `slsi_sm_bt_service_start` runs from `hci_thread`, uploads the stack
+supplied address, and the userspace chain completes
+`start_up -> event_finish_startup -> firmware_config_callback -> postload ->
+sco_config_callback` with **`state: STATE_ON`**, 0 bonds, all profiles loaded
+(GATT, HFP, A2DP, AVRCP, MAP, HID). The driver warns that
+`/system/etc/wifi/mx140/conf/bluetooth/bt.hcf` is absent and that
+`/efs/bluetooth/bt_addr` cannot be opened (`-13`) — both non-fatal.
+
+This is the control the RAM image lacked: the controller itself comes up fine
+under the vendor stack. **Bluetooth audio therefore depends on getting an HCI
+stack up in RAM Linux** — the running RAM kernel registers no HCI/L2CAP/SCO
+protocols, so either a kernel with `CONFIG_BT` or a self-contained userspace
+stack driving `/dev/scsc_h4_0` is required. Bonded-device and pairing state live
+in `/data/misc/bluedroid/bt_config.conf` (present, no bonds).
+
 ### Wi-Fi failure reproduced on stock Android (2026-12-01, 16:28 UTC)
 
 The RAM session died during a supplicant experiment and the device returned to
