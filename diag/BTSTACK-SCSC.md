@@ -56,12 +56,33 @@ not in the transport or the controller.
 3. `memmove(rx_buf, rx_buf + len, rx_len - len)` with `rx_len == len` read past the
    buffer; now branches on `sx_len > len`.
 
+## Update: Read Local Version now goes out, init stops on the next step
+The transport was the blocker after all. `hci_send_prepared_cmd_packet` →
+`hci_send_cmd_packet` → `send_packet` runs (confirmed by instrumenting each
+stage), but the bytes never reached the fd with the buffered-reassembly version.
+After replacing `receive_block` with the single-read/leftover model the command
+appears on the wire:
+
+```
+SCSC_RX 4 01030c00          <- Command Status for the (re-sent) Reset
+SCSC_TX 4 01011000          <- Read Local Version Information, opcode 0x1001
+SCSC_RX 2 040e              <- Command Complete follows
+```
+
+`hci_initializing_run` enters substate 2
+(`HCI_INIT_W4_SEND_READ_LOCAL_VERSION_INFORMATION`) and stops there. So both the
+outgoing path and the fragment reassembly are now correct, and the remaining work
+is the event → substate transition for the Read Local Version Command Complete.
+
 ## Next
-Instrument `hci_send_cmd` → `hci_send_prepared_cmd_packet` →
-`hci_transport_h4_send_packet` for the Read Local Version opcode, and check
-`hci_packet_buffer_reserved` and the transport send-busy state: a still-set
-`hci_transport_h4_read_active` or a reserved outgoing buffer would silently drop
-the command.
+Trace `hci_initializing_event_handler_command_completed` for opcode `0x1001`
+(the `last_cmd_opcode` compare) and, if it matches, why
+`hci_initializing_run` does not leave
+`HCI_INIT_W4_SEND_READ_LOCAL_VERSION_INFORMATION`. Second suspect: the main loop
+polls the fd data source for the *next* fragment only on a readable event, so a
+complete Command Complete payload sitting in the leftover buffer must be delivered
+without waiting for new bytes — check that `receive_block` is re-entered after
+`block_received()` returns.
 
 ## Reproducing
 ```
