@@ -1,0 +1,60 @@
+{
+  "test": "hw9-isolated-hostapd-ch1",
+  "independent_positive_client_available": false,
+  "route_before": {
+    "dst": "1.1.1.1",
+    "gateway": "192.168.50.1",
+    "dev": "enp100s0f4u1",
+    "prefsrc": "192.168.50.253",
+    "flags": [],
+    "uid": 1000,
+    "cache": []
+  },
+  "ssid": "M6-RAM-Test",
+  "kernel_changed": false,
+  "ap_info": "Interface wlp1s0\n\tifindex 3\n\twdev 0x1\n\taddr 74:3a:f4:1d:2d:29\n\tssid M6-RAM-Test\n\ttype AP\n\twiphy 0\n\tchannel 1 (2412 MHz), width: 20 MHz (no HT), center1: 2412 MHz\n\ttxpower 22.00 dBm\n\tmulticast TXQ:\n\t\tqsz-byt\tqsz-pkt\tflows\tdrops\tmarks\toverlmt\thashcol\ttx-bytes\ttx-packets\n\t\t0\t0\t0\t0\t0\t0\t0\t0\t\t0\n",
+  "startup": "M6_WPA_READY\nPONG\nOK\n",
+  "target_scan_row": "74:3a:f4:1d:2d:29\t2412\t-22\t[WPA2-PSK-CCMP][ESS]\tM6-RAM-Test",
+  "target_ap_seen_in_scan": true,
+  "boot_uuid": "8bdad251-e75a-43d8-a0c8-eae94d72c112",
+  "device_uptime_begin": 163.41,
+  "host_begin_epoch": 1796119449.6706233,
+  "host_end_epoch": 1796119451.808556,
+  "wpa_completed": false,
+  "status_samples": [
+    {
+      "host_epoch": 1796119449.8827882,
+      "status": "wpa_state=ASSOCIATING\np2p_device_address=40:ed:98:11:11:57\naddress=40:ed:98:11:11:57\nuuid=d8bc672d-705d-581f-996e-3e58824d0f31\n"
+    },
+    {
+      "host_epoch": 1796119450.8113153,
+      "status": "wpa_state=ASSOCIATING\np2p_device_address=40:ed:98:11:11:57\naddress=40:ed:98:11:11:57\nuuid=d8bc672d-705d-581f-996e-3e58824d0f31\n"
+    },
+    {
+      "host_epoch": 1796119451.6985118,
+      "status": "wpa_state=ASSOCIATING\np2p_device_address=40:ed:98:11:11:57\naddress=40:ed:98:11:11:57\nuuid=d8bc672d-705d-581f-996e-3e58824d0f31\n"
+    }
+  ],
+  "dmesg_delta": "[  163.649269]  [1:    kworker/1:1:   47] IPv6: ADDRCONF(NETDEV_CHANGE): wlan0: link becomes ready\n[  164.780668]  [1:   kworker/u4:2: 1155] slsi_rx_debug: FAULT_IND: |cpu PHY|id 0x801A|arg 0x00000003|count 10|timestamp  148441720|",
+  "ap_station_dump": "",
+  "ap_still_channel1": true,
+  "hostapd_relevant": "1796119445.855857: wlp1s0: AP-ENABLED ",
+  "dhcp_log": "",
+  "negative_rf_inference_allowed": false,
+  "device_cleanup_rc": 0,
+  "phy_return_rc": 0,
+  "namespace_cleanup_rc": 0,
+  "nm_management_restored_rc": 0,
+  "home_wifi_restored_rc": 0,
+  "route_after": {
+    "dst": "1.1.1.1",
+    "gateway": "192.168.50.1",
+    "dev": "enp100s0f4u1",
+    "prefsrc": "192.168.50.253",
+    "flags": [],
+    "uid": 1000,
+    "cache": []
+  },
+  "wired_route_preserved": true,
+  "remaining_namespaces": ""
+}

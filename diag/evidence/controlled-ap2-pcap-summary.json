@@ -1,0 +1,12 @@
+{
+  "bytes": 744,
+  "packets": 6,
+  "type_subtype": {
+    "0:4": 6
+  },
+  "target_matches": {},
+  "target_sources": {},
+  "target_eapol": 0,
+  "negative_rf_inference_allowed": false,
+  "reason": "No independent known-good client control; absence of source frames is not proof of no transmission."
+}

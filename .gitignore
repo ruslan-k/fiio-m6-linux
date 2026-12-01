@@ -5,3 +5,4 @@
 *.tar
 __pycache__/
 player/compas_player_target_fiio_m6
+/boot-inputs/

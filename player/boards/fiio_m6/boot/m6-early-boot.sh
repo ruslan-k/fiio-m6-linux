@@ -73,10 +73,12 @@ if mount -t ext4 -o ro,noload,nosuid,nodev,noexec /dev/mmcblk0p21 /run/m6-efs; t
 fi
 # Runtime is optional and never includes a network profile or PSK.
 if [ -x /opt/m6-wpa/wpa_supplicant ]; then
-    mkdir -p /run/m6-wpa /var/run/wpa_supplicant
+    mkdir -p /run/m6-wpa/state /var/run/wpa_supplicant
     cp /opt/m6-wpa/* /run/m6-wpa/
     chmod 700 /run/m6-wpa/wpa_supplicant /run/m6-wpa/ld.so
-    chmod 700 /var/run/wpa_supplicant
+    # The Android binary drops to AID_WIFI before opening its profile/pid/socket.
+    chown 1010:1010 /run/m6-wpa/state /var/run/wpa_supplicant
+    chmod 700 /run/m6-wpa/state /var/run/wpa_supplicant
 fi
 # Load the factory MAC before bringing the interface up.
 ifconfig wlan0 up 2>/dev/null && echo 'M6_WLAN_IFACE_UP'

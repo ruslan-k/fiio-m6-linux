@@ -1,0 +1,10 @@
+{
+  "boot_action": "normal fastboot reboot to installed stock; no flash",
+  "android_release": "7.0",
+  "identity": "uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc) context=u:r:shell:s0\n1.0.4\neng.FiiO.20200519.165027\n\n",
+  "interface": "down\n/system/bin/sh: ip: not found\n/system/bin/sh: ip: not found\n",
+  "module": "/sys/module/scsc_mx/parameters/base_dir\n/system/etc/wifi\n/sys/module/scsc_mx/parameters/firmware_variant\nmx140\n/sys/module/scsc_mx/parameters/firmware_hw_ver\n/sys/module/scsc_mx/parameters/use_new_fw_structure\nY\n/sys/module/scsc_wlan/parameters/mib_file\nwlan.hcf\n/sys/module/scsc_wlan/parameters/local_mib_file\nlocalmib.hcf\n",
+  "wifi_state_summary": "",
+  "kernel_radio_summary": "[    3.318597]  [0:   kworker/u4:1:   20] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[    3.872051]  [0:   kworker/u4:1:   20] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[    4.401964]  [0:   kworker/u4:1:   20] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[    4.931949]  [0:   kworker/u4:1:   20] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[    5.461960]  [0:   kworker/u4:1:   20] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[   17.456535]  [0:   kworker/u4:2: 1210] __mx140_file_download_fw: firmware_variant=mx140 (_11)\n[   17.475029]  [0:   kworker/u4:2: 1210] __mx140_file_download_fw: firmware_variant=mx140 (_10)\n[   17.493152]  [0:   kworker/u4:2: 1210] __mx140_file_download_fw: firmware_variant=mx140 (_00)\n[   17.510234]  [0:   kworker/u4:2: 1210] __mx140_file_download_fw: firmware_variant=mx140 ()\n",
+  "stock_hcf_sha256": "91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342"
+}

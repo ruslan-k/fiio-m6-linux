@@ -5,6 +5,84 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (published-tree verification completed)
+
+- Reproduced the previous published-tree failure: its clock-compatibility test
+  compiled `m6_decon.c` without the existing LVGL dependency. The real stock HCF
+  fixture was also absent, so its identity test skipped. No hardware conclusion
+  follows from either test-environment failure.
+- Supplied unmodified pinned LVGL v9.5.0 (`85aa60d18b3d5e5588d7b247abf90198f07c8a63`)
+  from the existing local upstream cache and this unit's previously audited stock
+  HCF fixture. Added `/boot-inputs/` to root ignore rules before copying it;
+  both dependency/fixture paths were independently checked as ignored.
+- Published-tree checks now pass: 34 M6 tests, 1 WPA test, 4 native H4 tests,
+  zero skips. Shell syntax checks pass. No production-code workaround, test
+  disabling, synthetic vendor fixture or new dependency was needed.
+- Added exact prerequisites and commands to README; actual result receipt is
+  `diag/evidence/hw9-published-test-results.json`. This does not claim a full
+  player build, repeat hardware pass or a fix for the PHY/audio blockers.
+- A clean virtual environment exposed additional undeclared Python prerequisites
+  previously supplied by the working host: FDT, Unicorn/Keystone, cryptography
+  and ASN.1 packages. Added only those existing imports, pinned to the working
+  versions in `requirements-m6-tests.txt`, and repeated all checks in the clean
+  environment without a PYTHONPATH override.
+- Corrected the plan commit reference from a previously recorded wrong SHA to
+  the actual remote `967d324`, read back through GitHub.
+- Device remains on stock Android with ADB; fastboot is absent. No new reboot,
+  recovery entry, flash, codec, GPIO or radio change in this verification phase.
+
+## 2026-12-01 (hw9: real WPA permission fix; first Bluetooth HCI PASS)
+
+- **Bluetooth HCI transport PASS, one fresh hw8 boot only:** static bounded
+  `diag/h4-probe.c` sent Read Local Version (0x1001) then Read BD_ADDR (0x1009).
+  Both matched Command Complete events returned status 0, respectively 8 and 6
+  return bytes. BD_ADDR matched this unit's EFS; actual address is not published.
+  Kernel logged `scsc_bt_release` and `scsc_bt_service_stop` after close; no probe
+  remained. No Reset/vendor writes/inquiry/pairing were issued. This is not an
+  RF-discovery, pairing or profile PASS. Four native PTY regression tests passed.
+- **WPA startup defect reproduced and fixed:** fresh hw8 `-v` worked but daemon
+  startup exited 255. `strace` on an empty, non-secret profile showed
+  `setresuid(1010,1010,1010)` before `open(...wpa.conf) = -1 EACCES`.
+  Protected state/profile ownership must be AID_WIFI, not root. A live correction
+  produced PONG and UID/GID 1010. hw9 now stages protected 1010-owned state/control
+  dirs and `/etc/m6-wifi.sh`, which fixes profile ownership, refuses duplicate
+  starts and waits for PONG. No profile or PSK is included in the image.
+- **hw9 fresh boot verified:** guard accepted after ADB-derived strict SSH pin;
+  the kernel boot UUID was recorded. Image SHA-256
+  `cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810`.
+  Tests: 34 M6 tests including 20 boot tests, WPA test 1, native H4 tests 4;
+  no skips in the fixture-equipped source-tree runs. Do not sum overlapping suites.
+- **First AP trial invalid:** NM/shared AP + monitor did not retain a proven
+  AP channel/state; root-owned WPA config could not start. No network verdict.
+- **Controlled trial:** a fresh hw9 boot, isolated hostapd namespace, channel 1,
+  WPA2/CCMP/PMF-off, namespace forwarding disabled, private random temporary PSK.
+  The packaged helper produced `M6_WPA_READY`/PONG. M6 saw the exact test BSSID
+  at 2412 MHz/-22 dBm before enabling network 0. At uptime 164.78 seconds the
+  first connect attempt raised PHY fault 0x801A/arg3; stopped immediately.
+  AP stayed on channel 1. No association/four-way/DHCP/gateway PASS.
+- **RF evidence limit:** synchronized capture contained only six other probe
+  requests, no target/EAPOL frames. No independent known-good client positive
+  control existed, so neither no-TX nor the AP's interoperability is proved.
+- **Cleanup verified:** exact supplicant stopped, test PSK removed, hostapd,
+  dnsmasq and capture processes ended, monitor and namespace removed, physical
+  Wi-Fi PHY returned, prior home connection restored, Ethernet route preserved.
+- **High consultation:** UI read-back showed High, actual consultant commit
+  `967d324` added only `plans/2026-12-01-round3.md`; fetched and read it back.
+  Applied its bounded HCI queries and fresh-boot/isolated AP/fault stop gates.
+- **Stock reference attempted:** normal `fastboot reboot` booted stock Android
+  1.0.4/7.0 with framework ready. Same stock MIB hash as RAM. Saved network was
+  unsuitable, so stock link was SCANNING/DISCONNECTED: not a Wi-Fi positive
+  control. Fresh uniquely named UI dumps remained behind keyguard; compositor
+  capture was black even after framework state became Awake/ON. This is not
+  physical screen evidence. No test network was added and no credentials changed.
+- **Current stop gate:** `adb reboot bootloader` returned to normal Android;
+  bounded subsequent fastboot queries were empty. Need authorized recovery-menu
+  entry or physical fastboot entry before another RAM boot. Device currently on
+  stock Android with ADB, not hw9. No kernel/ramdisk/dtb writes or format occurred.
+- **Audio:** no synchronized, positive-controlled headphone measurement in this
+  phase. Need physical test-rig confirmation and stock positive baseline before
+  more route/clock/codec changes. No analog fix claimed.
+
 ## 2026-12-01 (hw8: recovery harness and corrected evidence)
 
 This entry supersedes earlier path/causality claims; older entries remain as history.

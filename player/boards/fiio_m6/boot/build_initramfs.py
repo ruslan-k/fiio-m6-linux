@@ -337,7 +337,7 @@ def build(args):
     entries['init'] = dict(mode=stat.S_IFLNK | 0o777, data=b'/sbin/init')
     entries['system/bin/sh'] = dict(mode=stat.S_IFLNK | 0o777, data=b'/bin/busybox')
     regular('etc/inittab', (HERE / 'inittab').read_bytes())
-    for name in ('m6-early-boot.sh', 'm6-boot-guard.sh', 'm6-adbd.sh', 'm6-dropbear.sh', 'm6-hw-probe.sh'):
+    for name in ('m6-early-boot.sh', 'm6-boot-guard.sh', 'm6-adbd.sh', 'm6-dropbear.sh', 'm6-hw-probe.sh', 'm6-wifi.sh'):
         regular('etc/' + name, (HERE / name).read_bytes(), 0o755)
     for name in ('adbd', 'dropbear'):
         entries['usr/sbin/m6-' + name] = dict(mode=stat.S_IFLNK | 0o777, data=('/etc/m6-' + name + '.sh').encode())

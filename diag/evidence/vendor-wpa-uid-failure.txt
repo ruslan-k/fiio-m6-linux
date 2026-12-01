@@ -1,0 +1,1 @@
+1707  openat(AT_FDCWD, "/run/m6-wpa/wpa.conf", O_RDONLY|O_LARGEFILE) = -1 EACCES (Permission denied)

@@ -257,6 +257,19 @@ class M6BootImageTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.wifi_runtime_overlay(root)
 
+    def test_vendor_wifi_state_matches_its_self_drop_uid(self):
+        early = (BOOT / 'm6-early-boot.sh').read_text()
+        self.assertIn('/run/m6-wpa/state', early)
+        self.assertIn('chown 1010:1010 /run/m6-wpa/state /var/run/wpa_supplicant', early)
+        self.assertIn('chmod 700 /run/m6-wpa/state /var/run/wpa_supplicant', early)
+        helper = BOOT / 'm6-wifi.sh'
+        self.assertTrue(helper.is_file(), 'vendor Wi-Fi lifecycle helper missing')
+        text = helper.read_text()
+        self.assertIn('chown 1010:1010 "$CONFIG"', text)
+        self.assertIn('chmod 600 "$CONFIG"', text)
+        self.assertIn('wpa-command PING', text)
+        self.assertIn('m6-wifi.sh', (BOOT / 'build_initramfs.py').read_text())
+
     def test_stock_hcf_fixture_matches_the_audited_hash(self):
         import hashlib
         overlay = load_module('m6_system_overlay', BOOT / 'm6_system_overlay.py')

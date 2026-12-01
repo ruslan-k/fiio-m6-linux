@@ -5,10 +5,77 @@ Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 partitions are never flashed; the image is staged over fastboot and boots into
 RAM, so returning to stock Android 1.0.4 is a reboot.
 
-Status: **audio silent; Wi-Fi association fails with firmware PHY/MLME errors.**
-See [BRINGUP-PLAN.md](BRINGUP-PLAN.md) for the prioritized recovery plan, test gates and acceptance criteria. The [audio/Wi-Fi diagnostic procedures](AUDIO-WIFI-FIX-PLAN.md) supplement it with concrete commands, register targets, channel test matrix and decision gates; retain the main plan's HCF cold-boot check and stricter acceptance criteria. The observations below are measured on the device; causal interpretations are hypotheses unless explicitly verified.
+Status: **analog audio unverified; Wi-Fi association fails with a firmware PHY fault; Bluetooth HCI transport verified, not full Bluetooth.**
+Use the [latest round-3 plan](plans/2026-12-01-round3.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
-### Latest verified state: hw8 (2026-12-01)
+### Current checkpoint: hw9 (2026-12-01)
+
+**Not a completed firmware.** Bluetooth HCI transport works in one fresh hw8
+boot; RF discovery, pairing and audio profiles remain untested. Wi-Fi sees an
+isolated test AP, but association still raises a firmware PHY fault; analog
+headphone output has no valid positive-control measurement.
+
+- Fixed a real WPA startup failure: the vendor binary calls `setresuid(1010)`
+  before opening its config. A root-owned `0600` profile failed with `EACCES`.
+  hw9 prepares protected UID-1010 state/control directories and includes
+  `/etc/m6-wifi.sh start|status|stop`. A fresh hw9 boot then reached
+  `M6_WPA_READY` and `PING -> PONG` with this helper.
+- Controlled hostapd AP was isolated in a temporary network namespace, 2.4 GHz
+  channel 1, WPA2/CCMP, PMF off, forwarding off. The fresh hw9 device saw it at
+  -22 dBm. First connect attempt raised `FAULT_IND PHY 0x801A arg 3`; the
+  experiment stopped immediately. No DHCP/gateway success is claimed.
+- AP and monitor were removed, PHY returned to the host, prior Wi-Fi restored,
+  Ethernet routing preserved. No independent known-good client positive control
+  existed: the small capture is **not evidence that M6 never transmits**.
+- Bluetooth probe: real matched Command Complete for opcodes `0x1001` and
+  `0x1009`, status 0; returned address equals this unit's EFS. Service close and
+  kernel stop completed. The four host tests exercise the real client over a PTY.
+- Regression runs: 34 M6 tests (includes 20 boot tests), one WPA test, four H4
+  tests. Also passed in this published checkout after supplying the existing
+  LVGL dependency and real private stock HCF fixture: no failures or skips.
+- hw9 RAM adapter SHA-256:
+  `cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810`.
+- Consulted ChatGPT with **High** visibly selected. The actual new plan is
+  [round 3](plans/2026-12-01-round3.md), verified commit `967d324`.
+- A normal stock Android 1.0.4 reference boot was reached without flashing.
+  Its saved network was not a usable positive control; the settings UI remained
+  behind keyguard and the compositor capture was black (not physical-panel
+  evidence). `adb reboot bootloader` returned to Android after a bounded wait.
+  At this checkpoint the device is on **stock Android**, not the hw9 RAM image.
+  Recovery entry/manual fastboot and physical audio setup are separate gates.
+
+### Reproducing the offline checks
+
+Run from the repository root in a Python 3 test virtual environment with
+the existing build/test dependencies from `requirements-m6-tests.txt` installed.
+The recorded verification used a fresh uv environment, without a PYTHONPATH override.
+Also supply a native C compiler, OpenSSL and `M6_CC` set to the real ARM32 musl
+cross compiler used for the M6 build.
+Initialize the existing LVGL dependency from `player/Makefile` if absent:
+
+```sh
+git clone --depth 1 --branch v9.5.0 https://github.com/lvgl/lvgl.git player/lvgl
+git -C player/lvgl rev-parse HEAD
+```
+
+The pinned LVGL commit is `85aa60d18b3d5e5588d7b247abf90198f07c8a63`.
+The stock-fixture test additionally needs your own extracted file at
+`boot-inputs/usb-firmware/mx140/conf/wlan/wlan.hcf`, SHA-256
+`91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342`.
+LVGL and `boot-inputs/` remain ignored; vendor bytes and credentials are not
+redistributed. Without the private HCF, that test reports a skip, not a pass.
+
+```sh
+python3 -m unittest discover -s player/tests -p 'test_*m6*.py' -v
+python3 player/tests/test_wifi_ctrl.py
+python3 diag/test_h4_probe.py
+```
+
+These are offline regression checks, not a full player build or an end-to-end
+Wi-Fi/Bluetooth/audio acceptance test. Machine-readable results are in
+`diag/evidence/hw9-published-test-results.json`.
+
+### Previous checkpoint: hw8 (2026-12-01)
 
 - The 120-second reboot guard explains the repeated returns to fastboot when a
   session was not accepted. After independently reading the RAM identity and

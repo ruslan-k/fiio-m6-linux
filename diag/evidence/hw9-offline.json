@@ -1,0 +1,152 @@
+{
+  "kernel_unchanged": true,
+  "dtb_unchanged": true,
+  "partition_writes": false,
+  "rootfs_sha256": "c43495b8d4d77a1d14669123a94cf441ab4b03b76b3a55346d29042d377565f1",
+  "stock_components": {
+    "kernel": {
+      "bytes": 13285184,
+      "sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1"
+    },
+    "dtb": {
+      "bytes": 80305,
+      "sha256": "8040de0dc0a2495499fcebe92bff5a2def463443acab089c4b5f5adbc1a6e9a2"
+    },
+    "ramdisk": {
+      "bytes": 2130405,
+      "sha256": "89a7f5c47d81a3131c34883abd91b97ebba51e6b6e9c94e29581f318aaaccec1"
+    },
+    "recovery": {
+      "bytes": 3959327,
+      "sha256": "8e34b515e26f6d33e5b81aa745dfb86770fab958e3839ed446235e4b5454d9d7"
+    },
+    "bootloader": {
+      "bytes": 761856,
+      "sha256": "ead99da35ac517c6db55ef033fe386b2a7a4c61223469c720cb2854dab49db09"
+    }
+  },
+  "artifacts": {
+    "initramfs.cpio.gz": {
+      "bytes": 9352139,
+      "sha256": "91f13cdcbd85b9086e9a4f343ab5dcfe3a02a9b6c8551ffa1e3757c81f9197cc"
+    },
+    "ramdisk-linux.uimg": {
+      "bytes": 9352203,
+      "sha256": "1dc1ce619dbc2c5ae30e588d74e35edfe328794b4f8e5fd6ac7c490544524fd6"
+    },
+    "boot-linux-android-v0.img": {
+      "bytes": 22722560,
+      "sha256": "2d6aee240b85a245b5291476f7e034e1c03031edb29b101ea6ceb0710028454a"
+    }
+  },
+  "wifi_runtime": {
+    "opt/m6-wpa/ld.so": {
+      "bytes": 625544,
+      "sha256": "d5b1b7305011e255cb1572763111e2f431d72f8fdedab4e8dad38752a7c46bcb"
+    },
+    "opt/m6-wpa/libbacktrace.so": {
+      "bytes": 58900,
+      "sha256": "9c25c81f1da107fda15f7e91e9e7d32bf3c38b248ae11c59e14e93fd8f386a8e"
+    },
+    "opt/m6-wpa/libbase.so": {
+      "bytes": 42572,
+      "sha256": "2d18820854d138b8094b08af35c8cc5c1f088ac7780b8838e81a48616f198448"
+    },
+    "opt/m6-wpa/libbinder.so": {
+      "bytes": 366156,
+      "sha256": "84d0d14e693ed72034d8d7e752b13570f0d5041bed06c464f84630529726a858"
+    },
+    "opt/m6-wpa/libc++.so": {
+      "bytes": 579164,
+      "sha256": "a49dcb7eb2a1b9db90877e68995923bad3087662b7eaf947fb20c4dfaa225737"
+    },
+    "opt/m6-wpa/libc.so": {
+      "bytes": 775544,
+      "sha256": "140c92b14e3b9affcbfbdd0d62cc92d1de5708f7a913f7f8ea28767e89aeb604"
+    },
+    "opt/m6-wpa/libcrypto.so": {
+      "bytes": 707624,
+      "sha256": "644bd0657356a8e6d83f8421a450412e6d62fe2a18e5bc3c7ef0e7f350003535"
+    },
+    "opt/m6-wpa/libcutils.so": {
+      "bytes": 100344,
+      "sha256": "942c383cbd4412da5d0e4d2d7723f77e932ee29978dab464f68ba789c24e5b2c"
+    },
+    "opt/m6-wpa/libdl.so": {
+      "bytes": 13640,
+      "sha256": "baf5de1ce289165356efc17d9ef3197e9aa43fb1786edd7dbb152141351ac487"
+    },
+    "opt/m6-wpa/libkeymaster1.so": {
+      "bytes": 136800,
+      "sha256": "9c0cc046167974692405b9aab45b1eed8a5b4070bfe7454fe2078a901fdf0dd1"
+    },
+    "opt/m6-wpa/libkeymaster_messages.so": {
+      "bytes": 50728,
+      "sha256": "0d1a2cffcc8ae68f094dfe9420207233f6474e748adb9e8b9c516bc4987cc648"
+    },
+    "opt/m6-wpa/libkeystore-engine.so": {
+      "bytes": 17940,
+      "sha256": "a24ddf2678f11cf6c99010904338765cf84c93ec041c6c6c3b85c81f84c98ad6"
+    },
+    "opt/m6-wpa/libkeystore_binder.so": {
+      "bytes": 91728,
+      "sha256": "a4358ded1dbb224eb2adcdb7d8822b3e82962c54219f3ccc842782e564a25d32"
+    },
+    "opt/m6-wpa/liblog.so": {
+      "bytes": 63368,
+      "sha256": "6432530cfc7f891c5aac48053da3eb0e2cb1c93076c01a57070753979f84fbd5"
+    },
+    "opt/m6-wpa/liblzma.so": {
+      "bytes": 95804,
+      "sha256": "a82ecf36764df44d4b03edbf42af9f0545a5dd4ac5516aaa2a7131d54630836e"
+    },
+    "opt/m6-wpa/libm.so": {
+      "bytes": 128724,
+      "sha256": "446a7d7213fa913a1c45d1a134bf5b7efe1f14cc4d972521b1a8869216a7e0dd"
+    },
+    "opt/m6-wpa/libnl.so": {
+      "bytes": 81572,
+      "sha256": "732a2cbd3ed2d0e8ca1a980d4c081856ccfdc16124f11ae2db1ff2ef2863b1b1"
+    },
+    "opt/m6-wpa/libpcre.so": {
+      "bytes": 83492,
+      "sha256": "8bd1bfbf9798f09e588c8876d3d522c5ba3a5bc0539e58b632cbf08fd471ab33"
+    },
+    "opt/m6-wpa/libprotobuf-cpp-lite.so": {
+      "bytes": 112216,
+      "sha256": "c73070a99e0ddab50c0fada7bec09d8c2908f627e6b138a8c6576814ac29b73f"
+    },
+    "opt/m6-wpa/libsoftkeymasterdevice.so": {
+      "bytes": 107700,
+      "sha256": "52a76be6f38ffe8909855d79330ecf1abb502f5d93770d4aea36059cc94fb3bd"
+    },
+    "opt/m6-wpa/libssl.so": {
+      "bytes": 157172,
+      "sha256": "fe36f42128a9cf4753b861bbb79c29b0f06d4d2876447db89b983bc8a1f56537"
+    },
+    "opt/m6-wpa/libstdc++.so": {
+      "bytes": 22044,
+      "sha256": "55ad2234c2a7c55f912726a75842e9f35a368ece185458db6f47f7f8989c42ce"
+    },
+    "opt/m6-wpa/libunwind.so": {
+      "bytes": 87620,
+      "sha256": "415aaa0368fef0a5c6bb3484e718a0b65813d3150dbc1b10a48ba2f51d142020"
+    },
+    "opt/m6-wpa/libutils.so": {
+      "bytes": 99928,
+      "sha256": "d4e55ac42335845e114a83c878d9714f5f9967b362cac597a43a7437ec9c30b5"
+    },
+    "opt/m6-wpa/wpa-command": {
+      "bytes": 40612,
+      "sha256": "3e63fe048ca37058de80648e4e729fecd7516b648485c16b272e18de18133c83"
+    },
+    "opt/m6-wpa/wpa-monitor": {
+      "bytes": 40524,
+      "sha256": "7c45792541353d59d734df52e02bad928e7f31681fe338ffdeef0c2be028ecdb"
+    },
+    "opt/m6-wpa/wpa_supplicant": {
+      "bytes": 1223644,
+      "sha256": "8a0ea67f5542c8915582e0e697293f73b835477e5e5d8170cdbe757456be3c5b"
+    }
+  }
+}

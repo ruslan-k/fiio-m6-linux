@@ -1,0 +1,21 @@
+{
+  "probe_exit": 0,
+  "command_complete": [
+    {
+      "opcode": 4097,
+      "status": 0,
+      "return_bytes": 8
+    },
+    {
+      "opcode": 4105,
+      "status": 0,
+      "return_bytes": 6
+    }
+  ],
+  "rf_discovery_tested": false,
+  "pairing_tested": false,
+  "audio_profile_tested": false,
+  "binary_sha256": "4867b9665e59b8b88c1ac072c3d542ced6bd4e42ec4022606a9a7520b1b12148",
+  "version_return_hex": "0800000875000000",
+  "bd_addr_matches_own_efs": true
+}
