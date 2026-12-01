@@ -97,23 +97,27 @@ static uint16_t sx_len;
 
 static void scsc_receive_block(uint8_t *buf, uint16_t len)
 {
-    /* h4 asks for the exact remaining bytes of one packet. The driver delivers
-     * fragments, so keep whatever is left over for the next call. */
+    /* h4 asks for the outstanding bytes of one packet. Buffer everything the
+     * driver has, hand back a whole packet, and wait for the next readable
+     * event instead of blocking the run loop. */
     while (sx_len < len) {
         ssize_t n = read(ds.source.fd, sx_buf + sx_len, sizeof sx_buf - sx_len);
-        if (n < 0) {
-            if (errno == EINTR) continue;
-            break;                       /* EAGAIN: back on the next poll */
-        }
-        if (n == 0) break;
+        if (n <= 0) break;               /* EAGAIN */
         sx_len += (uint16_t)n;
     }
-    uint16_t take = len < sx_len ? len : sx_len;
-    if (take) memcpy(buf, sx_buf, take);
-    memmove(sx_buf, sx_buf + take, sx_len - take);
-    sx_len -= take;
-    macros_log_rx(buf, take);
-    if (take && block_received) block_received();
+    if (sx_len < len) {
+        btstack_run_loop_enable_data_source_callbacks(&ds, DATA_SOURCE_CALLBACK_READ);
+        return;                          /* partial packet, wait for more */
+    }
+    memcpy(buf, sx_buf, len);
+    if (sx_len > len) {
+        memmove(sx_buf, sx_buf + len, sx_len - len);
+        sx_len -= len;
+    } else {
+        sx_len = 0;
+    }
+    macros_log_rx(buf, len);
+    if (block_received) block_received();
 }
 
 static void scsc_send_block(const uint8_t *data, uint16_t len)
