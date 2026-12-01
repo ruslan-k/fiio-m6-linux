@@ -5,8 +5,47 @@ Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 partitions are never flashed; the image is staged over fastboot and boots into
 RAM, so returning to stock Android 1.0.4 is a reboot.
 
-Status: **audio silent, Wi-Fi association rejected by the vendor firmware.**
+Status: **audio silent, Wi-Fi association rejected by firmware.**
 Everything below is measured on the device, not inferred.
+
+### Latest findings (update 2)
+
+**Wi-Fi — a real defect was found and fixed; a second one blocks association.**
+- `scsc_mx` reads its MIB from `/system/etc/wifi/wlan.hcf`; the file was absent
+  from the RAM-rootfs view (only `mx140.bin` / `mx140_t.bin` were there).
+  Staging the stock `wlan.hcf` (2348 B, sha256
+  `91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342`) via a
+  bind-mounted rootfs made the driver load it:
+  `hip4_init: Loading MIB into shared memory, size (2340)`,
+  `sap_mlme_version_supported: Reported version: 13.2`,
+  `slsi_start: HW Version : 0xA102`.
+- Association still fails, now with firmware-side codes:
+  `wlan0: slsi_rx_connect_ind: Connect failed. FAPI code:32780` (0x800C) and
+  `FAULT_IND |cpu PHY|id 0x801A|arg 0x00000003|` (sometimes arg 2);
+  rarer `id 0x00F7 arg 0x00020045/0x0002008C`, `id 0x8016 arg 6`, `id 0x8022 arg 6`.
+- The driver names the missing input itself:
+  `mx140_request_file: vfs_stat() failed for /system/etc/wifi/mx140/conf/wlan/platform.txt`
+  and `slsi_print_platform_id: Platform ID file NOT found`. `platform.txt`,
+  `localmib.hcf` and `conf/wlan/mac.txt` are absent from the image *and* from
+  the OTA zip — they are not shipped by FiiO at all.
+- EFS MAC is picked up correctly (`slsi_get_hw_mac_address: MAC address loaded
+  from /efs/wifi/.mac.info`), so identity is not the problem.
+
+**Audio — the codec is answering; the vendor routing is not.**
+- `/sys/kernel/debug/regmap/4-0048-codec_es9018_regmap/registers` is readable and
+  with `cache_bypass=1` it shows *live* register values. Idle: `00:00 01:80
+  02:18 03:10 04:00 05:68 06:4a 07:83 08:88 09:22 0a:02 0b:02 0c:5a 0d:40 0e:8a
+  0f:50`. While a stream is RUNNING register `07` goes `0x83 -> 0x80` and returns
+  to `0x83` after stop; register `0e` goes `0x8a -> 0x09`.
+- A parallel raw read through `/dev/i2c-4` (address 0x48) returns `ENXIO` for
+  every register even while regmap serves values — a race with the driver's own
+  transfers, not proof of a dead chip.
+- `out_sel` writes during a running stream do not reach the driver at all (no new
+  `OUT MUX` line in dmesg); before the first PCM open they only change
+  `line_out_flags`.
+- `h2w` reports `state=1` (headset inserted), yet no headset event is ever
+  logged — the vendor analog path is never switched to the jack.
+
 
 ---
 
