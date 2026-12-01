@@ -12,6 +12,41 @@ This is a procedural supplement to [BRINGUP-PLAN.md](BRINGUP-PLAN.md), the prima
 - Wi-Fi PASS: association, WPA2 four-way handshake (wpa_state=COMPLETED), DHCP and gateway reachability on two fresh RAM boots; no recurrent PHY faults during the test.
 - No arbitrary GPIO overrides, guessed calibration/platform IDs, regulatory bypasses, or firmware variant substitution. No kernel rebuild unless the reference comparison establishes a missing kernel operation.
 
+## Source-verified priority update (2026-12-01)
+
+This section supersedes speculative platform-file A/B tests and prioritizes the specific soft-start differential. The main [BRINGUP-PLAN.md](BRINGUP-PLAN.md) retains HCF cold-boot staging and stricter acceptance gates.
+
+### Audio: test DAC soft-start before repeating routing tests
+
+The exact [SABRE9018Q2C datasheet Rev. 1.5](https://www.mouser.com/catalog/specsheets/ESS_11162020_SABRE9018Q2C%20Datasheet%20v1.5.pdf) confirms the following (pp. 18, 22, 32):
+
+| Hex address | Field | Observed / next check |
+|---|---|---|
+| 0x07 | Bits 1:0 channel soft mute | 0x83 -> 0x80 means soft mute clears during PCM |
+| 0x0E | Bit 7 soft_start | 0x8A -> 0x09 clears bit 7, requesting DAC ground ramp rather than normal output |
+| 0x40 | Bit 0 lock; bit 1 automute; bits 4:2 chip ID (0 for Q2C) | Compare stock and RAM during non-silent PCM; missing/XX is unknown |
+
+Register semantics are confirmed for this chip; physical readback and causality on the M6 still require confirmation. Read 0x40 only if exposed and safe (a read can acknowledge configured lock/automute interrupts). Use driver-owned regmap, not forced raw I2C; restore cache_bypass after controlled sampling. At 0x0E=0x09 the ramp time depends on actual DAC MCLK, so sustain the pilot until the state settles.
+
+1. During a sustained, low-level 48 kHz pilot, capture 0x07/0x0E/0x40, PCM status, active clock parent/rates and FPGA state. Repeat during audible stock Android playback. Use stock as positive acoustic reference.
+2. If RAM is locked and 0x0E[7]=0 while audible stock has bit 7 set, trace the first clearing operation using separate PCM open, hw_params, prepare, START and STOP phases and individual vendor/mixer operations. If RAM is unlocked and stock locked, prioritize I2S/framing/clock diagnosis; both faults may coexist. If stock plays with bit 7 clear, reassess live readback/active path rather than forcing the bit.
+3. Inspect existing codec sysfs attributes, HAL calls and private kernel disassembly for the operation that sets soft-start. Only if an actual safe driver-supported write ABI and stock differential are established, perform a masked bit-7 set (0x09 -> 0x89 if all other bits remain 0x09), verify readback and ordered pilot with a safe attenuated load, low volume, headphones off-ear and rollback. Stop if the driver overwrites it. Reproduce the minimum proven stock sequence in RAM; if no supported interface can perform it, record a kernel-interface blocker.
+
+The public FiiO [regmap-debugfs.c](https://github.com/FiiOapp/FiiO_Kernel_Android_M6-M7-M9/blob/b63b3bcfd44263d54104c97538ecf2a14b3382a8/drivers/base/regmap/regmap-debugfs.c) undefines REGMAP_ALLOW_WRITE_DEBUGFS and has no register-write handler. Root/chmod cannot make that interface writable. Do not attempt forced I2C, raw MMIO, guessed GPIO writes or arbitrary FPGA firmware programming. fpga_en is read-only; if stock plays while it is disabled, the FPGA is not required for that playback route. AM_OUT alone does not establish an incorrect route.
+
+### Wi-Fi: use exact FiiO source, not guessed platform IDs
+
+- [FiiO fapi.h](https://github.com/FiiOapp/FiiO_Kernel_Android_M6-M7-M9/blob/b63b3bcfd44263d54104c97538ecf2a14b3382a8/drivers/net/wireless/scsc/fapi.h) defines 0x800C as FAPI_RESULTCODE_HOST_REQUEST_FAILED; 0x800E is the separate INVALID_FREQUENCY result.
+- [FiiO rx.c](https://github.com/FiiOapp/FiiO_Kernel_Android_M6-M7-M9/blob/b63b3bcfd44263d54104c97538ecf2a14b3382a8/drivers/net/wireless/scsc/rx.c): slsi_rx_connect_ind maps firmware failure to WLAN_STATUS_UNSPECIFIED_FAILURE (1). AP rejection is not proven by this log.
+- [FiiO mgt.c](https://github.com/FiiOapp/FiiO_Kernel_Android_M6-M7-M9/blob/b63b3bcfd44263d54104c97538ecf2a14b3382a8/drivers/net/wireless/scsc/mgt.c): slsi_print_platform_id reads/logs/releases platform.txt, with no RF-parameter parsing. slsi_start ignores optional local MIB download errors. The inspected platform.txt path cannot configure the PHY; drop the platform-file A/B unless a separate actual consumer in the running binary is demonstrated. Do not fabricate optional files. The source snapshot is not guaranteed identical to the running binary.
+- PHY assertion IDs 0x801A/0x8016/0x8022/0x00F7 are not decoded; no verified matching firmware fault dictionary. Coex/modem is low priority absent a specific stock-only dependency.
+
+Run a 2x2 matrix on a single isolated test AP: ch1 open, ch1 WPA2-PSK/CCMP, ch11 open, ch11 WPA2-PSK/CCMP, 20 MHz, legacy-compatible mode, PMF not required and no WPA3 transition (only permitted channels; remove open SSID afterward). Capture one attempt per case, with AP logs or independent monitor adapter. A channel-only difference suggests channel/PHY configuration; identical open and secured failures deprioritize security. No transmitted authentication frame while stock succeeds suggests local PHY/initialization failure, not an AP rejection.
+
+On fresh RAM and stock boots, timestamp WLAN service start (no scan), scan only, and first association. Compare first fault occurrence, HCF and firmware hashes, RF clocks/regulators, module parameters and actual stock init/HAL operations. If stock succeeds with same files and missing optional files, stop searching for missing files without new evidence. Preserve verified HCF staging on every cold RAM boot.
+
+**Immediate execution:** RAM codec readback during sustained pilot; one stock boot for both audible pilot and successful association captures; cold RAM HCF verification and AP matrix; only then implement the smallest demonstrated fix. All hardware gates remain pending.
+
 ## Current evidence
 
 | Observation | Established | Not established |
@@ -86,8 +121,8 @@ Interpretation: a change only at first open supports an ordering issue; missing 
 
 - [ ] Boot stock Android, associate successfully to the same AP and capture logs plus scsc_mx parameters, firmware file paths/hashes, mount layout and relevant vendor HAL operations. Check for successful stock operation despite missing optional files.
 - [ ] Inventory /system/etc/wifi, /system/vendor/etc/wifi, /vendor/etc/wifi, /efs/wifi, /data/misc/wifi and relevant firmware mounts; inspect stock init scripts for generated/copied files. Do not upload EFS contents or credentials.
-- [ ] Keep the restored 2348-byte wlan.hcf (2340-byte MIB payload, SHA256 91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342) and mx140.bin constant; verify the HCF loads before association on a fresh RAM boot; identify genuine board-matched platform.txt/localmib.hcf only if they exist or are generated by stock. If successful stock has no platform.txt, downgrade that hypothesis and do not synthesize one.
-- [ ] Locate an exact MLME 13.2 fapi.h and firmware assertion metadata (symbols.dbg, unitab.dbg, hydra_config.sdb if available). A newer [Samsung SCSC FAPI header](https://github.com/Exynos9611Development/android_kernel_samsung_universal9611/blob/AOSP/drivers/net/wireless/scsc/fapi.h) defines 0x800C as HOST_REQUEST_FAILED, 0x800E as INVALID_FREQUENCY, 0x800F as PROBE_TIMEOUT. This is a reference, not a confirmed M6 mapping. PHY fault IDs are a separate namespace; 0x801A arg 2/3 remains undecoded.
+- [ ] Keep the restored 2348-byte wlan.hcf (2340-byte MIB payload, SHA256 91954717407030e108687b1a9a8d91da4a34a9aa01f9d957986b6219fcb1b342) and mx140.bin constant; verify the HCF loads before association on a fresh RAM boot; identify genuine board-matched platform.txt/localmib.hcf only if they exist or are generated by stock. Do not synthesize platform.txt; the inspected FiiO driver uses it only as a log label.
+- [ ] Locate an exact MLME 13.2 fapi.h and firmware assertion metadata (symbols.dbg, unitab.dbg, hydra_config.sdb if available). A newer [Samsung SCSC FAPI header](https://github.com/Exynos9611Development/android_kernel_samsung_universal9611/blob/AOSP/drivers/net/wireless/scsc/fapi.h) defines 0x800C as HOST_REQUEST_FAILED, 0x800E as INVALID_FREQUENCY, 0x800F as PROBE_TIMEOUT. The exact FiiO public source mapping is now confirmed above; the running binary still needs comparison. PHY fault IDs are a separate namespace; 0x801A arg 2/3 remains undecoded.
 
 ```sh
 for d in /system/etc/wifi /system/vendor/etc/wifi /vendor/etc/wifi \
@@ -103,7 +138,7 @@ grep -RinE 'platform\.txt|localmib|wlan\.hcf|mx140|/efs/wifi' \
 ### W2 — Platform/channel A/B plus management frame capture (P0)
 
 - [ ] Configure an AP for locally permitted 2.4 GHz channels 1, 6 and 11, 20 MHz, WPA2-PSK/AES. Keep BSSID, security, MAC, firmware, wlan.hcf and distance constant.
-- [ ] Run A (current RAM config) on all three channels; if W1 yields a genuine platform file, run B (same config plus only that file) on the same three channels. Otherwise omit B and explicitly record it as blocked. Cold-start firmware for each configuration; a supplicant restart is not proof of firmware reload.
+- [ ] Run the source-verified 2x2 matrix above first. Omit platform-file B unless a separate non-log consumer is proven. Cold-start firmware for each configuration; a supplicant restart is not proof of firmware reload.
 - [ ] Capture dmesg, wpa_cli status, and independent monitor-mode or AP management-frame logs. Use stock as a reference at the same AP. Determine whether authentication/association requests are transmitted, whether AP responses arrive, and their actual status codes.
 
 | Config | Channel 1 | Channel 6 | Channel 11 |
@@ -117,7 +152,7 @@ dmesg | grep -iE 'platform|mib|FAULT_IND|slsi_start|connect_ind|coex|regulatory'
 wpa_cli -i wlan0 status
 ```
 
-If B alone works, platform dependence is established. If A works on some channels, investigate channel-dependent behavior (not necessarily regulatory restrictions). If no management frames leave RAM Linux but stock transmits, prioritize firmware TX/RF initialization. If AP rejects a received request, inspect actual response. If all fail, platform vs coex is still unresolved. Country 00 is a world-domain indicator, not proof of no usable channels.
+Platform-file B is not a planned test without evidence of a separate consumer. If A works on some channels, investigate channel-dependent behavior (not necessarily regulatory restrictions). If no management frames leave RAM Linux but stock transmits, prioritize firmware TX/RF initialization. If AP rejects a received request, inspect actual response. If all fail, platform vs coex is still unresolved. Country 00 is a world-domain indicator, not proof of no usable channels.
 
 **Gate:** classify the failure as local TX, response/association, or later WPA stage; identify any reproducible configuration/channel dependency.
 
