@@ -1,0 +1,54 @@
+{
+  "utc": "2026-12-01T15:11:29.598967+00:00",
+  "boot_id": "27e56af2-d46c-428d-840b-2c243d8a18eb",
+  "observation": "stock Bluetooth HAL dlopen and HMI lookup succeeded without Android framework; HAL init/enable callbacks were not invoked",
+  "hal": {
+    "bytes": 1342188,
+    "sha256": "72bbf504f8ea5f28fce6aabe3a77e2291ade287a0d1f062869bbab1cb05e9eb2"
+  },
+  "vendor": {
+    "bytes": 17944,
+    "sha256": "f1669bcf66a4f30b359a19c23097092a1205ff3381f2f9ba61c744fbfd9ced6b"
+  },
+  "probe_sha256": "725761425b4e16022c1aeb3d6993f930b64ed848d0a5ccc89899cadaf42b9e7f",
+  "original_dependency_closure_file_count": 47,
+  "staged_file_count": 49,
+  "staged_bytes": 13909381,
+  "all_device_hashes_match": true,
+  "actual_load": {
+    "rc": 0,
+    "stdout": "M6_BT_HAL_HMI_OK_CALLBACKS_NOT_CALLED\n",
+    "stderr": "",
+    "hal_callbacks_called_by_probe": false
+  },
+  "trace": {
+    "lines": 106,
+    "sha256": "7b23267638fcf6f7f43e2f1b65b756e19486a224a46003137f2c3d98ae5b5ff4",
+    "radio_or_efs_opens": 0,
+    "writable_opens": 0,
+    "network_syscalls": 0
+  },
+  "post_load": {
+    "same_boot": true,
+    "uptime_seconds": 1952.36,
+    "probe_exited": true,
+    "test_survivors": 0,
+    "system_flags": ["ro", "nosuid", "nodev", "noexec", "norecovery"]
+  },
+  "tests": [
+    {"suite": "m6", "rc": 0, "tests_run": 34, "skipped": false},
+    {"suite": "wpa", "rc": 0, "tests_run": 1, "skipped": false},
+    {"suite": "diagnostics", "rc": 0, "tests_run": 10, "skipped": false}
+  ],
+  "total_tests": 45,
+  "limits": {
+    "kernel_config_not_recovered": true,
+    "kernel_standard_hci_protocols_currently_unregistered": true,
+    "hal_init_enable_not_tested": true,
+    "pairing_and_a2dp_not_tested": true,
+    "wifi_not_retested": true,
+    "analog_output_not_confirmed": true,
+    "kernel_rebuild": false,
+    "partition_flash": false
+  }
+}

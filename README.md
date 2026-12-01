@@ -9,6 +9,16 @@ ADB reboot request alone is not proof that a restart occurred.
 Status: **analog audio unverified; Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
+### Stock Bluetooth HAL load gate (2026-12-01, 15:11 UTC)
+
+The actual stock Bluetooth HAL loaded and exported `HMI` in this RAM Linux,
+without Android framework or a kernel rebuild. All 49 staged files hash-matched;
+the syscall trace showed no radio/EFS opens, writable opens or network calls.
+Probe exited cleanly; **HAL init/enable, pairing and A2DP remain untested**.
+This establishes a candidate reuse path, not working Bluetooth audio.
+See [method/source/tests](diag/BT-HAL-LOAD.md) and [receipt](diag/evidence/bt-vendor-hal-load.json).
+Full relevant regression: **45 tests passed, zero skips**.
+
 ### Fresh hw9 restart and headphone baseline (2026-12-01, 14:45 UTC)
 
 - Found actual stock Android 1.0.4, boot complete, with a different boot UUID

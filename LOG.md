@@ -5,6 +5,34 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (stock Bluetooth HAL load gate, without Android framework)
+
+- **Change:** added a bounded preload that only dlopens the declared stock HAL,
+  resolves `HMI`, and exits; no HAL open/init/enable/profile callback. Real native
+  fixtures cover load success, absent library/symbol and a blocked ELF constructor.
+  Observed RED before implementation and for the missing deadline, then GREEN.
+- **Actual M6:** SHA-verified 47-file stock dependency closure; staged 49 files /
+  13,909,381 bytes in `/run/m6-bt`, using copied Bionic toybox/linker and a small
+  ARM32 soft-float-ABI preload. No SDK installation or kernel rebuild.
+- **Result:** `M6_BT_HAL_HMI_OK_CALLBACKS_NOT_CALLED`, exit 0, empty stderr.
+  ELF constructors did run. The 106-line trace recorded zero radio/EFS opens,
+  writable opens or network syscalls. Probe processes exited; same RAM boot at
+  1952.36 s and system `ro,norecovery,nosuid,nodev,noexec` verified independently.
+- **Regression:** published-tree clean venv, no PYTHONPATH: 34 M6 + 1 WPA +
+  10 diagnostics = 45 passing tests, zero skips. Native HAL-probe test contains
+  four real-library subcases. No vendor binaries, private traces or keys published.
+- **Boundary:** this is loadability, not callback ABI or working A2DP. Standard
+  HCI/L2CAP/SCO protocols are not registered in this running kernel; exact kernel
+  CONFIG_BT remains unconfirmed. Stock userspace reuse is now a tested candidate
+  instead of assuming a new stack/kernel is mandatory. Wi-Fi and analog sound
+  remain unverified at their end-to-end gates.
+- **State/rollback:** no radio enable, partition flash, calibration write or
+  persistent change. Temporary runtime files remain only in `/run`; no probe
+  process survives. Method: `diag/BT-HAL-LOAD.md`; receipt:
+  `diag/evidence/bt-vendor-hal-load.json`.
+
+---
+
 ## 2026-12-01 (fresh hw9 after the codec-wedge episode)
 
 - **Recovery observation:** actual Android 1.0.4 was found boot-complete with
