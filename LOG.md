@@ -378,3 +378,10 @@ Missing per the driver's own log: `mx140/conf/wlan/platform.txt`,
   (Mixer En + `DOUT Select AIF4IN`), `h2w`, `hw:0,1`, `out_sel`.
 - `aplay` exits 0 and PCM reaches RUNNING; nothing audible.
 - Measured with a USB webcam mic and a three-tone pilot; ordered detection never fired.
+
+## 2026-12-01 — Wi-Fi premise corrected
+
+Owner confirms **Wi-Fi works normally in Android on this unit**. That falsifies the
+earlier "unit-level hardware defect" conclusion derived from `FAULT_IND 0x801A`
+lines shared with stock Android. Bluetooth and analog audio are now proven working
+(A2DP to a speaker audible, 3.5 mm audible at Master 134 = Android parity).

@@ -4,6 +4,23 @@ Captured from genuine Android 1.0.4 (build 1.0.4, release 7.0, `sys.boot_complet
 Magisk root, boot_id `5712cead-96ca-41e2-b0ad-f4893f079afb`) on 2026-12-01 ~16:28 UTC.
 Raw dmesg/logcat stay private; only derived lines are published here.
 
+## Correction (owner evidence, 2026-12-01)
+
+The owner states Wi-Fi **works normally in Android on this unit** — it associates and
+browses. So the `FAULT_IND 0x801A` lines above are **not** proof of a hardware defect:
+
+- the radio, firmware and RF calibration are fine (Android uses them);
+- the same fault lines appearing under Android only mean Android tolerates or
+  retries past them;
+- the earlier "unit-level defect / needs another unit" conclusion in this file is
+  **falsified** and must not be used as a premise.
+
+What remains true and useful here: the boot-time firmware retries
+(`Error Loading FW, error -11` then `-2`) and the missing `localmib.hcf` are real
+observations about *ordering* — they say the firmware load in stock depends on
+`/system` becoming available, which is exactly the kind of step a RAM-booted
+initramfs can get wrong.
+
 ## What stock Android itself logs
 
 - Firmware load for the Maxwell/MX140 core is retried for ~14 s because `/system`
