@@ -1,0 +1,60 @@
+{
+  "android_display": "1.0.4",
+  "root": "existing MagiskSU 20415",
+  "kernel": "3.18.14-user-g70eb6b8-dirty #102",
+  "radio_settings_changed": false,
+  "wifi_supplicant_inactive": true,
+  "wifi_disconnected": true,
+  "fapi_32780_seen": true,
+  "phy_faults": [
+    {
+      "id": "0x0053",
+      "arg": "0x000013C3",
+      "lines": 1
+    },
+    {
+      "id": "0x801A",
+      "arg": "0x00000002",
+      "lines": 5
+    },
+    {
+      "id": "0x801A",
+      "arg": "0x00000003",
+      "lines": 10
+    },
+    {
+      "id": "0xC031",
+      "arg": "0x00002004",
+      "lines": 1
+    }
+  ],
+  "hardware_vs_configuration_cause": "unresolved; this rooted warm-boot reference is not a successful cold stock control",
+  "partitions": {
+    "kernel": {
+      "partition_sha256": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "partition_bytes": 20971520,
+      "device_and_host_sha256_match": true,
+      "hw9_component_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "hw9_component_is_exact_prefix": true
+    },
+    "ramdisk": {
+      "partition_sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d",
+      "partition_bytes": 5242880,
+      "device_and_host_sha256_match": true,
+      "hw9_component_sha256": "89a7f5c47d81a3131c34883abd91b97ebba51e6b6e9c94e29581f318aaaccec1",
+      "hw9_component_is_exact_prefix": false
+    },
+    "dtb": {
+      "partition_sha256": "7eb22d046a1333758015a9a8d3c4e3bc693c53d987be18a3dc99fb8985b05850",
+      "partition_bytes": 4194304,
+      "device_and_host_sha256_match": true,
+      "hw9_component_sha256": "8040de0dc0a2495499fcebe92bff5a2def463443acab089c4b5f5adbc1a6e9a2",
+      "hw9_component_is_exact_prefix": true
+    }
+  },
+  "audio_card": "universal7270-largo",
+  "audio_note": "same card name in RAM; es9018-audio is a driver log prefix, not another card",
+  "headset_switch_state": 1,
+  "pcm0p": "closed",
+  "audio_positive_control": false
+}

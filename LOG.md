@@ -5,6 +5,58 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (verified fastboot reason and controlled Bluetooth RF discovery)
+
+- **Entry correction:** after the user-selected recovery bootloader action
+  returned to Android, traced `drivers/soc/samsung/exynos-reboot.c`:
+  `fastboot` selects `0xFC`, whereas `bootloader` selects `0xFE`. One
+  `adb -s 0000048df47627d4 reboot fastboot` actually enumerated fastboot;
+  a non-writing boot of the unchanged hw9 image then reached RAM Linux.
+  Recovery/bootloader guessing is superseded by this verified entry path.
+- **Protected stock baseline:** rooted Android 1.0.4 already logged
+  `FAULT_IND PHY 0x801A arg 3` and `FAPI 32780` without a Wi-Fi-setting change
+  in this observation. It is not a successful stock control and does not prove
+  a hardware, calibration or AP cause. Partition SHA-256 values computed on
+  the device with existing Termux coreutils matched ordinary ADB pulls of the
+  same-unit backups. Kernel and DTB hw9 inputs are exact installed prefixes;
+  the installed Magisk ramdisk differs from the signed-OTA input as expected.
+- **Binary-read pitfall:** this MagiskSU allocates a newline-translating PTY.
+  A non-secret byte probe expected `000a0d0aff` but root exec-out returned
+  `000d0a0d0d0aff`. Invalid raw partition captures were quarantined and never
+  used for a mismatch conclusion. Ordinary ADB-sync transfers with independent
+  device/host SHA-256 were used instead; no partition data was changed.
+- **Fresh RAM evidence:** ADB became visible before the SSH public-key file.
+  Waited for the key, pinned it independently over ADB, used a localhost-only
+  forward, and accepted the guard. Same boot UUID remained reachable beyond
+  the deadline. Stock system was `ro,norecovery`; no Android framework ran.
+  `universal7270-largo` is the card in both environments; `es9018-audio` is a
+  driver prefix, not evidence of a different DTB/card.
+- **HCI repeated:** unchanged read-only probe returned matched Command
+  Complete for `0x1001` and `0x1009`, status 0, 8/6 return bytes, with this
+  unit's factory BD_ADDR. Closed the device and verified service stop.
+- **New explicit Inquiry mode:** RED test rejected the missing CLI mode;
+  implementation then passed nine real-PTY tests. Default invocation remains
+  two read-only queries. Optional `inquiry` adds only one 5.12-second GIAC
+  Inquiry; no Reset, vendor command, identity/calibration write or pairing.
+- **Actual RF result:** temporarily made the powered host adapter discoverable,
+  then verified M6 Command Status 0, one known-host response and Inquiry
+  Complete 0. No new PHY faults. Probe exited, driver service stopped, no
+  probe survived; host discoverability/timeout matched their prior values.
+  This is Bluetooth RF discovery PASS, not pairing/A2DP or analog sound PASS.
+- **Regression:** fresh isolated Python environment, no PYTHONPATH override,
+  34 M6 + 1 WPA + 9 H4 = 44 passing tests, zero skips. Vendor inputs, LVGL,
+  private profiles/keys and captures remain outside the published tree.
+- **Evidence:** `diag/evidence/{fastboot-reason-entry-summary,
+  stock-android-radio-reference,h4-second-boot-summary,h4-inquiry-summary,
+  inquiry-published-test-results}.json`; method: `diag/BT-INQUIRY.md`.
+- **Rollback/current state:** all radio probe processes closed; host temporary
+  properties restored and read back. M6 remains in accepted hw9 RAM Linux.
+  No kernel rebuild, partition flash, wipe or permanent radio configuration
+  change. Physical audio positive control, successful cold stock Wi-Fi,
+  pairing and Bluetooth audio profiles remain open.
+
+---
+
 ## 2026-12-01 (approved recovery entry: physical-screen gate)
 
 - After publishing hw9 source/tests/evidence in `8c0d3d1`, read back all 17

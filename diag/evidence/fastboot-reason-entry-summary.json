@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-01T11:28:00.335440+00:00",
+  "source": "drivers/soc/samsung/exynos-reboot.c:178-227",
+  "requested_reason": "fastboot",
+  "reason_register_value": "0xFC",
+  "not_requested": "bootloader / 0xFE",
+  "writes_to_kernel_ramdisk_dtb": false,
+  "fastboot_enumerated": true,
+  "followed_by_verified_hw9_ram_boot": true
+}

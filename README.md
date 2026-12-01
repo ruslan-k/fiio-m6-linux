@@ -5,15 +5,36 @@ Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 partitions are never flashed; the image is staged over fastboot and boots into
 RAM, so returning to stock Android 1.0.4 is a reboot.
 
-Status: **analog audio unverified; Wi-Fi association fails with a firmware PHY fault; Bluetooth HCI transport verified, not full Bluetooth.**
+Status: **analog audio unverified; Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
 Use the [latest round-3 plan](plans/2026-12-01-round3.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
 ### Current checkpoint: hw9 (2026-12-01)
 
-**Not a completed firmware.** Bluetooth HCI transport works in one fresh hw8
-boot; RF discovery, pairing and audio profiles remain untested. Wi-Fi sees an
-isolated test AP, but association still raises a firmware PHY fault; analog
-headphone output has no valid positive-control measurement.
+**Not a completed firmware.** HCI reads passed on fresh hw8 and hw9 boots.
+An explicit, bounded Bluetooth Inquiry on hw9 discovered the controlled host
+adapter over the air. Pairing and audio profiles remain untested. Wi-Fi still
+has no association/four-way/DHCP/gateway PASS; analog headphone output has no
+valid positive-control measurement.
+
+- **Working mode entry:** `adb -s 0000048df47627d4 reboot fastboot` enumerated
+  the M6 in fastboot and was followed by a verified hw9 RAM boot. This is not
+  `reboot bootloader`: the vendor kernel assigns `fastboot` to `0xFC` and
+  `bootloader` to `0xFE`. The latter and the recovery bootloader menu returned
+  to Android; do not repeat them. Wait for the exported SSH public key, not
+  merely ADB enumeration; pin it independently and accept the 120-second guard.
+- **Controlled Bluetooth RF discovery:** one 5.12-second GIAC Inquiry,
+  matched Command Status 0 and Inquiry Complete 0, one response matching the
+  known host adapter. No new PHY faults; service stop and process cleanup
+  verified. Host discoverability/timeout were read back and restored exactly.
+  The default probe still performs only its two read queries; RF mode requires
+  an explicit `inquiry` argument. See [procedure and boundaries](diag/BT-INQUIRY.md).
+- **Stock reference is not a successful Wi-Fi control:** rooted Android 1.0.4
+  also logged `PHY 0x801A arg 3` and `FAPI 32780`. This does not identify a
+  hardware, calibration or AP cause; a successful cold stock control is missing.
+  Device-side and host SHA-256 match for the existing partition backups; hw9
+  kernel and DTB inputs are exact installed-component prefixes. The installed
+  Magisk-enabled ramdisk differs from the signed-OTA input but still matches
+  its verified backup; it was not modified by this work.
 
 - Fixed a real WPA startup failure: the vendor binary calls `setresuid(1010)`
   before opening its config. A root-owned `0600` profile failed with `EACCES`.
@@ -28,23 +49,23 @@ headphone output has no valid positive-control measurement.
   Ethernet routing preserved. No independent known-good client positive control
   existed: the small capture is **not evidence that M6 never transmits**.
 - Bluetooth probe: real matched Command Complete for opcodes `0x1001` and
-  `0x1009`, status 0; returned address equals this unit's EFS. Service close and
-  kernel stop completed. The four host tests exercise the real client over a PTY.
-- Regression runs: 34 M6 tests (includes 20 boot tests), one WPA test, four H4
-  tests. Also passed in this published checkout after supplying the existing
+  `0x1009`, status 0; returned address equals this unit's EFS on the second boot
+  too. Service close and kernel stop completed. Nine real-PTY regressions cover
+  default reads and explicit Inquiry, fragmentation, opcode matching and failures.
+- Regression runs: 34 M6 tests (includes 20 boot tests), one WPA test, nine H4
+  tests: **44 total**, zero skips. Passed in a fresh isolated environment in
+  this published checkout after supplying the existing
   LVGL dependency and real private stock HCF fixture: no failures or skips.
 - hw9 RAM adapter SHA-256:
   `cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810`.
 - Consulted ChatGPT with **High** visibly selected. The actual new plan is
   [round 3](plans/2026-12-01-round3.md), verified commit `967d324`.
-- A normal stock Android 1.0.4 reference boot was reached without flashing.
-  Its saved network was not a usable positive control; the settings UI remained
-  behind keyguard and the compositor capture was black (not physical-panel
-  evidence). `adb reboot bootloader` returned to Android after a bounded wait.
-  A subsequently approved `adb reboot recovery` removed the device from ADB;
-  bounded checks found neither ADB nor fastboot afterward. Its physical screen
-  and current boot mode are unverified. A screen photo is required before any
-  menu action; no installation, wipe or partition flash was requested.
+- The approved recovery visit exposed no USB interface. The user selected its
+  bootloader menu and confirmed the known return to Android. Source-traced
+  `reboot fastboot` subsequently resolved entry without another recovery visit.
+  Current verified state: accepted hw9 RAM Linux, BusyBox PID 1, strict pinned
+  SSH, stock system mounted `ro,norecovery`, no test probe process left running.
+  No installation, wipe or partition flash was performed.
 
 ### Reproducing the offline checks
 
@@ -75,7 +96,8 @@ python3 diag/test_h4_probe.py
 
 These are offline regression checks, not a full player build or an end-to-end
 Wi-Fi/Bluetooth/audio acceptance test. Machine-readable results are in
-`diag/evidence/hw9-published-test-results.json`.
+`diag/evidence/inquiry-published-test-results.json` (latest) and
+`diag/evidence/hw9-published-test-results.json` (earlier checkpoint).
 
 ### Previous checkpoint: hw8 (2026-12-01)
 
@@ -150,7 +172,7 @@ Wi-Fi/Bluetooth/audio acceptance test. Machine-readable results are in
 | Boot path | fastboot → `stage`/`boot` of a RAM image (BusyBox PID 1, dropbear on USB) |
 | Storage | `mmcblk0p21` factory/EFS, `p40..p42` system (ext4, mounted `ro,noload`) |
 | Display | `samsung-decon`, `/dev/graphics/fb0`, ioctl `WIN_CONFIG`; backlight `pwm_backlight` |
-| Audio codec | `es9018_codec` @ I2C `4-0048`, ASoC card `es9018-audio 148a0000.i2s:sound` |
+| Audio codec | `es9018_codec` @ I2C `4-0048`; card `universal7270-largo`; driver log prefix `es9018-audio 148a0000.i2s:sound` |
 | I2S | `148a0000.i2s` (primary), `samsung-i2s-sec` (secondary, `hw:0,1`) |
 | Audio clocks | `p1_aud_pll`, `d1_dispaud_mi2s`, `gate_dispaud_mi2s_aud`, `gate_dispaud_mi2s_amp`, `pxmxdx_oscclk_aud` |
 | Wi-Fi | Samsung SCSC (`mx140`), `wlan0`, kernel-generated MAC from EFS/`mmcblk0p21` |

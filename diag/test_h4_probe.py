@@ -16,7 +16,7 @@ SOURCE = pathlib.Path(__file__).with_name('h4-probe.c')
 
 
 class H4ProbeTests(unittest.TestCase):
-    def exercise(self, replies, timeout_ms=300):
+    def exercise(self, replies, timeout_ms=300, mode=None):
         self.assertTrue(SOURCE.is_file(), 'bounded H4 query client missing')
         with tempfile.TemporaryDirectory() as work:
             binary = pathlib.Path(work) / 'probe'
@@ -48,9 +48,14 @@ class H4ProbeTests(unittest.TestCase):
             thread = threading.Thread(target=controller, daemon=True)
             thread.start()
             try:
-                result = subprocess.run([str(binary), os.ttyname(slave), str(timeout_ms)],
-                                        capture_output=True, text=True, timeout=5)
+                args = [str(binary), os.ttyname(slave), str(timeout_ms)]
+                if mode:
+                    args.append(mode)
+                result = subprocess.run(args, capture_output=True, text=True, timeout=5)
                 thread.join(timeout=4)
+                if mode:
+                    self.assertNotEqual(result.returncode, 2,
+                                        'explicit inquiry mode was rejected: ' + result.stderr)
                 self.assertFalse(thread.is_alive(), 'fake controller still running')
                 self.assertEqual(errors, [])
                 return result, seen
@@ -91,6 +96,47 @@ class H4ProbeTests(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn('timeout', p.stderr.lower())
         self.assertEqual(p.stdout, '')
+
+
+    def inquiry(self, frames):
+        replies = [(bytes.fromhex('01011000'),
+                    [bytes.fromhex('040e0c010110000634120675007856')]),
+                   (bytes.fromhex('01091000'),
+                    [bytes.fromhex('040e0a01091000060504030201')]),
+                   (bytes.fromhex('01010405338b9e0400'), frames)]
+        return self.exercise(replies, mode='inquiry')
+
+    def test_explicit_inquiry_requires_status_then_complete(self):
+        status = bytes.fromhex('040f0400010104')
+        # Synthetic Inquiry Result with RSSI, one response; not device evidence.
+        peer = bytes.fromhex('04220f0106050403020101000401040000d0')
+        complete = bytes.fromhex('04010100')
+        p, seen = self.inquiry([status[:2], status[2:] + peer + complete])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(len(seen), 3)  # Exactly two reads and one Inquiry; no Reset.
+        events = [json.loads(l) for l in p.stdout.splitlines()][2:]
+        self.assertEqual([r['event_code'] for r in events], [15, 34, 1])
+        self.assertEqual(events[1]['payload_hex'], peer[3:].hex())
+
+    def test_inquiry_rejected_status_fails(self):
+        p, seen = self.inquiry([bytes.fromhex('040f040c010104')])
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(p.returncode, 5)
+
+    def test_inquiry_complete_without_matching_status_fails(self):
+        p, seen = self.inquiry([bytes.fromhex('040f040001020404010100')])
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(p.returncode, 4)
+
+    def test_inquiry_missing_complete_times_out(self):
+        p, seen = self.inquiry([bytes.fromhex('040f0400010104')])
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(p.returncode, 6)
+
+    def test_inquiry_error_complete_is_not_success(self):
+        p, seen = self.inquiry([bytes.fromhex('040f040001010404010103')])
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(p.returncode, 5)
 
 
 if __name__ == '__main__':

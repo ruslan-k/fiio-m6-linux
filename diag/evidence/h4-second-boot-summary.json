@@ -1,0 +1,24 @@
+{
+  "probe_exit": 0,
+  "command_complete": [
+    {
+      "opcode": 4097,
+      "status": 0,
+      "return_bytes": 8
+    },
+    {
+      "opcode": 4105,
+      "status": 0,
+      "return_bytes": 6
+    }
+  ],
+  "bd_addr_matches_own_efs": true,
+  "image_sha256": "cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810",
+  "binary_sha256": "4867b9665e59b8b88c1ac072c3d542ced6bd4e42ec4022606a9a7520b1b12148",
+  "boot_guard_accepted": true,
+  "same_boot_observed_after_guard_deadline": true,
+  "stock_system_mount": "ro,nosuid,nodev,noexec,norecovery",
+  "rf_discovery_in_this_specific_read_probe": false,
+  "pairing_tested": false,
+  "audio_profile_tested": false
+}

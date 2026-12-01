@@ -1,0 +1,28 @@
+{
+  "test_tree": "published checkout",
+  "isolated_environment": true,
+  "pythonpath_override": false,
+  "suites": {
+    "m6": {
+      "tests": 34,
+      "seconds": 0.982,
+      "skips": 0,
+      "result": "OK"
+    },
+    "wpa": {
+      "tests": 1,
+      "seconds": 0.103,
+      "skips": 0,
+      "result": "OK"
+    },
+    "h4": {
+      "tests": 9,
+      "seconds": 1.61,
+      "skips": 0,
+      "result": "OK"
+    }
+  },
+  "total_tests": 44,
+  "all_passed": true,
+  "hardware_tests_are_separate": true
+}

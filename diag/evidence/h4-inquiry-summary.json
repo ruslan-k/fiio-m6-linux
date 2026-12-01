@@ -1,0 +1,45 @@
+{
+  "host_before": {
+    "Powered": "true",
+    "Discoverable": "false",
+    "DiscoverableTimeout": "180",
+    "Discovering": "false"
+  },
+  "inquiry_length_units": 4,
+  "inquiry_seconds": 5.12,
+  "image_sha256": "cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810",
+  "no_reset_vendor_or_pairing": true,
+  "host_discoverable_readback": true,
+  "probe_rc": 0,
+  "elapsed_seconds": 6.67,
+  "read_query_statuses": [
+    0,
+    0
+  ],
+  "event_codes": [
+    15,
+    2,
+    1
+  ],
+  "stderr": "",
+  "inquiry_accepted": true,
+  "inquiry_complete_status": 0,
+  "inquiry_command_status": 0,
+  "peer_response_count": 1,
+  "unique_peer_count": 1,
+  "known_host_peer_found": true,
+  "rf_discovery_pass": true,
+  "host_after": {
+    "Powered": "true",
+    "Discoverable": "false",
+    "DiscoverableTimeout": "180",
+    "Discovering": "false"
+  },
+  "host_state_restored": true,
+  "new_phy_fault_lines": [],
+  "stop_lines": [
+    "[  643.388356]  [0:h4-probe-inquir: 1646] slsi_sm_bt_service_stop: service users 1",
+    "[  643.774449]  [0:h4-probe-inquir: 1646] scsc_mx_service_stop: "
+  ],
+  "probe_process_survivors": []
+}

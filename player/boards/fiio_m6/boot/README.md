@@ -151,18 +151,27 @@ Android transport image and manifest. GNU cpio independently listed the image;
 all early shell scripts passed syntax checks. See
 `boot-output/offline-verification.json` for exact sizes and checks.
 
-## Next hardware gate
+## Verified mode entry and remaining hardware gates
 
-1. Physically enter fastboot; `adb reboot bootloader` previously returned to
-   Android and must not be repeated as proof of progress.
+1. From normal Android, `adb -s 0000048df47627d4 reboot fastboot` is verified.
+   The vendor restart driver maps `fastboot` to `0xFC`, but `bootloader` to
+   `0xFE`. `adb reboot bootloader` and the recovery bootloader menu return to
+   Android; do not retry them as if they were the same transport.
 2. Read only `fastboot devices` and bounded `getvar product`, `serialno`, and
    `downloadsize`. Confirm the actual download limit exceeds the image size.
 3. Confirm physical power/recovery access and the stock backups again.
 4. Only then attempt one non-writing boot. Never substitute a raw partition
    write for an unavailable fastboot transport.
-5. Require actual image identity, PID 1, ADB, key-authenticated SSH, unmounted
-   internal storage, and an ordinary return to stock Android before any
-   permanent-install work.
+5. ADB enumeration can precede `/run/m6-ssh-host-key.pub`. Wait boundedly for
+   that exported public key, pin it via ADB, then use strict key-authenticated
+   SSH to verify image identity/PID 1 and create `/run/m6-boot-accepted` within
+   120 seconds. ADB shell is not an execution fallback: the stock `/system`
+   mount is intentionally `noexec`.
+6. Verify the acceptance marker independently, continued reachability past
+   the guard deadline, and no writable stock partition mounts. A normal
+   return to Android must be observed, not inferred from a reboot exit code.
+   Wi-Fi association/four-way/DHCP/gateway, pairing/profiles and physical audio
+   remain independent end-to-end gates before permanent-install work.
 
 The bootloader strings distinguish previous-key-only fastboot, next-key-only
 recovery, and both-key engineering mode. The physical mapping must be confirmed
