@@ -52,5 +52,7 @@ if (rsse_len) slsi_mlme_connect_rsse_copy(&rsse, p, rsse_len);
 - Остаётся: (а) свой минимальный supplicant/EAPOL поверх nl80211, (б) разобрать bionic-старт
   вендорного бинарника, (в) вернуть Android-framework-путь.
 
-Оценка: (а) — EAPOL-2454 через netdev + nl80211 `SET_KEY`/`NEW_KEY`; драйвер `SET_KEY` умеет
-(`slsi_mlme_set_key` вызывается из `slsi_connect` для WEP).
+Оценка: (а) — EAPOL-2454 через netdev + nl80211 key API. Проверено по `cfg80211_ops`:
+реализованы **только** `.add_key` и `.del_key` (`cfg80211_ops.c:2699-2700`), а `.set_key` в этой
+версии ядра — часть того же `add_key` (`cfg80211_ops.c:208,234` вызывают `slsi_mlme_set_key`).
+То есть прошивка умеет принимать ключи от хоста — EAPOL-цикл в userspace реализуем.
