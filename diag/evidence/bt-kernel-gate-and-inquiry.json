@@ -1,0 +1,27 @@
+{
+  "utc": "2026-12-01T13:07:10.890293+00:00",
+  "session": "RAM boot ae73ad3f (uptime 5671s at test start)",
+  "hci_reads": {
+    "version_opcode": 4097,
+    "status": 0,
+    "addr_opcode": 4105
+  },
+  "inquiry": {
+    "command_status_ok": true,
+    "inquiry_complete": true,
+    "peer_count": 1,
+    "peer_prefix_only": [
+      "7c27bc[:]"
+    ]
+  },
+  "relevance_to_goal": "The single discovered peer is the already-paired Skyline TV (user profile), not a new discovery of Marshall Emberton II; one 5.12 s Inquiry is not evidence about the speaker.",
+  "kernel_bt_gate": {
+    "sys_class_bluetooth": false,
+    "dev_vhci": false,
+    "debugfs_bluetooth": false,
+    "source_tree": "net/bluetooth and drivers/bluetooth/hci_vhci.c exist in vendor tree but are not built into/loaded by this kernel instance",
+    "conclusion": "no in-kernel BT stack, no VHCI: BlueZ/BlueALSA cannot be attached at runtime"
+  },
+  "updated_path": "A2DP to Emberton II requires either (a) a kernel with CONFIG_BT built or (b) a userspace BT host stack (BTstack-class) driving /dev/scsc_h4_0 directly including L2CAP/AVDTP/A2DP/SBC. This is a multi-day engineering task, not a daemon install.",
+  "partition_writes": false
+}
