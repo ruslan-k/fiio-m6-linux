@@ -5,6 +5,31 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (analog output proven audible; measurement error corrected)
+
+- **Correction:** the earlier "headphones silent" conclusion was wrong. The Brio
+  mic has a master volume capped at 1.00/1.50 — effectively muted. Raised to 1.50,
+  the host analog speaker control tone measured 61,975 vs 18,095 silence (ratio 3.4).
+  Separately the headphones sat on the desk at room distance; at that range the M6
+  produced nothing above the floor (ratio 0.56).
+- **Measurement:** with a headphone cup against the camera housing and the default
+  mixer (`DMIX_OUT`, Master 80/80, `DAC_AMP_POWER__ On`), the transferred 1 kHz
+  fixture (SHA-256 verified on device) measured peaks 39,740-67,493 at 1 kHz against
+  a 500-15,000 floor — up to 5x. PCM ran to completion, aplay exit 0, 14 s file.
+- **Level causality:** `Master Playback Volume` is 0.5 dB/step from -127.5 dB, so
+  RAM's 80 = -87.5 dB against Android's 134 = -60.5 dB. The output is quiet by
+  setting, not broken. A multi-channel `cset 134,134` during playback stored
+  `134,80` and reverted after stop: only channel 0 is written while streaming —
+  change one channel per write and re-read.
+- **Still open:** loudness parity with Android (validated two-channel write path),
+  `AudioMixer CH1 DOUT Select` / `CH1 Mixer En` (Android idle uses AIF4IN / On),
+  and a second fresh-boot repetition. Wi-Fi and Bluetooth audio are unchanged.
+- **State:** no partition write, no kernel rebuild, no mixer value left modified
+  (idle 80,80; route 0 = DMIX_OUT; amp On), no aplay/amixer survivors, same RAM boot.
+  Numbers: `docs/analog-output-measurements.md`.
+
+---
+
 ## 2026-12-01 (stock Bluetooth HAL load gate, without Android framework)
 
 - **Change:** added a bounded preload that only dlopens the declared stock HAL,

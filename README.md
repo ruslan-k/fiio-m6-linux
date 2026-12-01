@@ -6,8 +6,29 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
 ADB reboot request alone is not proof that a restart occurred.
 
-Status: **analog audio unverified; Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
+Status: **analog audio verified audible (quiet; loudness parity open); Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
+
+### Analog output measured (2026-12-01, evening)
+
+The 3.5 mm jack **does produce audible sound** from the RAM Linux image. Earlier
+"silence" readings were a measurement error, not a dead output:
+
+- The Brio mic was recording at master gain 1.00 of 1.50 (effectively muted).
+  Raised to 1.50, a host tone registered 3.4x above the silence floor.
+- Headphones were lying on the desk at room distance; at that range nothing rose
+  above noise. With the cup against the camera housing the M6 tone reached 5x the
+  floor (peaks 39,740-67,493 against a ~500-15,000 floor).
+- Default mixer (`DMIX_OUT`, volume 80, no Android parity) is sufficient. Sound is
+  quiet because `Master Playback Volume` maps 0.5 dB/step from -127.5 dB: the RAM
+  boot runs at -87.5 dB where Android uses -60.5 dB.
+- Writing both channels at once during playback stores only channel 0 (`134,80`);
+  change one channel per write. `AudioMixer CH1 DOUT Select` / `CH1 Mixer En`
+  remain untested levers.
+
+Details and numbers: [analog output measurements](docs/analog-output-measurements.md).
+Status change: analog output is now **verified audible**, though its loudness
+parity with Android (multi-channel volume writes) is still open.
 
 ### Stock Bluetooth HAL load gate (2026-12-01, 15:11 UTC)
 
