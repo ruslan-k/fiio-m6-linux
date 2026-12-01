@@ -5,6 +5,40 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
+## 2026-12-01 (fresh hw9 after the codec-wedge episode)
+
+- **Recovery observation:** actual Android 1.0.4 was found boot-complete with
+  boot UUID `7bfb324c-dc73-4895-88d4-9495a91d4d90`, different from the stuck
+  RAM boot. This does not establish which preceding action caused recovery.
+  Saved stock mixer settings without modifying them: Master `134 134`,
+  `DAC_AMP_POWER__ On`, `DAC_AMP_POWER_TEST Off`.
+- **Verified route:** issued one `adb -s 0000048df47627d4 reboot fastboot`
+  from that Android session and required actual fastboot enumeration.
+  Hash-verified the unchanged hw9 image, then used only `fastboot stage` and
+  `fastboot boot`. Fresh RAM boot UUID is `27e56af2-d46c-428d-840b-2c243d8a18eb`.
+  No partition flash, recovery-menu action, codec unbind/rebind or manual GPIO write.
+- **Session:** independently exported/pinned the new SSH key via ADB; forward
+  and Dropbear listener are loopback-only. Accepted the guard. Separate readback
+  found BusyBox PID 1, the same UUID at 299.16 s and system `ro,norecovery`.
+- **Probe correction:** idle `amixer info` printed card/62 controls then failed
+  mixer load with ENXIO; raw `controls` still succeeded. During playback the
+  actual Master/mute/power getters worked. A returning ENXIO is not the earlier
+  D-state control-lock wedge. tinyalsa index 47 and ALSA numid 47 identify
+  different controls; subsequently discovered numids from names in this boot.
+- **Unmodified audio baseline:** SSH-stdin transfer, device/host SHA-256 and
+  length verification; 14 s/48 kHz/S16_LE stereo pilot, -18.0615 dBFS peak.
+  PCM OPEN -> RUNNING, hw_ptr 0 -> 42000, aplay exit 0. Master `80,80`, left/right
+  mute off, amp-test off. No mixer writes; exact test process exited, no aplay
+  remained. FLL errors in this run were logged during shutdown, not startup.
+- **Outcome:** control/PCM test baseline recovered; physical headphone output
+  still awaits listener confirmation. Wi-Fi association and Bluetooth audio
+  were not retested or promoted to PASS. Sanitized receipt:
+  `diag/evidence/clean-hw9-headphone-baseline.json`. Raw logs, keys and fixtures
+  remain private/local. No partition changes; accepted RAM session retained,
+  with no speculative remote reboot issued from it.
+
+---
+
 ## 2026-12-01 (verified fastboot reason and controlled Bluetooth RF discovery)
 
 - **Entry correction:** after the user-selected recovery bootloader action

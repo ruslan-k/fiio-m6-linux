@@ -154,12 +154,17 @@ all early shell scripts passed syntax checks. See
 ## Verified mode entry and remaining hardware gates
 
 1. From normal Android, `adb -s 0000048df47627d4 reboot fastboot` is verified.
+   Confirm actual Android boot completion and record its boot UUID first;
+   this route is not verified from the RAM image's adbd.
    The vendor restart driver maps `fastboot` to `0xFC`, but `bootloader` to
    `0xFE`. `adb reboot bootloader` and the recovery bootloader menu return to
    Android; do not retry them as if they were the same transport.
 2. Read only `fastboot devices` and bounded `getvar product`, `serialno`, and
    `downloadsize`. Confirm the actual download limit exceeds the image size.
-3. Confirm physical power/recovery access and the stock backups again.
+3. Confirm physical help and the stock backups again. FiiO's documented forced
+   restart is Power + Play for about 10 seconds, not Power alone:
+   https://www.fiio.com/newsinfo/139036.html . It is not a fastboot command;
+   button-based fastboot entry is also known-broken on this unit.
 4. Only then attempt one non-writing boot. Never substitute a raw partition
    write for an unavailable fastboot transport.
 5. ADB enumeration can precede `/run/m6-ssh-host-key.pub`. Wait boundedly for

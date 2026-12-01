@@ -1,0 +1,62 @@
+{
+  "utc": "2026-12-01T14:45:56.516668+00:00",
+  "status": "fresh RAM session and unmodified PCM baseline verified; physical sound unconfirmed",
+  "entry": {
+    "source": "verified stock Android 1.0.4; sys.boot_completed=1",
+    "stock_boot_id": "7bfb324c-dc73-4895-88d4-9495a91d4d90",
+    "command": "adb -s 0000048df47627d4 reboot fastboot",
+    "reboot_requests_in_this_entry_attempt": 1,
+    "fastboot_enumerated": true,
+    "transport": ["fastboot stage", "fastboot boot"],
+    "image_bytes": 22726656,
+    "host_image_sha256": "cbc52f5b95b0bcf98750d0f0337848b4f1a75ba40a64824302523304c2ef2810"
+  },
+  "session": {
+    "boot_id": "27e56af2-d46c-428d-840b-2c243d8a18eb",
+    "pid_1_executable": "/bin/busybox",
+    "ssh_key_independently_pinned_over_adb": true,
+    "ssh_and_forward_loopback_only": true,
+    "guard_accepted_and_read_back": true,
+    "post_playback_uptime_seconds": 299.16,
+    "system_mount_flags": ["ro", "nosuid", "nodev", "noexec", "norecovery"]
+  },
+  "audio": {
+    "device": "hw:0,0",
+    "fixture_bytes": 2688044,
+    "fixture_sha256": "7e3e09c60ed16e7ca1e9f26dd6a283fd4eeab02135e9e19148bf7e0d898a7844",
+    "fixture_transfer": "SSH stdin; byte count and SHA-256 verified on the device",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "format": "S16_LE",
+    "fixture_seconds": 14.0,
+    "peak_dbfs": -18.061534663478493,
+    "tone_frequencies_hz": [523.25, 997.0, 1499.0],
+    "master_readback": [80, 80],
+    "mute_readback": {"left": "off", "right": "off"},
+    "amp_control_readback": "On; software control, not a physical-power measurement",
+    "amp_test_readback": "Off",
+    "observed_pcm_states": ["OPEN", "RUNNING"],
+    "hw_ptr_samples": [0, 42000],
+    "aplay_rc": 0,
+    "test_process_exited": true,
+    "aplay_survivors": 0,
+    "mixer_writes": [],
+    "gpio_writes": [],
+    "driver_bind_unbind_operations": [],
+    "physical_audibility": "not confirmed; awaiting listener"
+  },
+  "diagnostic_correction": {
+    "idle_amixer_info": "card/62 controls printed, then mixer load ENXIO",
+    "raw_control_enumeration": "succeeded",
+    "active_master_and_mute_getters": "returned actual values",
+    "idle_mixer_load_error_does_not_prove_a_deadlock": true,
+    "control_identifiers": "discovered by name; tinyalsa indices are not ALSA numids"
+  },
+  "boundaries": {
+    "partition_flash_performed": false,
+    "kernel_rebuild_performed": false,
+    "wifi_retested": false,
+    "bluetooth_profiles_retested": false,
+    "full_firmware_acceptance": false
+  }
+}

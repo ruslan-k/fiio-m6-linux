@@ -3,10 +3,37 @@
 Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 `compas-player` build outside the Android framework. Stock `kernel/ramdisk/dtb`
 partitions are never flashed; the image is staged over fastboot and boots into
-RAM, so returning to stock Android 1.0.4 is a reboot.
+RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
+ADB reboot request alone is not proof that a restart occurred.
 
 Status: **analog audio unverified; Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
-Use the [latest round-3 plan](plans/2026-12-01-round3.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
+Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
+
+### Fresh hw9 restart and headphone baseline (2026-12-01, 14:45 UTC)
+
+- Found actual stock Android 1.0.4, boot complete, with a different boot UUID
+  from the previously wedged RAM session. One serial-scoped `adb reboot fastboot`
+  enumerated fastboot; `stage` and `boot` of the hash-verified, unchanged hw9
+  image reached fresh RAM Linux. **The verified ADB entry route starts in
+  Android, not the RAM image's adbd.** No repeated bootloader requests or
+  button-based fastboot entry were needed.
+- Independently pinned the exported SSH key over ADB, accepted the guard,
+  verified BusyBox PID 1 and the same new boot UUID at 299.16 seconds uptime.
+  Stock system remained `ro,norecovery,nosuid,nodev,noexec`.
+- Played a freshly transferred and hash-verified 14-second stereo pilot on
+  `hw:0,0`: 48 kHz/S16_LE, 523.25/997/1499 Hz, approximately -18.06 dBFS peak.
+  No manual mixer, GPIO, driver binding or regmap-bypass write was made.
+  During startup PCM moved from OPEN to RUNNING and `hw_ptr` from 0 to 42000;
+  aplay exited 0. Master was `80,80`, both mute controls off, amp-test off.
+  No aplay survived.
+- An idle `amixer info` mixer-load error (`ENXIO`) was **not a deadlock**:
+  raw control enumeration and selected getters worked; the active stream's
+  volume and mute getters returned actual values. Do not unbind the codec
+  to repair this diagnostic error. Resolve controls by name: tinyalsa indices
+  and ALSA numids differ.
+- **Analog sound is still unconfirmed**, pending the listener's response.
+  This is a recovered test baseline, not a sound fix or a new Wi-Fi/A2DP PASS.
+  Sanitized evidence: [fresh boot and pilot](diag/evidence/clean-hw9-headphone-baseline.json).
 
 ### Current checkpoint: hw9 (2026-12-01)
 
@@ -16,7 +43,7 @@ adapter over the air. Pairing and audio profiles remain untested. Wi-Fi still
 has no association/four-way/DHCP/gateway PASS; analog headphone output has no
 valid positive-control measurement.
 
-- **Working mode entry:** `adb -s 0000048df47627d4 reboot fastboot` enumerated
+- **Working mode entry from confirmed stock Android:** `adb -s 0000048df47627d4 reboot fastboot` enumerated
   the M6 in fastboot and was followed by a verified hw9 RAM boot. This is not
   `reboot bootloader`: the vendor kernel assigns `fastboot` to `0xFC` and
   `bootloader` to `0xFE`. The latter and the recovery bootloader menu returned
