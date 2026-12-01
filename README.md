@@ -1,0 +1,183 @@
+# FiiO M6 (Exynos 7270) — Linux from RAM: audio + Wi-Fi
+
+Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
+`compas-player` build outside the Android framework. Stock `kernel/ramdisk/dtb`
+partitions are never flashed; the image is staged over fastboot and boots into
+RAM, so returning to stock Android 1.0.4 is a reboot.
+
+Status: **audio silent, Wi-Fi association rejected by the vendor firmware.**
+Everything below is measured on the device, not inferred.
+
+---
+
+## 1. Platform facts
+
+| Item | Value |
+|---|---|
+| SoC | Exynos 7270 (ARM64 kernel, 32-bit userspace) |
+| Kernel | `3.18.14-user-g70eb6b8-dirty #102`, Samsung/FiiO vendor tree permissive |
+| Boot path | fastboot → `stage`/`boot` of a RAM image (BusyBox PID 1, dropbear on USB) |
+| Storage | `mmcblk0p21` factory/EFS, `p40..p42` system (ext4, mounted `ro,noload`) |
+| Display | `samsung-decon`, `/dev/graphics/fb0`, ioctl `WIN_CONFIG`; backlight `pwm_backlight` |
+| Audio codec | `es9018_codec` @ I2C `4-0048`, ASoC card `es9018-audio 148a0000.i2s:sound` |
+| I2S | `148a0000.i2s` (primary), `samsung-i2s-sec` (secondary, `hw:0,1`) |
+| Audio clocks | `p1_aud_pll`, `d1_dispaud_mi2s`, `gate_dispaud_mi2s_aud`, `gate_dispaud_mi2s_amp`, `pxmxdx_oscclk_aud` |
+| Wi-Fi | Samsung SCSC (`mx140`), `wlan0`, kernel-generated MAC from EFS/`mmcblk0p21` |
+| Wi-Fi userspace | vendor `wpa_supplicant v2.6-devel-7.0` (bionic, patched linker), ctrl socket `/var/run/wpa_supplicant` |
+
+Driver source for the codec is **not available** — the vendor kernel tree in hand
+has no `sound/soc/codecs/es9018*.c`. Behaviour below was reconstructed from the
+kernel image string table (`sound/soc/codecs/es9018q2c_m6.c`, `audio_bridge`) and
+from `dmesg` per run.
+
+---
+
+## 2. Audio: what happens on one `aplay`
+
+`aplay -D hw:0,0 file.wav` (48 kHz/16-bit stereo) → `dmesg`, in order:
+
+```
+es9018_pcm_startup
+es9018_codec 4-0048: es9018q2c-aif: can't unset tristate -22
+es9018-audio 148a0000.i2s:sound: ap: (P) es9018q2c_pt_startup called
+es9018-audio 148a0000.i2s:sound: ap: 2ch, 48000Hz, 96000bytes
+es9018_set_dai_fmt ---- fmt 4001
+regmap_read cached vol 80
+regmap_read cached amp 0x60
+LINK Ctrl:   -------------- POWER Enable !!!
+LINK Ctrl:   MCLK Enable  48 FS  IO 62 61
+LINK Ctrl:   ----HW Rest level High-------------
+LINK Ctrl:   OUT MUX Enable  AM_OUT          <-- wrong sink
+es9018_out_sel: line_out_flags == 0          <-- driver thinks no headphone
+Enter::es9018_mute----969--mute=0
+[es9018] Trigger CMD SNDRV_PCM_TRIGGER_START
+config_setup: bfs=64
+config_setup: rfs=256
+samsung-i2s samsung-i2s-sec: RCLK_SRC=98303970Hz PSR=8, RCLK=256fs, BCLK=64fs
+... (stream plays, no error at ALSA level) ...
+es9018_trigger STOP
+es9018_shutdown
+es9018q2c_pt_shutdown: MCLK1 is used for FLL1
+es9018q2c_pt_shutdown: Failed to start FLL: -22
+es9018q2c_pt_shutdown: MCLK1 is used for FLL1_REFCLK
+es9018q2c_pt_shutdown: Failed to start FLL_REFCLK: -22
+es9018q2c-aif: can't set tristate -22
+```
+
+Readings that matter:
+
+1. **The codec is alive and controlled over I2C.** `regmap_read cached vol 80`
+   and `cached amp 0x60` mirror `Master Playback Volume` / `DAC_AMP_POWER_TEST`.
+2. **The DAC sink is AM_OUT, not LINE_OUT.** `OUT MUX Enable AM_OUT` is the mux
+   selection actually programmed; `es9018_out_sel: line_out_flags == 0` follows it.
+3. **`line_out_flags` is writable from userspace** through the codec's debug
+   attribute: `/sys/class/es9018/debug/out_sel` (0/1). Writing `1` changes the
+   *flag* (`line_out_flags == 1` appears in dmesg) but `OUT MUX Enable` still
+   logged `AM_OUT` on the next stream — the mux write path ignores it, or the
+   value must be set before the link init and re-read is cached.
+4. **Headphone detection is not wired.** `h2w` switch reads `state=1`,
+   `enable=0`; nothing in `dmesg` logs a headset event. System firmware agreed
+   to the jack but this kernel path never sees it (`line_out_flags == 0`).
+5. **MCLK source is 90 316 796 Hz** (`p1_aud_pll`, `d1_dispaud_mi2s`), reported as
+   `RCLK_SRC=98303970Hz`, i.e. 256×48 kHz would need 12.288 MHz; 98.3 MHz / 8 = 12.29 MHz
+   is 8 % high. Non-integer relation to 44.1/48 kHz families.
+6. **`pxmxdx_oscclk_aud` never enables** (clk_enable_count 0 while streaming),
+   yet FLL shutdown insists `MCLK1 is used for FLL1`, then fails `-EINVAL`.
+7. **`snd_soc_dai_set_tristate` returns `-EINVAL`** both on startup and shutdown,
+   i.e. the AIF DAI has no tristate callback — vendor patch expected one.
+
+### Amixer controls present on this board
+
+```
+Master Playback Volume   (0..255, -127.5 dB .. 0 dB, mute=1)
+Playback Left/Right mute
+Filter Shape, bypass IIR/FIR, DPLL Bandwidth, THD/H2/H3 compensation
+DAC_AMP_POWER__ / DAC_AMP_POWER_TEST
+AudioMixer Mixer En, SRC2/SRC3 En, CH1..CH4 Mixer En, CH1 DOUT Select
+  (DMIX_OUT | AIF4IN | RMIX_OUT), MonoMix Mode, Chargepump Mode
+Master=80,80 default. DAC_AMP_POWER_TEST, CH1 Mixer En, DOUT Select default 0/DMIX_OUT.
+```
+`Speaker Volume`, `Headphone Volume`, `Line Out` controls from the stock
+`mixer_paths.xml` **do not exist** on this ASoC card.
+
+### Facts already ruled out (reversible A/B, each restored)
+
+| Change | Result |
+|---|---|
+| `Master Playback Volume` 80→255 | no change in measured level |
+| `DAC_AMP_POWER_TEST` On | no change |
+| `AudioMixer CH1 Mixer En` On + `CH1 DOUT Select AIF4IN` | brief level rise, unordered (hum/click), no tone |
+| `h2w enable` 0↔1 | no change |
+| `hw:0,1` (samsung-i2s-sec, RCLK 98 303 970) | opens, plays, silent |
+| `/sys/class/es9018/debug/out_sel` 0→1 | dmesg flag flips, mux still `AM_OUT` |
+| `/sys/audio_bridge/debug` writes ("FPGA Bridge Enable", prefixed form) | `dmesg` accepts (`debug store get fw size NN`) but `fpga_en` stays `fpga not enabled`; attribute is read-only (`0444`) |
+| `/sys/audio_bridge/boot` write | returns 0, read stays `-EIO` |
+
+FPGA audio bridge (`FPGA_OEM_V1`) is the vendor DMA path for the DAC; it is
+disabled in this build and cannot be enabled from userspace.
+
+### Microphone measurement harness
+
+Reference recordings use a USB webcam mic (host, PulseAudio) and a three-tone
+pilot (523.25 / 997 / 1499 Hz, 250 ms of silence between) with ordered-run
+detection; source self-test passes on the generated WAV and fails on all device
+recordings so far. Peak levels of 600–2900 LSB on the 523 Hz bin appeared but
+never as an ordered sequence → treated as spuriae.
+
+---
+
+## 3. Wi-Fi: SCSC association rejected
+
+Driver and firmware load, scan works, association fails:
+
+```
+wpa_state=SCANNING -> ASSOCIATING
+CTRL-EVENT-ASSOC-REJECT status_code=1
+CTRL-EVENT-NETWORK-TEMP-DISABLED ... CONN_FAILED
+```
+
+- AP: 2.4 GHz ch5, RSSI −26 dBm, WPA2.
+- `NL80211_CMD_GET_REG` → `NL80211_GLOBAL_COUNTRY=00` (no regulatory domain).
+- `wpa_supplicant SET country GE` → same reject; unsupported overrides:
+  `GET_NETWORK 0 disable_ht` returns `FAIL`.
+- Changing the interface MAC → same reject. Pinning BSSID → same reject.
+- Daemon restart, `ip link down/up`, EFS MAC re-applied → same reject.
+- Vendor symbols contain `mm_confirm_probe_req` and fault id `0x801A`, i.e. the
+  firmware drops the probe/association locally rather than the AP refusing.
+
+Untested hypotheses (in priority order): firmware RF calibration/`mx140`
+boot parameters sourced from a path this image does not mount; country/PHY
+capability mismatch; vendor supplicant expecting `nl80211` extensions absent
+in this vendor kernel build.
+
+---
+
+## 4. Repository layout
+
+```
+player/                       # compas-player sources, unmodified upstream layout
+player/boards/fiio_m6/        # board: inittab, early boot, guard, dropbear, initramfs build
+player/src/audio/output/      # ALSA output path
+player/src/network/wifi/      # wpa_ctrl wrapper (abstract socket reply fix)
+player/scripts/device/        # m6_chroot sandbox, launch helpers
+player/tests/                 # test_fiio_m6.py, test_m6_boot_image.py, test_wifi_ctrl.py
+DECON-ANIMATION.md            # display pipeline notes
+BUILDROOT-STAGE-FROZEN.md     # frozen cross toolchain stage
+```
+
+Boot assets (`kernel`, `ramdisk`, `dtb`, OTA fixture, built images) and the
+vendor toolchain are **not** in this repo — they are FiiO/Samsung firmware.
+
+---
+
+## 5. What we need help with
+
+1. **Audio:** given `OUT MUX Enable AM_OUT` + `line_out_flags == 0` + MCLK at
+   98 303 970 Hz and `pxmxdx_oscclk_aud` never enabled — what is the most likely
+   ordering bug, and what is the minimal non-destructive way to prove it
+   (userspace-visible attributes only; no kernel rebuild available)?
+2. **Audio:** is `-EINVAL` from FLL start on *shutdown* only a symptom of the
+   clock being stopped before the FLL, or does it also poison the next stream?
+3. **Wi-Fi:** with `status_code=1` and firmware-side probe drop while scan works,
+   which EFS/mx140 parameters are most often missing on a non-Android boot, and
+   how would you verify them read-only?

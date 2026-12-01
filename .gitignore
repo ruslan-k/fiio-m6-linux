@@ -1,0 +1,6 @@
+*.log
+*.wav
+*.img
+*.bin
+*.tar
+__pycache__/
