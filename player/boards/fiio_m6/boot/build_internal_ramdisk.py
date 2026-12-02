@@ -5,8 +5,9 @@ partition) and the CompasOS rootfs archive that bootstraps it from eMMC.
 The bootstrap is a stock-format uImage holding BusyBox, musl, `/init` and a
 byte-identical copy of the Android 1.0.4 init as `/stock-init`. `/init` mounts
 the ext4 carrier read-only, verifies the pinned digest of
-`compasos/rootfs.cpio.gz`, streams it into tmpfs and switch_root's into it; any
-failure starts `/stock-init`, i.e. ordinary Android.
+`compasos/rootfs.cpio.gz`, then attempts an unproven handoff. Neither the
+CompasOS handoff nor Android fallback is hardware-accepted. The diagnostic
+variant never opens a carrier and only enters a tmpfs PID-1 probe.
 
 This tool never writes a device or an internal filesystem.
 """
@@ -25,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 5 * 1024 * 1024
 
 
-def build_bootstrap(baseline, stock_partition, rootfs_sha256):
+def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init=None):
     fields = struct.unpack('>7I4B32s', stock_partition[:64])
     if fields[0] != 0x27051956 or fields[7:10] != (5, 22, 3):
         raise ValueError('not an M6 stock ramdisk uImage')
@@ -45,6 +46,20 @@ def build_bootstrap(baseline, stock_partition, rootfs_sha256):
         entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
     entries['dev/console'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=5, minor=1)
     entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=(HERE / 'm6-bootstrap-init.sh').read_bytes())
+    if diagnostic_init is not None:
+        if (len(diagnostic_init) < 52 or diagnostic_init[:6] != b'\x7fELF\x01\x01' or
+                struct.unpack_from('<H', diagnostic_init, 18)[0] != 40):
+            raise ValueError('diagnostic init must be ARM32 little-endian ELF')
+        phoff = struct.unpack_from('<I', diagnostic_init, 28)[0]
+        phsize, phnum = struct.unpack_from('<HH', diagnostic_init, 42)
+        if (phsize != 32 or not phnum or phoff < 52 or
+                phoff + phsize * phnum > len(diagnostic_init) or
+                any(struct.unpack_from('<I', diagnostic_init, phoff + i * phsize)[0] == 3
+                    for i in range(phnum))):
+            raise ValueError('diagnostic init must have valid static ELF program headers')
+        entries['init']['data'] = diagnostic_init
+        entries['bin/cp'] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
+        entries['dev/kmsg'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=1, minor=11)
     entries['stock-init'] = stock_entries['init']
     entries['stock.cpio.gz'] = dict(mode=stat.S_IFREG | 0o600, data=fallback)
     entries['etc/rootfs.sha256'] = dict(mode=stat.S_IFREG | 0o644,
@@ -66,6 +81,7 @@ def main():
     p.add_argument('--stock-ramdisk', type=Path, required=True)
     p.add_argument('--compas-rootfs', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--diagnostic-init', type=Path, help='static ARM32 m6-bootstrap-diag binary; no carrier access')
     a = p.parse_args()
     if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
         raise ValueError('base rootfs differs from the pinned build')
@@ -73,7 +89,8 @@ def main():
     if compas[:2] != b'\x1f\x8b' or 'sbin/init' not in read_newc(gzip.decompress(compas)):
         raise ValueError('CompasOS rootfs is not a gzip cpio with /sbin/init')
     digest = hashlib.sha256(compas).hexdigest()
-    compressed, uimage = build_bootstrap(tar_entries(a.base_rootfs), a.stock_ramdisk.read_bytes(), digest)
+    compressed, uimage = build_bootstrap(tar_entries(a.base_rootfs), a.stock_ramdisk.read_bytes(), digest,
+        diagnostic_init=a.diagnostic_init.read_bytes() if a.diagnostic_init else None)
     a.output.mkdir(parents=True, exist_ok=False)
     artifacts = {'bootstrap.cpio.gz': compressed, 'ramdisk-bootstrap.uimg': uimage,
                  'compasos/rootfs.cpio.gz': compas,
@@ -82,6 +99,7 @@ def main():
         (a.output / name).parent.mkdir(parents=True, exist_ok=True)
         (a.output / name).write_bytes(data)
     report = {'partition_limit': LIMIT, 'fits_partition': len(uimage) <= LIMIT,
+        'diagnostic_only': a.diagnostic_init is not None, 'hardware_accepted': False,
         'partition_writes': False, 'rootfs_sha256': digest, 'rootfs_bytes': len(compas),
         'carrier': 'ext4 partition holding compasos/rootfs.cpio.gz',
         'artifacts': {n: {'bytes': len(b), 'sha256': hashlib.sha256(b).hexdigest()} for n, b in artifacts.items()}}

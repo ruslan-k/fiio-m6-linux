@@ -1,0 +1,90 @@
+/* RAM-only root handoff probe; never opens an internal block device. */
+#include <fcntl.h>
+#include <errno.h>
+#include <linux/magic.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/vfs.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+static int logfd = STDOUT_FILENO;
+
+static void mark(const char *message) {
+    dprintf(logfd, "%s\n", message);
+}
+
+static void stop(const char *reason) {
+    int saved_errno = errno;
+    mark(reason);
+    dprintf(logfd, "errno=%d\n", saved_errno);
+    for (;;) pause();
+}
+
+int main(int argc, char **argv) {
+    struct statfs fs;
+    if (getpid() != 1) {
+        mark("M6_BOOTSTRAP_NOT_PID1");
+        return 2;
+    }
+    if (argc == 1) {
+        int fd = open("/dev/kmsg", O_WRONLY | O_NOCTTY);
+        if (fd >= 0) {
+            if (dup2(fd, 3) < 0) stop("M6_BOOTSTRAP_STOP_LOGFD");
+            if (fd != 3) close(fd);
+            logfd = 3;
+        }
+    } else if (fcntl(3, F_GETFD) >= 0) {
+        logfd = 3;
+    }
+    if (argc == 2 && !strcmp(argv[1], "newroot")) {
+        if (statfs("/", &fs) || fs.f_type != TMPFS_MAGIC)
+            stop("M6_BOOTSTRAP_STOP_ROOT_NOT_TMPFS");
+        mark("M6_BOOTSTRAP_DIAG_ROOT_OK pid=1 root=tmpfs");
+        for (;;) pause();
+    }
+    if (argc != 1) stop("M6_BOOTSTRAP_STOP_ARGUMENTS");
+    mark("M6_BOOTSTRAP_START");
+    mark("M6_BOOTSTRAP_PID1_OK");
+    if ((statfs("/proc", &fs) || fs.f_type != PROC_SUPER_MAGIC) &&
+        mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
+        stop("M6_BOOTSTRAP_STOP_PROC");
+    char cmdline[4096];
+    FILE *f = fopen("/proc/cmdline", "r");
+    if (!f || !fgets(cmdline, sizeof(cmdline), f))
+        stop("M6_BOOTSTRAP_STOP_CMDLINE");
+    if (!strchr(cmdline, '\n') && !feof(f)) stop("M6_BOOTSTRAP_STOP_CMDLINE_LENGTH");
+    fclose(f);
+    if (strstr(cmdline, "m6.comp[rootfs_sha256]="))
+        stop("M6_BOOTSTRAP_STOP_DIGEST_PRESENT");
+    mark("M6_BOOTSTRAP_DIGEST_ABSENT");
+    if ((mkdir("/newroot", 0755) && access("/newroot", F_OK)) ||
+        mount("tmpfs", "/newroot", "tmpfs", MS_NOSUID, "size=192m,mode=0755"))
+        stop("M6_BOOTSTRAP_STOP_TMPFS");
+    pid_t child = fork();
+    if (child < 0) stop("M6_BOOTSTRAP_STOP_FORK");
+    if (!child) {
+        execl("/bin/sh", "sh", "-c",
+              "set -o pipefail; export PATH=/bin; cd /newroot && "
+              "gzip -dc /stock.cpio.gz | cpio -idm --quiet && "
+              "cp /init /newroot/m6-diagnostic-init", (char *)NULL);
+        _exit(127);
+    }
+    int status;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status))
+        stop("M6_BOOTSTRAP_STOP_UNPACK");
+    if (access("/newroot/init", X_OK) || access("/newroot/init.rc", R_OK) ||
+        access("/newroot/m6-diagnostic-init", X_OK))
+        stop("M6_BOOTSTRAP_STOP_ROOT_CONTENTS");
+    mark("M6_BOOTSTRAP_STOCK_UNPACK_OK");
+    if (umount2("/proc", MNT_DETACH)) stop("M6_BOOTSTRAP_STOP_UMOUNT_PROC");
+    mark("M6_BOOTSTRAP_SWITCH_ROOT_BEGIN");
+    /* shortcut: retain old RAM root; add reclamation before any production handoff. */
+    if (chdir("/newroot")) stop("M6_BOOTSTRAP_STOP_CHDIR_NEWROOT");
+    if (mount(".", "/", NULL, MS_MOVE, NULL)) stop("M6_BOOTSTRAP_STOP_ROOT_MOVE");
+    if (chroot(".") || chdir("/")) stop("M6_BOOTSTRAP_STOP_CHROOT");
+    execl("/m6-diagnostic-init", "m6-diagnostic-init", "newroot", (char *)NULL);
+    stop("M6_BOOTSTRAP_STOP_EXEC");
+}

@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Bootstrap offline gate 08 (host PID-1 probe; not device acceptance)
+
+- **Change:** optional `--diagnostic-init` packages a static ARM32 C init in the
+  existing bootstrap builder. It never opens a carrier, unpacks the original
+  stock archive into tmpfs, moves/chroots the root, execs itself and checks
+  `pid=1 root=tmpfs`. It does not execute vendor Android or CompasOS init.
+- **Evidence:** all 47 board tests pass, zero skipped. Host-native C executed
+  real namespace-local mount/root/exec operations; corrupt archive, missing
+  files, invalid mount target, digest present and post-root-move exec failure
+  leave PID 1 alive. This is not ARM/M6 kernel execution evidence.
+- **Artifact:** diagnostic uImage 3,508,796 bytes below 5,242,880; Android-v0 RAM
+  transport 16,883,712 bytes. Header/DTB agree and have no digest token. Actual
+  transport relocation emulation passes. Ordinary bootstrap and embedded stock
+  archive remain byte-identical to their prior artifacts.
+- **Outcome/end state:** no new device boot or internal write; keep stock
+  Android running. Diagnostic has no USB/SSH or automatic reboot, deliberately
+  retains old RAM-root contents, and is not production firmware. Physical
+  recovery and observable device markers remain prerequisites for a RAM trial.
+- **Report:** [offline gate](docs/compasos-bootstrap-offline-gate-08.md),
+  [exact artifact proof](docs/compasos-bootstrap-offline-gate-08.json).
+
+
 ## Bootstrap audit after physical restart (0b6baca8)
 
 - **Recovery:** Android 1.0.4 reached `sys.boot_completed=1`, fresh boot UUID

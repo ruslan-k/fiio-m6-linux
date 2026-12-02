@@ -1,0 +1,30 @@
+{
+  "kind": "offline diagnostic, NOT hardware acceptance",
+  "diagnostic_arm32_static": true,
+  "diagnostic_init_sha256": "fa51718a479c5f8216cabc2d111067cd31f88d64d21a34a4b534ddeb1a93512a",
+  "bootstrap_uimage_bytes": 3508796,
+  "bootstrap_uimage_sha256": "0cc6b4e703b947af39e3424b88b14c0c43fea7797b4efeab0baf9412a1574b7c",
+  "partition_limit_bytes": 5242880,
+  "ram_image_bytes": 16883712,
+  "ram_image_sha256": "889e870f7fbc2eb0a01689a04ff47af224df77e63fbe19ea2562e470cbc80e40",
+  "header_equals_dtb": true,
+  "digest_token_absent": true,
+  "ordinary_bootstrap_byte_identical": true,
+  "stock_archive_byte_identical": true,
+  "stock_root_entry_count": 57,
+  "host_tests": {
+    "passed": 47,
+    "skipped": 0,
+    "mechanism": "host-native C in isolated PID/user/mount namespaces; root move/chroot/exec performed, PID1 remains alive"
+  },
+  "arm64_adapter_emulation": {
+    "memory_writes": 2109290,
+    "handoff_pc": "0x40080000",
+    "handoff_fdt": "0x48000000",
+    "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+    "ramdisk_sha256": "c51bfdea67f265f20eb077eea7becc8623b208385590159e8c92d8f83979a36d"
+  },
+  "new_device_ram_boots": 0,
+  "new_device_partition_writes": 0,
+  "device_boot_tested": false
+}
