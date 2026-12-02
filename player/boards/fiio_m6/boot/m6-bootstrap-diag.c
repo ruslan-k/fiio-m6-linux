@@ -2,18 +2,23 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <linux/magic.h>
+#include <linux/reboot.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/vfs.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 static int logfd = STDOUT_FILENO;
+#ifndef DIAG_REBOOT_SECONDS
+#define DIAG_REBOOT_SECONDS 30
+#endif
 
 static void mark(const char *message) {
-    dprintf(logfd, "%s\n", message);
+    dprintf(logfd, logfd == 3 ? "<0>%s\n" : "%s\n", message);
 }
 
 static void stop(const char *reason) {
@@ -46,6 +51,18 @@ int main(int argc, char **argv) {
         for (;;) pause();
     }
     if (argc != 1) stop("M6_BOOTSTRAP_STOP_ARGUMENTS");
+    /* A separate process survives both PID-1 exec and a failed root handoff. */
+    pid_t watchdog = fork();
+    if (watchdog < 0) stop("M6_BOOTSTRAP_STOP_WATCHDOG");
+    if (!watchdog) {
+        for (;;) {
+            sleep(DIAG_REBOOT_SECONDS);
+            mark("M6_BOOTSTRAP_REBOOT_FASTBOOT");
+            syscall(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
+                    LINUX_REBOOT_CMD_RESTART2, "fastboot");
+            mark("M6_BOOTSTRAP_REBOOT_FAILED");
+        }
+    }
     mark("M6_BOOTSTRAP_START");
     mark("M6_BOOTSTRAP_PID1_OK");
     if ((statfs("/proc", &fs) || fs.f_type != PROC_SUPER_MAGIC) &&

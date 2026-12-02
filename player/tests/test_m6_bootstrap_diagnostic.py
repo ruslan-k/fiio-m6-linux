@@ -56,6 +56,10 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         cls.binary = cls.root / 'diagnostic-init'
         subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', str(BOOT / 'm6-bootstrap-diag.c'),
                         '-o', str(cls.binary)], check=True, capture_output=True)
+        cls.fast_watchdog = cls.root / 'watchdog-init'
+        subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', '-DDIAG_REBOOT_SECONDS=1',
+                        str(BOOT / 'm6-bootstrap-diag.c'), '-o', str(cls.fast_watchdog)],
+                       check=True, capture_output=True)
         cls.base = {
             'init': dict(mode=stat.S_IFREG | 0o755, data=b'fixture-not-executed'),
             'init.rc': dict(mode=stat.S_IFREG | 0o644, data=b'fixture-not-executed'),
@@ -79,7 +83,7 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         self.assertEqual(p.stdout.strip(), 'M6_BOOTSTRAP_NOT_PID1')
 
     def run_probe(self, expected, *, cmdline='console=ttySAC0\n', corrupt=False,
-                  missing_rc=False, missing_loader=False, mount_failure=False):
+                  missing_rc=False, missing_loader=False, mount_failure=False, watchdog_test=False):
         entries = dict(self.base)
         if missing_rc:
             del entries['init.rc']
@@ -94,7 +98,8 @@ class DiagnosticNamespaceTests(unittest.TestCase):
                    '--ro-bind', '/usr', '/usr',
                    '--symlink', 'usr/bin', '/bin', '--symlink', 'usr/lib64', '/lib64',
                    '--symlink', 'usr/lib', '/lib', '--proc', '/proc', '--dev', '/dev',
-                   '--ro-bind', str(self.binary), '/init', '--ro-bind', str(archive), '/stock.cpio.gz',
+                   '--ro-bind', str(self.fast_watchdog if watchdog_test else self.binary), '/init',
+                   '--ro-bind', str(archive), '/stock.cpio.gz',
                    '--ro-bind', str(argsfile), '/proc/cmdline']
         command += (['--ro-bind', str(argsfile), '/newroot'] if mount_failure else ['--dir', '/newroot'])
         command += ['--remount-ro', '/', '--', '/init']
@@ -143,6 +148,12 @@ class DiagnosticNamespaceTests(unittest.TestCase):
 
     def test_exec_failure_parks_pid1_after_root_move(self):
         self.run_probe('M6_BOOTSTRAP_STOP_EXEC', missing_loader=True)
+
+    def test_watchdog_survives_root_exec(self):
+        # No CAP_SYS_BOOT is granted: the real reboot syscall must fail in this namespace.
+        out = self.run_probe('M6_BOOTSTRAP_REBOOT_FAILED', watchdog_test=True)
+        self.assertIn('M6_BOOTSTRAP_DIAG_ROOT_OK pid=1 root=tmpfs', out)
+        self.assertIn('M6_BOOTSTRAP_REBOOT_FASTBOOT', out)
 
 
 if __name__ == '__main__':

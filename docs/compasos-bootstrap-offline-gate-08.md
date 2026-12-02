@@ -1,5 +1,10 @@
 # Bootstrap offline gate 08: a PID-1 RAM-root probe
 
+Historical gate 08 refers to source commit `fe92e4b` and the unbounded probe.
+It is superseded by [bounded probe 09](compasos-bootstrap-bounded-09.md): a
+watchdog was added and one M6 RAM run confirmed the diagnostic root handoff.
+That does not validate the production bootstrap or Android fallback.
+
 ## Result and boundary
 
 The diagnostic root handoff passed **on the host**, not on the M6. All **47 M6

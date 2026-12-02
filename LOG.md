@@ -3,6 +3,27 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Bounded bootstrap probe 09 (M6 PID-1 tmpfs handoff confirmed)
+
+- **Change:** fork a 30-second userspace watchdog in the diagnostic init; it
+  survives PID-1 exec and requests the kernel's `fastboot` reboot command.
+  Console markers now use emergency kmsg priority. No production handoff change.
+- **Evidence:** 48 tests pass, zero skipped, including a namespace-local test
+  observing the watchdog after root exec with reboot denied. On M6 the static
+  ARM child guard returned 2 after byte-verified temporary `/dev` upload.
+  One emulated/checked RAM image was then booted on the device.
+- **Hardware:** pstore confirms START/PID1_OK/DIGEST_ABSENT/STOCK_UNPACK_OK/
+  SWITCH_ROOT_BEGIN/DIAG_ROOT_OK (`pid=1 root=tmpfs`)/REBOOT_FASTBOOT. New root
+  was confirmed 0.902124 seconds after START; watchdog marker after 30.006110 s.
+  USB left fastboot and returned. No manual recovery was requested.
+- **End state:** host issued `fastboot reboot`; stock Android 1.0.4 completed
+  startup with new boot UUID `1a55720e-01c4-4f2f-abf2-06788a0d8cbe`.
+  Zero flash commands; diagnostic never mounted a carrier. Ordinary Android
+  startup writes were not measured. Kernel-hang recovery, Android fallback and
+  CompasOS integration remain unproven; the internal-flash gate stays closed.
+- **Report:** [bounded hardware probe](docs/compasos-bootstrap-bounded-09.md),
+  [raw marker receipt](docs/compasos-bootstrap-bounded-09.json).
+
 ## Bootstrap offline gate 08 (host PID-1 probe; not device acceptance)
 
 - **Change:** optional `--diagnostic-init` packages a static ARM32 C init in the

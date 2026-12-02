@@ -1,0 +1,91 @@
+{
+  "kind": "M6 hardware RAM diagnostic root handoff, not production firmware acceptance",
+  "image": {
+    "watchdog_seconds": 30,
+    "reboot_command": "fastboot",
+    "tests_passed": 48,
+    "tests_skipped": 0,
+    "uimage_bytes": 3509326,
+    "ram_image_bytes": 16883712,
+    "ram_image_sha256": "80a6bcdd6237c95140e1e6626bb301744005f1eaa087225428611ea178780c89",
+    "emulator": {
+      "memory_writes": 2109356,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "66f8988f51274b3d4edff3a8c4586880e5fa638612008294827e58a2532385c1"
+    },
+    "device_pid1_tested": true
+  },
+  "device_child_guard": {
+    "exit_code": 2,
+    "output": "M6_BOOTSTRAP_NOT_PID1",
+    "upload_readback_byte_identical": true
+  },
+  "attempt": {
+    "flash_commands": 0,
+    "image_sha256": "80a6bcdd6237c95140e1e6626bb301744005f1eaa087225428611ea178780c89",
+    "events": [
+      {
+        "seconds": 0.02,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 9.17,
+        "state": "absent"
+      },
+      {
+        "seconds": 51.86,
+        "state": "fastboot"
+      }
+    ],
+    "before_android": [
+      "1",
+      "1.0.4",
+      "0b6baca8-3e84-40bc-9c80-2f95c59c3d20"
+    ],
+    "enter_fastboot_rc": 0,
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (16488 KB)                      OKAY [  0.417s]\nBooting                                            OKAY [  0.505s]\nFinished. Total time: 0.941s\n"
+    },
+    "end_state": "fastboot",
+    "elapsed_seconds": 51.86,
+    "stock_reboot": {
+      "rc": 0,
+      "output": "Rebooting                                          OKAY [  0.000s]\nFinished. Total time: 0.100s\n"
+    },
+    "after_android": [
+      "1",
+      "1.0.4",
+      "1a55720e-01c4-4f2f-abf2-06788a0d8cbe"
+    ],
+    "pstore_markers": {
+      "console-ramoops": [
+        "[   13.670758]  [1:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.670792]  [1:           init:    1] M6_BOOTSTRAP_PID1_OK",
+        "[   13.671707]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ABSENT",
+        "[   14.542813]  [1:           init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+        "[   14.571941]  [1:           init:    1] M6_BOOTSTRAP_SWITCH_ROOT_BEGIN",
+        "[   14.572882]  [1:m6-diagnostic-i:    1] M6_BOOTSTRAP_DIAG_ROOT_OK pid=1 root=tmpfs",
+        "[   43.676868]  [1:           init: 1369] M6_BOOTSTRAP_REBOOT_FASTBOOT"
+      ],
+      "dmesg-ramoops-0": []
+    }
+  },
+  "confirmed": {
+    "pid1_tmpfs_on_m6": true,
+    "watchdog_command_in_pstore": true,
+    "observed_fastboot_absent_then_returned": true,
+    "stock_android_restored": true,
+    "boot_id_changed": true
+  },
+  "bootstrap_to_newroot_seconds": "0.902124",
+  "bootstrap_to_watchdog_seconds": "30.006110",
+  "scope": "RAM boot only; diagnostic writes no internal carrier or boot partition. Normal Android startup filesystem writes were not measured.",
+  "limits": [
+    "not Android fallback validation",
+    "not CompasOS Wi-Fi/Bluetooth/audio integration",
+    "userspace watchdog cannot recover before it starts or if kernel hard hangs"
+  ]
+}
