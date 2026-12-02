@@ -95,7 +95,7 @@ def main():
     p.add_argument('--compas-rootfs', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--diagnostic-init', type=Path, help='static ARM32 m6-bootstrap-diag binary; no carrier access')
-    p.add_argument('--carrier-init', type=Path, help='experimental static ARM32 carrier probe; handoff not implemented')
+    p.add_argument('--carrier-init', type=Path, help='bounded static ARM32 carrier handoff; RAM-only, not an installer')
     a = p.parse_args()
     if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
         raise ValueError('base rootfs differs from the pinned build')

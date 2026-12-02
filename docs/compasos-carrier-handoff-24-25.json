@@ -1,0 +1,87 @@
+{
+  "scope": "RAM-booted bootstrap loads CompasOS from internal cache; NOT flashed",
+  "flash_commands": 0,
+  "boot25_identity": [
+    "M6_BOOTSTRAP_VERIFIED_V1",
+    "35bc9111-bea7-4ab7-ad88-dc4de1a66891",
+    "28.31 30.59"
+  ],
+  "bootstrap": {
+    "rootfs_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "init_sha256": "4c92746f3a818a11d95f160760fe02551f95b90be71cce8a202fbee118861ce3",
+    "ram_image_sha256": "a949ed4ab3dcedc40167b417886ccfd0b0f17dd3cd9169f8063b08e6b795b144",
+    "bootstrap_uimage_bytes": 3519286,
+    "emulation": {
+      "memory_writes": 2110616,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "d38fd1b7845b9bb333c559a9b149566184af622f7c6cf2cde6e7ad30280c08eb"
+    },
+    "tests_passed": 64,
+    "flash_commands": 0
+  },
+  "boot24_failure": {
+    "stage": "CARRIER_MOUNT",
+    "errno": 2,
+    "reason": "eMMC partition not present yet",
+    "watchdog_return_verified": true
+  },
+  "boot25": {
+    "early_markers": [
+      "[   13.387362]  [1:           init:    1] M6_BOOTSTRAP_START",
+      "[   13.387963]  [1:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+      "[   13.389537]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ARG_OK",
+      "[   13.607728]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+      "[   19.759453]  [1:           init:    1] M6_BOOTSTRAP_UNPACK_OK",
+      "[   19.822340]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_RELEASED",
+      "[   19.918011]  [0:           init:    1] M6_BOOTSTRAP_HANDOFF_COMPAS",
+      "[  133.390517]  [1:           init: 1369] M6_BOOTSTRAP_GUARD_REBOOT_FASTBOOT"
+    ],
+    "watchdog_seconds_measured": 120.00255399999999,
+    "player_pid": 1573,
+    "player_rss_kib": 13980,
+    "caps_zero": [
+      "CapInh",
+      "CapPrm",
+      "CapEff",
+      "CapBnd"
+    ],
+    "master_mixer": [
+      134,
+      134
+    ],
+    "sd_state_persistent_mount_verified": true,
+    "screen_driver": "480x800 RGB565 to RGBA ION, first present logged",
+    "touch_driver": "event1 registered; physical input unverified",
+    "usb_storage": "FAILED exit 127",
+    "ion_screenshot": "/proc/player/mem read returned rc=1, no screenshot captured"
+  },
+  "tests": {
+    "passed": 64,
+    "skipped": 0,
+    "namespace_tests": "real PID-1 handoff/exec; early watchdog; delayed carrier path; missing carrier deadline; exact digest boundaries"
+  },
+  "returned_to_stock": {
+    "os": "Android 1.0.4",
+    "boot_completed": true,
+    "uuid": "91f1161e-b3ca-4e63-83ce-8ee526175d4a",
+    "path": "watchdog -> fastboot; host fastboot reboot -> original installed ramdisk"
+  },
+  "not_established": [
+    "native installed CompasOS boot",
+    "automatic Android fallback from modified ramdisk",
+    "independent recovery if installed init cannot execute",
+    "audio audibility in CompasOS",
+    "Wi-Fi and Bluetooth in this CompasOS boot",
+    "physical screen/touch",
+    "media library and USB storage functional acceptance"
+  ],
+  "install_blockers": [
+    "native boot lacks the RAM-only cmdline/tag expected by early scripts",
+    "current 120s test watchdog always returns to fastboot",
+    "new-root startup rollback not implemented",
+    "USB storage helper exit 127",
+    "functional acceptance incomplete"
+  ]
+}

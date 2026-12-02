@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Internal carrier 24–25: actual CompasOS handoff PASS, installation not accepted
+
+- **Change:** exact pinned-token parser; watchdog before mounts; implemented
+  root move/chroot/exec; bounded 10-second device-node wait. Native host PID-1
+  and parser/watchdog/readiness tests: 64 pass. Static ARM32 cross-build and
+  actual-image relocation emulator pass.
+- **24:** expected digest accepted, mount failed ENOENT at 13.334576 while eMMC
+  was still tuning. Watchdog returned to fastboot at 133.335313; Android restored.
+- **25:** carrier mounted 13.607728, unpacked 19.759453, unmounted 19.822340,
+  handoff 19.918011. Pinned SSH proves boot `35bc9111-bea7-4ab7-ad88-dc4de1a66891`;
+  player PID 1573, RSS 13980 KiB, all four cap masks zero; SD state mounted;
+  Master 134,134. ION display first-present and touch registration logged, but
+  physical display/input and audibility not accepted. ION screenshot read failed.
+  USB Storage helper exits 127; all features are NOT ready.
+- **Recovery:** early watchdog returned at 133.390517; host fastboot reboot
+  restored native Android 1.0.4 completed, UUID
+  `91f1161e-b3ca-4e63-83ce-8ee526175d4a`. No manual reset and no flash commands.
+- **Gate:** no installed/native boot, production fallback or complete functional
+  acceptance. RAM-only tags and unconditional probe timer prohibit flashing as-is.
+- **Evidence:** [report](docs/compasos-carrier-handoff-24-25.md),
+  [receipt](docs/compasos-carrier-handoff-24-25.json).
+
 ## Recovery 23 (Android available; carrier mount bug reproduced offline)
 
 - **Device:** native Android 1.0.4 completed, boot UUID

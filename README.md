@@ -6,14 +6,15 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
 ADB reboot request alone is not proof that a restart occurred.
 
-Current stage: **The reproduced RAM Android SError blocker is fixed: the adapter now preserves the native bootloader's 8 MiB reservation at 0x5f800000. Both the unchanged device archive and the in-place bootstrap handoff reach Android boot completion; 60 M6-specific tests pass. Earlier RAM images must be rebuilt with this fix. CompasOS previously booted its sandboxed player with microSD settings persistence, and Wi-Fi is accepted by the owner. This is still not an installable release: final CompasOS audio/BT, media-library/network Settings, physical screen/touch acceptance and independent flash recovery remain open.** See the [isolated A/B and actual handoff](docs/compasos-native-memreserve-fix-17-19.md).
+Current stage: **The reproduced RAM Android SError blocker is fixed: the adapter now preserves the native bootloader's 8 MiB reservation at 0x5f800000. Both the unchanged device archive and the in-place bootstrap handoff reach Android boot completion; 64 M6-specific tests pass. Earlier RAM images must be rebuilt with this fix. CompasOS previously booted its sandboxed player with microSD settings persistence, and Wi-Fi is accepted by the owner. This is still not an installable release: final CompasOS audio/BT, media-library/network Settings, physical screen/touch acceptance and independent flash recovery remain open.** See the [isolated A/B and actual handoff](docs/compasos-native-memreserve-fix-17-19.md).
 
-**Carrier-bootstrap caution:** the experimental C init in tests 21–22 is not a
-working handoff. Recovery 23 reproduced/fixed its skipped-mount bug offline and
-added the missing kmsg node. Its digest predicate, early watchdog coverage and
-missing switch_root still block another device test. The target BusyBox does
-support pipefail; earlier contrary explanations are withdrawn. The M6 is back in
-Android. See [source audit and recovery](docs/compasos-carrier-recovery-23.md).
+**Internal-carrier progress:** [test 25](docs/compasos-carrier-handoff-24-25.md)
+successfully loaded CompasOS from internal cache into tmpfs and ran its sandboxed
+player, with SD state mounted and caps zero. 64 tests pass. The 120-second probe
+returned automatically to fastboot, then original Android was restored. This is
+not an installer: permanent/native startup, rollback and functional Wi-Fi/BT,
+audio, physical input and USB Storage acceptance remain open (Storage exit 127).
+Earlier ash-cause claims were false; the target BusyBox supports pipefail.
 
 See the latest [SD persistence report](docs/compasos-sd-persistence-20261202.md) and [cross-boot receipt](docs/compasos-sd-persistence-20261202.json). Earlier: [CompasOS candidate report](docs/compasos-ram-candidate-20261202.md), [hardware receipt](docs/compasos-first-boot-20261202.json), and [actual-image emulator proof](docs/compasos-real-image-emulator-20261202.json).
 
