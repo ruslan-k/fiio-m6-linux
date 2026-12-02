@@ -2,6 +2,7 @@ import gzip
 from pathlib import Path
 import stat
 import struct
+import subprocess
 import sys
 import unittest
 
@@ -14,6 +15,15 @@ DIGEST = 'a' * 64
 
 
 class InternalRamdiskTests(unittest.TestCase):
+    def test_shell_rejects_children_before_any_mount(self):
+        script = BOOT / 'm6-bootstrap-init.sh'
+        source = script.read_text()
+        self.assertLess(source.index('[ "$$" = "1" ]'), source.index('mount -t proc'))
+        result = subprocess.run(['/bin/sh', str(script)], capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('not PID 1', result.stdout)
+        self.assertNotIn('mount:', result.stderr)
+
     def test_bootstrap_fits_and_retains_exact_android_fallback(self):
         fixture = gzip.compress(pack_newc({'init': dict(mode=stat.S_IFREG | 0o755, data=b'stock-init-fixture')}), mtime=0)
         template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk')

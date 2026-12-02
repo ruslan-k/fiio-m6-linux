@@ -3,6 +3,25 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier bootstrap 20 (first real CompasOS launch attempt: FAIL, eMMC stall)
+
+- **Change:** fix shell PID-1 guard to exit before any mount (regression test RED
+  first), rebuild production shell bootstrap on the validated RAM builder.
+  57/57 tests. Carrier `/cache/compasos/rootfs.cpio.gz` re-verified read-only:
+  24,667,024 B, sha256 matches, gzip OK, `/sbin/init` present.
+- **Device:** one RAM boot. USB disappears at 10 s; first dwmmc0 hardware-interrupt
+  timeout 33.050076; mmcblk0 status error -123; soft lockup 48.069602; panic
+  48.075174 (hung tasks, `jbd2/mmcblk0p43`). No `M6_BOOTSTRAP_*` marker and no
+  switch_root message in the crash record, so digest check/unpack/handoff are
+  NOT proven. Vendor Mali/buck traces earlier; relevance unproven.
+- **Outcome:** non-Android runtime path still not accepted. No driver/kernel edit;
+  no flash. Next step is instrumented or mount-only differential, offline first.
+- **Recovery:** known fastboot state, `fastboot reboot` -> native Android 1.0.4
+  completed, UUID `385eea93-3630-43cf-9eab-4b1236181d99`. All five boot partitions
+  re-hashed after the run: identical to backups. One RAM boot, zero flash.
+- **Report:** [carrier path failure](docs/compasos-carrier-bootstrap-20.md),
+  [events/carrier/tests receipts](docs/compasos-carrier-bootstrap-20.json).
+
 ## Native memreserve fix 17–19 (RAM Android completion; prior SError blocker removed)
 
 - **Discovery 17:** read the native FDT through shipped-code-identified persistent

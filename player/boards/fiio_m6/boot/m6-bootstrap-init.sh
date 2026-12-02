@@ -10,6 +10,10 @@
 # (cache, or any carrier holding compasos/rootfs.cpio.gz). It is digest-verified
 # from the command line, streamed into tmpfs and entered with one switch_root.
 # Every failure path returns control to stock init, i.e. ordinary Android.
+[ "$$" = "1" ] || {
+    echo 'M6_BOOTSTRAP: not PID 1'
+    exit 1
+}
 set -o pipefail
 export PATH=/bin
 mount -t proc proc /proc
@@ -36,11 +40,6 @@ run_stock_init() {
     exec /stock-init
 }
 echo 'M6_BOOTSTRAP_START'
-# Only the init machine can be started by Linux's cpio loader.
-[ "$$" = "1" ] || {
-    echo 'M6_BOOTSTRAP: not PID 1'
-    exec /stock-init
-}
 case "$bootargs" in
     *' m6.comp[rootfs_sha256]='*) ;;
     *)

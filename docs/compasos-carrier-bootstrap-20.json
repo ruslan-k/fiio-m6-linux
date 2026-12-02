@@ -1,0 +1,81 @@
+{
+  "rootfs_carrier_readback": {
+    "carrier_bytes": 24667024,
+    "carrier_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "gzip_integrity": true,
+    "unpacked_bytes": 52934504,
+    "native_cache_read_only_operation": true
+  },
+  "build": {
+    "bootstrap_bytes": 3478039,
+    "bootstrap_sha256": "7b304579020f48db3d9bba7d0ec6f21cb2c6124da196afafac3073b688d730a0",
+    "carrier_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "ram_image_sha256": "4dcfbc65162af03c464e9fb39950024bf0b92e34fc4869fe2c4a2991fade0639",
+    "actual_image_emulator": {
+      "memory_writes": 2105458,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "f8f50f8cd7b8d507d0a53046936cbbf3ed55d86cfa797f96c1b56002416da90e"
+    },
+    "boot_partition_writes": false
+  },
+  "hardware": {
+    "events": [
+      {
+        "seconds": 0.01,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 10.09,
+        "state": "absent"
+      },
+      {
+        "seconds": 68.55,
+        "state": "fastboot"
+      }
+    ],
+    "before_android": [
+      "1",
+      "1.0.4",
+      "583ca89e-2a2e-4de2-9411-c155453f60ef"
+    ],
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (16458 KB)                      OKAY [  0.433s]\nBooting                                            OKAY [  0.570s]\nFinished. Total time: 1.021s\n"
+    },
+    "end_state": "fastboot_fallthrough",
+    "native_android": [
+      "1",
+      "1.0.4",
+      "385eea93-3630-43cf-9eab-4b1236181d99"
+    ]
+  },
+  "failure_signature": {
+    "first_dwmmc_timeout_seconds": 33.050076,
+    "mmcblk0_status_error": "-123",
+    "softlockup_seconds": 48.069602,
+    "panic_seconds": 48.075174,
+    "panic": "softlockup: hung tasks",
+    "dependent_mount": "jbd2/mmcblk0p43",
+    "our_markers_in_crash_log": 0,
+    "fallback_to_fastboot_via_known_18d1_state": true
+  },
+  "tests": {
+    "passed": 57,
+    "new_shell_pid_guard_test_red_before_fix": true
+  },
+  "interpretation": {
+    "established": "carrier artifact is intact and digest-matching; custom shell bootstrap was launched but produced no marker before the whole system hung in block I/O",
+    "not_established": [
+      "shell path reached or completed carrier digest verification",
+      "cause of the eMMC/dwmmc stall",
+      "that this is specific to the custom bootstrap",
+      "production carrier-path acceptance"
+    ]
+  },
+  "boot_partition_writes": false,
+  "ram_boots": 1,
+  "flash_commands": 0,
+  "device_restored": "native Android 1.0.4, completed startup verified"
+}
