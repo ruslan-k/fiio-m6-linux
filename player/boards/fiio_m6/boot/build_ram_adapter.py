@@ -26,7 +26,7 @@ KERNEL_OFFSET = 4096
 DIAGNOSTIC_ARGS = ' rdinit=/init m6.boot=ramdiag loglevel=7 panic=10'
 
 
-def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict[str, Any]:
+def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='', entry_audit=False) -> dict[str, Any]:
     if len(kernel) < 64 or kernel[56:60] != b'ARMd':
         raise ValueError('expected the unchanged stock ARM64 Linux Image')
     if not ramdisk or not stock_cmdline or '\n' in stock_cmdline or '\0' in stock_cmdline:
@@ -42,12 +42,47 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict
     if footprint and KERNEL_ENTRY + footprint > RAMDISK_DESTINATION:
         raise ValueError('kernel footprint overlaps stock ramdisk destination')
     tree = fdt.parse_dtb(dtb)
+    if entry_audit:
+        tree.set_property('m6,entry-state', [0x554e5244, 0, 0, 0, 0], '/chosen')
     tree.set_property('bootargs', bootargs, '/chosen', create=False)
     tree.set_property('linux,initrd-start', [0, RAMDISK_DESTINATION], '/chosen', create=False)
     tree.set_property('linux,initrd-end', [0, RAMDISK_DESTINATION + len(ramdisk)],
                       '/chosen', create=False)
     patched = tree.to_dtb(version=17, last_comp_version=16,
                           boot_cpuid_phys=tree.header.boot_cpuid_phys)
+    entry_setup = 'msr daifset, #0xf'
+    entry_record = ''
+    entry_literal = ''
+    entry_offset = 0
+    if entry_audit:
+        marker = b'UNRD' + bytes(16)
+        if patched.count(marker) != 1:
+            raise ValueError('entry-state placeholder is not unique')
+        entry_offset = patched.index(marker)
+        entry_setup = '''mrs x11, daif
+        msr daifset, #0xf
+        mrs x10, CurrentEL
+        mrs x12, sctlr_el1
+        mov x13, xzr
+        cmp x10, #8
+        b.ne entry_not_el2
+        mrs x13, sctlr_el2
+    entry_not_el2: nop'''
+        entry_record = '''ldr x4, entry_state_destination
+        rev w14, w10
+        str w14, [x4, #4]
+        rev w14, w11
+        str w14, [x4, #8]
+        rev w14, w12
+        str w14, [x4, #12]
+        rev w14, w13
+        str w14, [x4, #16]
+        dsb sy
+        mov w14, #0x4553
+        movk w14, #0x4d36, lsl #16
+        rev w14, w14
+        str w14, [x4]'''
+        entry_literal = f'entry_state_destination: .quad {DTB_DESTINATION + entry_offset}'
     padded = lambda data: data + bytes(-len(data) % 8)
     kp, rp, dp = padded(kernel), padded(ramdisk), padded(patched)
     dtb_offset = KERNEL_OFFSET + len(kp)
@@ -58,7 +93,7 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict
             len(dp) > 0x00100000):
         raise ValueError('RAM adapter buffers overlap or exceed stock boot bounds')
     assembly = f'''
-        msr daifset, #0xf
+        {entry_setup}
         ldr x4, dtb_source
         ldr x5, dtb_destination
         ldr x6, dtb_words
@@ -67,6 +102,7 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict
         str x7, [x5], #8
         subs x6, x6, #1
         b.ne copy_dtb
+        {entry_record}
         ldr x4, ramdisk_source_end
         ldr x5, ramdisk_destination_end
         ldr x6, ramdisk_words
@@ -104,6 +140,7 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict
     kernel_destination_end: .quad {KERNEL_ENTRY + len(kp)}
     kernel_words: .quad {len(kp) // 8}
     kernel_entry: .quad {KERNEL_ENTRY}
+    {entry_literal}
     '''
     code, _ = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN).asm(
         assembly, addr=BASE + 64, as_bytes=True)
@@ -120,6 +157,8 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict
                   ramdisk_copy_bytes=len(rp), dtb_source=BASE + dtb_offset,
                   dtb_destination=DTB_DESTINATION, dtb_copy_bytes=len(dp),
                   kernel_entry=KERNEL_ENTRY, instruction_bytes=len(code))
+    if entry_audit:
+        layout['entry_state_offset'] = entry_offset
     # Dedicated transport: the stock-Image packer deliberately rejects adapters.
     identity = hashlib.sha1()
     for part in (payload, rp, b''):

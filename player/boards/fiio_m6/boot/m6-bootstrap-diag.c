@@ -11,6 +11,10 @@
 #include <sys/vfs.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef DIAG_ENTRY_AUDIT
+#include <arpa/inet.h>
+#include <stdint.h>
+#endif
 
 static int logfd = STDOUT_FILENO;
 #ifndef DIAG_REBOOT_SECONDS
@@ -77,6 +81,19 @@ int main(int argc, char **argv) {
     if (strstr(cmdline, "m6.comp[rootfs_sha256]="))
         stop("M6_BOOTSTRAP_STOP_DIGEST_PRESENT");
     mark("M6_BOOTSTRAP_DIGEST_ABSENT");
+#ifdef DIAG_ENTRY_AUDIT
+    if (mount("sysfs", "/sys", "sysfs", MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
+        stop("M6_BOOTSTRAP_STOP_AUDIT_SYSFS");
+    uint32_t state[5];
+    f = fopen("/sys/firmware/devicetree/base/chosen/m6,entry-state", "rb");
+    if (!f || fread(state, sizeof(state), 1, f) != 1 || fgetc(f) != EOF ||
+        ntohl(state[0]) != 0x4d364553)
+        stop("M6_BOOTSTRAP_STOP_AUDIT_STATE");
+    fclose(f);
+    dprintf(logfd, "<0>M6_BOOTSTRAP_ENTRY_STATE el=%x daif=%x sctlr_el1=%08x sctlr_el2=%08x\n",
+            ntohl(state[1]), ntohl(state[2]), ntohl(state[3]), ntohl(state[4]));
+    if (umount2("/sys", MNT_DETACH)) stop("M6_BOOTSTRAP_STOP_AUDIT_UMOUNT");
+#endif
 #ifdef DIAG_ANDROID_HANDOFF
     /* Restore in the native RAM root; Android/Magisk may depend on its identity. */
     if (statfs("/", &fs) || (fs.f_type != RAMFS_MAGIC && fs.f_type != TMPFS_MAGIC))

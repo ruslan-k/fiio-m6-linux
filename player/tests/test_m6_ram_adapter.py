@@ -3,12 +3,13 @@ import importlib.util
 import pathlib
 import struct
 import unittest
+from typing import Any
 
 import fdt  # pyright: ignore[reportMissingImports]
 from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_MEM_WRITE  # pyright: ignore[reportMissingImports]
 from unicorn.arm64_const import (UC_ARM64_REG_PC, UC_ARM64_REG_X0,  # pyright: ignore[reportMissingImports]
                                 UC_ARM64_REG_X1, UC_ARM64_REG_X2,
-                                UC_ARM64_REG_X3)
+                                UC_ARM64_REG_X3, UC_ARM64_REG_PSTATE)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODULE = ROOT / 'boards/fiio_m6/boot/build_ram_adapter.py'
@@ -43,9 +44,10 @@ def fdt_properties(blob):
             raise AssertionError('invalid FDT structure token')
 
 
-def emulate_adapter(bundle, kernel, ramdisk):
+def emulate_adapter(bundle, kernel, ramdisk) -> dict[str, Any]:
     """Execute real AArch64 bytes up to the unmodified kernel entry."""
     u = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+    initial_pstate = u.reg_read(UC_ARM64_REG_PSTATE)
     u.mem_map(0x40000000, 0x06000000)
     u.mem_map(0x48000000, 0x00100000)
     u.mem_write(0x40008000, bundle['payload'])
@@ -70,8 +72,17 @@ def emulate_adapter(bundle, kernel, ramdisk):
                (UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3))
     assert bytes(u.mem_read(0x40080000, len(kernel))) == kernel
     assert bytes(u.mem_read(0x42000000, len(ramdisk))) == ramdisk
-    assert bytes(u.mem_read(0x48000000, len(bundle['dtb']))) == bundle['dtb']
-    return dict(memory_writes=writes[0], handoff_pc=hex(u.reg_read(UC_ARM64_REG_PC)),
+    observed = bytes(u.mem_read(0x48000000, len(bundle['dtb'])))
+    expected = bytearray(bundle['dtb'])
+    audit = {}
+    if 'entry_state_offset' in layout:
+        offset = layout['entry_state_offset']
+        audit = dict(entry_state=struct.unpack_from('>5I', observed, offset),
+                     initial_pstate=initial_pstate)
+        expected[offset:offset + 20] = observed[offset:offset + 20]
+    assert observed == bytes(expected)
+    assert u.reg_read(UC_ARM64_REG_PSTATE) & 0x3c0 == 0x3c0
+    return dict(**audit, memory_writes=writes[0], handoff_pc=hex(u.reg_read(UC_ARM64_REG_PC)),
                 handoff_fdt=hex(u.reg_read(UC_ARM64_REG_X0)),
                 kernel_sha256=hashlib.sha256(kernel).hexdigest(),
                 ramdisk_sha256=hashlib.sha256(ramdisk).hexdigest())
@@ -115,6 +126,16 @@ class RamAdapterTests(unittest.TestCase):
         bundle = self.m.build_adapter(self.kernel, ramdisk, self.dtb, 'stock arguments')
         result = emulate_adapter(bundle, self.kernel, ramdisk)
         self.assertEqual(result['ramdisk_sha256'], hashlib.sha256(ramdisk).hexdigest())
+
+    def test_entry_audit_records_original_cpu_state(self):
+        bundle = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,
+                                      'stock arguments', entry_audit=True)
+        result = emulate_adapter(bundle, self.kernel, self.ramdisk)
+        state = result['entry_state']
+        self.assertEqual(state[0], 0x4d364553)
+        self.assertEqual(state[1], result['initial_pstate'] & 0xc)
+        self.assertEqual(state[2], result['initial_pstate'] & 0x3c0)
+        self.assertEqual(state[4], 0)  # EL2 register is deliberately not read at EL1.
 
     def test_only_chosen_bootargs_and_initrd_properties_change(self):
         bundle = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,

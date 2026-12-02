@@ -3,6 +3,27 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Entry audit 14 (EL1/MMU/cache flags measured; bounded diagnostic PASS only)
+
+- **Change:** opt-in RAM-adapter entry record, read-only CurrentEL/DAIF and
+  SCTLR low words, transported in a stamped DTB property. EL2 register read is
+  guarded by CurrentEL. A compile-only diagnostic reader prints the valid record
+  through kmsg; no Android services or hardware-control changes are added.
+- **Hardware:** CurrentEL=4 (EL1), original DAIF=0x2c0, SCTLR_EL1=0x30c50838:
+  M/C/I bits all clear. Original A was unmasked, but the adapter masks DAIF before
+  relocation; no claim that the kernel enters with A unmasked. EL2 field zero is
+  an unread sentinel. This does not prove system-cache/DMA/coherency readiness.
+- **Checks:** 54 tests pass, zero skipped. Default diagnostic and default actual
+  probe-13 adapter rebuild byte-identically. Emulation verifies record/immutable
+  data and final DAIF mask at EL1; EL2 PSTATE injection did not establish actual
+  Unicorn EL2 execution and is not claimed as coverage.
+- **Recovery:** fresh console shows diagnostic root PASS and watchdog fastboot.
+  Retained dmesg-ramoops is byte-identical to probe-13's old panic, not a new one.
+  Android 1.0.4 restored and native identity read back, boot UUID
+  `88172ec8-f1a6-4f28-bb8a-72cc3f67c1c2`. One RAM boot, no flash.
+- **Report:** [entry audit](docs/compasos-entry-audit-14.md),
+  [register/build receipts](docs/compasos-entry-audit-14.json).
+
 ## Android in-place probe 13 (same SError; original RAM root retained)
 
 - **Change:** diagnostic Android branch restores its exact backed-up archive
