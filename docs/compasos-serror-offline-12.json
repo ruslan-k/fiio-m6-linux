@@ -1,0 +1,100 @@
+{
+  "input_sha256": "1bfe5f16f9614c2ebf932ca419f74914acd5f49ff98855b9dae9e42c384e46fc",
+  "events": [
+    {
+      "timestamp": "27.737232",
+      "cpu": 0,
+      "process": "getprop",
+      "pid": 2175,
+      "handler": "Error",
+      "code": "0xbf000000",
+      "exception_class": "0x2f",
+      "classification": "SError"
+    },
+    {
+      "timestamp": "27.805080",
+      "cpu": 1,
+      "process": "iptables",
+      "pid": 2178,
+      "handler": "Error",
+      "code": "0xbf000000",
+      "exception_class": "0x2f",
+      "classification": "SError"
+    },
+    {
+      "timestamp": "27.805399",
+      "cpu": 1,
+      "process": "iptables",
+      "pid": 2178,
+      "handler": "Synchronous Abort",
+      "code": "0x86000005",
+      "exception_class": "0x21",
+      "classification": "instruction abort at current exception level"
+    },
+    {
+      "timestamp": "33.175730",
+      "cpu": 0,
+      "process": "getprop",
+      "pid": 2175,
+      "handler": "Synchronous Abort",
+      "code": "0x86000005",
+      "exception_class": "0x21",
+      "classification": "instruction abort at current exception level"
+    }
+  ],
+  "earliest_recorded_exception": {
+    "timestamp": "27.737232",
+    "cpu": 0,
+    "process": "getprop",
+    "pid": 2175,
+    "handler": "Error",
+    "code": "0xbf000000",
+    "exception_class": "0x2f",
+    "classification": "SError"
+  },
+  "panic_lines": [
+    "<0>[   27.831519]  [1:       iptables: 2178] Kernel panic - not syncing: Fatal exception"
+  ],
+  "root_cause": "unresolved; syndrome class and interrupted process are not fault provenance",
+  "dtb_comparison": {
+    "source": "privileged read-only tar capture of /proc/device-tree; /sys/firmware/fdt unavailable",
+    "native_properties": 3243,
+    "adapter_properties": 2798,
+    "synthesized_name_properties": 445,
+    "differences_excluding_name": [
+      {
+        "path": "/chosen",
+        "property": "bootargs"
+      },
+      {
+        "path": "/chosen",
+        "property": "linux,initrd-end"
+      },
+      {
+        "path": "/chosen",
+        "property": "linux,initrd-start"
+      }
+    ],
+    "ram_adapter_rebuilt_byte_identical": true,
+    "memory_reserved_memory_and_peripheral_properties_match": true,
+    "original_to_adapter_flat_reservations_preserved": [],
+    "native_flat_memreserve_table": "not verified: live property tree does not expose raw FDT header reservation entries"
+  },
+  "raw_kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+  "source_format_mismatch": {
+    "binary": "Bad mode in %s handler detected, code 0x%08x",
+    "reference_source": "Bad mode in %s handler detected, code 0x%08x -- %s",
+    "consequence": "reference traps.c is not accepted as exact binary-matched source; ESR classes are architectural classification, not symbolization"
+  },
+  "checks": {
+    "host_tests_passed": 51,
+    "host_tests_skipped": 0,
+    "new_ram_boots": 0,
+    "flash_commands": 0
+  },
+  "native_android_readback": [
+    "1",
+    "1.0.4",
+    "1912c7d8-9527-4e52-85f9-313aea6d9d06"
+  ]
+}

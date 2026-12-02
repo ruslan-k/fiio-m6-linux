@@ -3,6 +3,27 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Offline gate 12 (SError ordering; DT-property control; no device reboot)
+
+- **Finding:** earliest recorded exception is Error handler `0xbf000000`
+  (EC=0x2f, SError) in interrupted getprop/CPU0 at 27.737232, then the same
+  syndrome in iptables/CPU1. Later IABT/PC=0 is not primary-cause evidence.
+  Neither a netfilter cause nor defective hardware has been established.
+- **Checks:** add a small offline syndrome reporter with replay/order/non-panic
+  register-dump regression cases. 51 M6 tests pass, zero skipped. Current kernel
+  addresses are hidden and were not symbolized; reference bad_mode format does
+  not match the binary exactly, so no exact-source control-flow claim is made.
+- **DT control:** root read-only live-tree capture has 3,243 properties, including
+  445 synthesized names. The byte-identically rebuilt failed adapter has 2,798.
+  Only three non-name properties differ: chosen bootargs and initrd start/end.
+  Memory/reserved-memory/peripheral properties match. Native raw FDT header
+  memreserve remains unavailable, so this is not whole-FDT equivalence.
+- **Device:** no new RAM boot or flash. Normal Android 1.0.4 completion and
+  native cmdline read back; boot UUID stays
+  `1912c7d8-9527-4e52-85f9-313aea6d9d06`. Root cause unresolved; no bypass applied.
+- **Report:** [offline SError analysis](docs/compasos-serror-offline-12.md),
+  [derived findings](docs/compasos-serror-offline-12.json).
+
 ## Android handoff probes 10–11 (nosuid fix; full fallback remains FAIL)
 
 - **Change:** opt-in diagnostic compile mode execs the device archive's `/init`

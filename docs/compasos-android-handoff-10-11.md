@@ -1,5 +1,9 @@
 # Android handoff probes 10–11: nosuid blocker isolated, fallback NOT accepted
 
+Follow-up [offline gate 12](compasos-serror-offline-12.md) finds earlier SError
+records on CPU0/getprop and CPU1/iptables before the NULL-PC report. Do not
+interpret the latter process or PC as the established source of the crash.
+
 ## Scope
 
 Two bounded RAM tests used the same device-backup archive and kernel. No boot
