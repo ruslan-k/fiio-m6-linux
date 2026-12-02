@@ -3,6 +3,35 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (native WPA2 + DHCP; ordinary TX narrowed, not fixed)
+
+- **Change:** build target-native musl wpa_supplicant/wpa_cli 2.11 with libnl
+  3.11.0 and internal crypto; run in tmpfs on preserved hw11. No kernel rebuild,
+  partition flash, foreign calibration or persistent device credential.
+- **Verified gates:** native control PONG, WPA2/CCMP COMPLETED, AP authenticated /
+  associated / authorized, DHCP lease/default route on an isolated secured AP.
+  Stock logs also show a key negotiation and DHCP ACK, not durable gateway PASS.
+- **Missing gate:** ping FAILS in both directions. With temporary static
+  neighbours, target ICMP InEchos +5 / OutEchoReps +5 / OutEchos +5 and HIP4 Q1R
+  +10; AP Ethernet capture sees only its own five requests, not the ten M6 TXs.
+  This narrows the ordinary TX investigation; it is not proof of an MCU defect.
+- **Reversible probes:** Controlled port is Opened; test modes disabled.
+  SCSC ioctl +2 / native64 inner ABI read-back succeeds. SETSUSPENDMODE 0 ACKs
+  but leaves ping at 0/5 (baseline 0/3); not installed as a boot fix. Static ARP
+  bypass also fails and its entries are removed.
+- **RF correction:** QBSS 100% was not a validated congestion measurement;
+  router CCA sampled 96% idle / 0% OBSS. Primary channel/SSID/PSK/5 GHz unchanged.
+- **Build check:** published recipe exercised in a fresh build directory; all
+  three new ARM static-PIE binaries re-staged/hash-verified, version / PONG /
+  helper self-test / read-only GETCOUNTRYREV exercised on the real M6.
+- **Cleanup:** exact DHCP client and isolated server stopped, AP profile and
+  private password file removed, host radio managed/disconnected, wired default
+  preserved. Target runtime networks removed; native daemon intentionally idle.
+  Master read-back remains 134,134; no new audible/A2DP acceptance claim.
+- **Details/source:** [receipt](docs/wifi-native-wpa-data-path-20261202.md),
+  [diagnostic build](diag/native-wifi/README.md). Two fresh-boot end-to-end Wi-Fi
+  and same-boot BT/audio coexistence remain unpassed.
+
 ## 2026-12-02 (approved clean RAM reboot; ENOSYS correction; fresh scan PASS)
 
 - **Change:** approved `reboot -f`, then serial-scoped fastboot stage/boot of

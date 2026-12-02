@@ -6,9 +6,9 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
 ADB reboot request alone is not proof that a restart occurred.
 
-Status (2026-12-02): **RAM reboot and pinned USB/SSH verified; mixer auto-applies 134,134; fresh Wi-Fi scan produces 5 BSS indications. Wi-Fi association/WPA/DHCP/gateway remain unverified. Bluetooth HCI/A2DP and audible analog output have earlier evidence, not a fresh end-to-end stability test.**
+Status (2026-12-02): **A native musl/nl80211 supplicant now reaches WPA2/CCMP and DHCP in RAM Linux. Gateway traffic still FAILS: the M6 receives ICMP requests and generates replies, but its ordinary TX is not delivered to the AP Ethernet capture. This is not a stable Wi-Fi/BT/audio firmware release. Mixer auto-applies 134,134; audible analog output and BT/A2DP have earlier evidence, not current same-boot coexistence acceptance.**
 
-Current evidence and corrections: [approved RAM reboot](docs/approved-ram-reboot-20261202.md). Register dumps for unsupported syscalls 403/397 are not kernel Oops; historical AP-log absence does not prove MCU-only failure.
+Current evidence: [native WPA2/DHCP and ordinary-TX diagnosis](docs/wifi-native-wpa-data-path-20261202.md), [machine-readable receipt](docs/wifi-native-wpa-data-path-20261202.json), and [buildable diagnostic userspace](diag/native-wifi/README.md). Earlier corrections: [approved RAM reboot](docs/approved-ram-reboot-20261202.md). Register dumps for unsupported syscalls 403/397 are not kernel Oops; historical AP-log absence does not prove MCU-only failure.
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
 ### Stock Android Bluetooth reaches HCI-ready (2026-12-01, 16:33 UTC)

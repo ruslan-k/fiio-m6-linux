@@ -1,0 +1,106 @@
+{
+  "boot_id": "2a23d61c-2fbe-411c-893e-16d9548089fb",
+  "runtime": "BusyBox PID1; preserved hw11 RAM image; no Android framework",
+  "wifi_gates": {
+    "association_observed": true,
+    "wpa2_ccmp_observed": true,
+    "dhcp_lease_applied": true,
+    "gateway_ping_pass": false,
+    "two_fresh_boots_pass": false,
+    "same_boot_bt_audio_coexistence_pass": false
+  },
+  "test_ap": {
+    "ssid": "M6NATIVEWPA",
+    "frequency_mhz": 2412,
+    "subnet": "192.0.2.0/24",
+    "interface": "wlp1s0"
+  },
+  "ordinary_tx_probe": {
+    "target_ping_tx": 5,
+    "target_ping_rx": 0,
+    "host_ping_tx": 5,
+    "host_ping_rx": 0,
+    "ap_ethernet_capture_packets": 5,
+    "ap_capture_contains_only_host_echo_requests": true,
+    "kernel_icmp_delta": {
+      "InMsgs": 5,
+      "InEchos": 5,
+      "InEchoReps": 0,
+      "OutMsgs": 10,
+      "OutEchos": 5,
+      "OutEchoReps": 5
+    },
+    "hip4_queue_delta": {
+      "Q0R": 0,
+      "Q1R": 10,
+      "Q2R": 2,
+      "Q3R": 662,
+      "Q4R": 9,
+      "Q5R": 671
+    },
+    "controlled_port": "Opened",
+    "static_arp_entries_removed": true
+  },
+  "host_awake_probe": {
+    "ioctl": "SIOCDEVPRIVATE + 2; ARM64 inner struct with compat ARM32 caller",
+    "readonly_validation": "GETCOUNTRYREV ret=18 errno=0",
+    "change": "SETSUSPENDMODE 0",
+    "write_returncode": 0,
+    "baseline_ping_tx": 3,
+    "baseline_ping_rx": 0,
+    "awake_ping_tx": 5,
+    "awake_ping_rx": 0,
+    "installed_in_boot_path": false
+  },
+  "live_handshake_build_binaries": [
+    {
+      "name": "wpa_supplicant",
+      "bytes": 955092,
+      "sha256": "138a34116ce06e5879ab2399be42bab59b5614f749cbe2a70fd0e55c4367d047"
+    },
+    {
+      "name": "wpa_cli",
+      "bytes": 183920,
+      "sha256": "32be76bdc9b961f35ea434a2a897f76e15e3833a7a4e0d018b0f9cbc7aafc7c2"
+    }
+  ],
+  "fresh_published_recipe_build": {
+    "binaries": [
+      {
+        "name": "wpa",
+        "bytes": 955092,
+        "sha256": "138a34116ce06e5879ab2399be42bab59b5614f749cbe2a70fd0e55c4367d047"
+      },
+      {
+        "name": "cli",
+        "bytes": 183920,
+        "sha256": "32be76bdc9b961f35ea434a2a897f76e15e3833a7a4e0d018b0f9cbc7aafc7c2"
+      },
+      {
+        "name": "ioctl",
+        "bytes": 41560,
+        "sha256": "312ca14842c3daad5c68085d32e74eeeb143ef0649ff6c3504979ec11509405a"
+      }
+    ],
+    "checks": "wpa_supplicant v2.11\nCopyright (c) 2003-2024, Jouni Malinen <j@w1.fi> and contributors\nPONG\nnative64-inner ABI self-test PASS\ncommand=GETCOUNTRYREV ret=18 errno=0 reply=GETCOUNTRYREV 00 0\n"
+  },
+  "cleanup": {
+    "boot_id": "2a23d61c-2fbe-411c-893e-16d9548089fb",
+    "ap_profile_removed": true,
+    "ap_password_file_removed": true,
+    "host_radio_managed": true,
+    "test_subnet_removed": true,
+    "target_dhcp_stopped": true,
+    "target_networks_removed": true,
+    "target_native_daemon_retained_idle": true,
+    "system_readonly": true,
+    "mixer_auto_value": [
+      134,
+      134
+    ]
+  },
+  "host_wired_default_preserved": true,
+  "primary_router_channel_changed": false,
+  "audible_sound_retested_this_boot": false,
+  "bluetooth_retested_this_boot": false
+}
