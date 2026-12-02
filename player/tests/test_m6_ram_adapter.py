@@ -46,7 +46,7 @@ def fdt_properties(blob):
 def emulate_adapter(bundle, kernel, ramdisk):
     """Execute real AArch64 bytes up to the unmodified kernel entry."""
     u = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
-    u.mem_map(0x40000000, 0x03000000)
+    u.mem_map(0x40000000, 0x06000000)
     u.mem_map(0x48000000, 0x00100000)
     u.mem_write(0x40008000, bundle['payload'])
     u.mem_write(0x41000000, bundle['ramdisk_padded'])
@@ -107,6 +107,14 @@ class RamAdapterTests(unittest.TestCase):
                          (0, len(bundle['payload'])))
         self.assertEqual(bundle['payload'][4096:4096 + len(self.kernel)], self.kernel)
         self.assertGreater(int(emulate_adapter(bundle, self.kernel, self.ramdisk)['memory_writes']), 0)
+
+    def test_large_ramdisk_survives_overlapping_relocation(self):
+        # A non-periodic-by-16MiB fixture exposes forward-copy corruption.
+        ramdisk = b''.join(bytes([i % 251]) * 4096
+                           for i in range((17 * 1024 * 1024) // 4096))
+        bundle = self.m.build_adapter(self.kernel, ramdisk, self.dtb, 'stock arguments')
+        result = emulate_adapter(bundle, self.kernel, ramdisk)
+        self.assertEqual(result['ramdisk_sha256'], hashlib.sha256(ramdisk).hexdigest())
 
     def test_only_chosen_bootargs_and_initrd_properties_change(self):
         bundle = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,

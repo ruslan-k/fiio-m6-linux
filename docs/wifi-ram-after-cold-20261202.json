@@ -1,0 +1,79 @@
+{
+  "boot_id": "46c02ec0-d423-43d6-9575-c52ccf8344c9",
+  "image_sha256": "b41510204e2a9ab92dc71300571f7cd4bc17d5d89458809410f29ec0cf309392",
+  "preceded_by": "working stock Android cold-boot control 90f6a8b9-464c-40b6-8a60-7ea20c2551e2",
+  "supplicant": "native musl wpa_supplicant 2.11; global ap_scan=1, initially disabled network, enabled after 14 seconds",
+  "observed_status_polls_until_completed": 1,
+  "dhcp_address": "192.168.50.226/24",
+  "pings": [
+    {
+      "source": "M6",
+      "destination": "192.168.50.1",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        1.693,
+        29.22,
+        135.594
+      ]
+    },
+    {
+      "source": "M6",
+      "destination": "192.168.50.253",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        2.292,
+        37.883,
+        136.973
+      ]
+    },
+    {
+      "source": "M6",
+      "destination": "1.1.1.1",
+      "sent": 10,
+      "received": 10,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        9.188,
+        46.716,
+        136.039
+      ]
+    },
+    {
+      "source": "wired_host",
+      "destination": "192.168.50.226",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        18.511,
+        78.928,
+        131.723
+      ]
+    }
+  ],
+  "total_ping_sent": 70,
+  "total_ping_received": 70,
+  "hip4_samples": 70,
+  "q1_equal_samples": 70,
+  "q1_first": [
+    9,
+    9
+  ],
+  "q1_last": [
+    79,
+    79
+  ],
+  "kernel_timestamp_pcap_frames": 518,
+  "capture_socket_drops": 0,
+  "fapi_800c_count": 0,
+  "stock_vs_ram_module_parameter_differences": {},
+  "limits": [
+    "Single fresh RAM boot after stock initialization; not two fresh RAM boot passes.",
+    "14-second delay was held constant, not established as a fix.",
+    "One-second queue sampling does not resolve sub-second stalls."
+  ]
+}

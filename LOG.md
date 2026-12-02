@@ -3,6 +3,52 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (first CompasOS RAM image booted; publication verified)
+
+- **Scope:** owner accepted Wi-Fi and requested CompasOS preparation. Stop further
+  Wi-Fi experiments; retain its measured baseline and limitations as history.
+- **Change:** optional sanitized Compas runtime packaging and one-shot sandbox
+  autostart; backwards ramdisk relocation for compressed payloads over 16 MiB.
+  Stock kernel and partitions unchanged. Exact image: 38,041,600 bytes,
+  SHA-256 `eda927949ad9344278f762173ce8f30a041752db26064c37e6e0341038153df2`.
+- **Evidence:** overlapping relocation regression and actual-image emulator pass;
+  all 36 board-specific tests pass again from the publication tree with zero
+  skips. Serial-scoped stage/boot succeeded. Fresh boot `4af06a97`, automatic
+  sandbox/player PIDs 1536/1540; same boot and player still live at uptime 11 min.
+  Sandbox self-test passed, CapEff/CapBnd zero. Mixer fresh-boot readback 134,134,
+  PCM closed, player RSS 13,992 KiB and 11 threads in the follow-up check.
+- **Outcome:** bootable UI candidate, not an installable or acoustically accepted
+  release. No SD block device was enumerated; media/settings persistence and
+  network Settings provisioning remain integration work. No physical panel,
+  touch, analog playback or BT/coexistence acceptance was performed in this pass.
+- **Rollback/end state:** RAM-only; no flash/format, no internal userdata mount.
+  Leave the sandboxed Compas player running. Source changes, sanitized hardware
+  and emulator receipts, and build dependencies are included in this snapshot.
+- **Report:** [CompasOS RAM candidate](docs/compasos-ram-candidate-20261202.md).
+
+## 2026-12-02 (cold stock control, fresh RAM pass and 10-minute endurance)
+
+- **Change:** owner cold-powered the player; verified new stock Android boot
+  `90f6a8b9`. No Wi-Fi profile or router edits. Then staged/booted unchanged hw12
+  RAM image, new boot `46c02ec0`, pinned SSH key and accepted the guard.
+- **Evidence:** stock and RAM each passed 70/70 ICMP probes across gateway, wired
+  host, Internet and reverse LAN paths. RAM then passed 601/601 gateway probes
+  over 600 seconds, zero disconnect events, one key negotiation, zero 0x800C.
+  Long RTT min/avg/max 1.931/96.115/880.497 ms; jitter remains substantial.
+- **Instrumentation:** matched kernel-timestamp pcaps and 70 HIP4 samples per
+  short comparison; Q1W=Q1R in each sample. No capture drops. Module parameter
+  snapshots matched stock/RAM. Raw logs and captures stay private.
+- **Outcome:** measured recovery on one fresh RAM boot, NOT a startup fix or
+  release acceptance. Retained combo-chip state is still only a hypothesis.
+  Two fresh-RAM passes and BT/audio coexistence remain unverified.
+- **Rollback/end state:** no image/partition writes; host monitor removed,
+  NetworkManager ownership restored. Accepted RAM boot remains connected;
+  bounded diagnostic captures, queue samplers and long ping completed.
+- **Receipts:** [report](docs/wifi-cold-recovery-20261202.md),
+  [stock](docs/wifi-cold-stock-20261202.json),
+  [RAM](docs/wifi-ram-after-cold-20261202.json),
+  [10 minutes](docs/wifi-ram-10min-20261202.json).
+
 ## 2026-12-02 (fresh boot: association rejected; BT and mixer still fine)
 
 - **Change:** none to the image. Fresh RAM boot of the same hash-verified hw11

@@ -1,0 +1,19 @@
+{
+  "boot_id": "46c02ec0-d423-43d6-9575-c52ccf8344c9",
+  "destination": "192.168.50.1",
+  "probes": 601,
+  "received": 601,
+  "loss_percent": 0.0,
+  "rtt_min_avg_max_ms": [
+    1.931,
+    96.115,
+    880.497
+  ],
+  "probe_interval_seconds": 1,
+  "nominal_first_to_last_probe_seconds": 600,
+  "wpa_completed_at_end": true,
+  "fapi_800c_count_at_end": 0,
+  "scope": "10-minute ICMP gateway endurance on one RAM boot; not throughput or coexistence acceptance.",
+  "supplicant_disconnect_events": 0,
+  "supplicant_key_negotiation_completed_events": 1
+}

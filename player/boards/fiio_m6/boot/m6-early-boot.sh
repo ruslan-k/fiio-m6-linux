@@ -1,4 +1,6 @@
 #!/bin/sh
+# 3.5mm loudness parity with Android (Master 80 = -87.5 dB, 134 = -60.5 dB);
+# one channel per write, the codec returns ENXIO on a two-value write.
 # Executed only as early userspace from a RAM-loaded image, never on Android.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
@@ -13,6 +15,8 @@ case " $(cat /proc/cmdline) " in
     *) echo 'not a RAM diagnostic boot; refusing hardware setup'; exit 1;;
 esac
 mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
+# Wi-Fi driver logs its firmware/PHY path during late boot; keep those messages.
+echo 8 > /proc/sys/kernel/printk
 mount -t tmpfs -o mode=0755,nosuid tmpfs /dev
 mkdir -p /dev/pts /run /tmp /root/.ssh /etc/dropbear
 mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
@@ -122,3 +126,10 @@ printf '%s' 'adb' >"$a/functions"
 printf '%s' '13600000.dwc3' >"$g/UDC"
 printf '%s' '1' >"$a/enable"
 echo 'M6_LINUX_RAM_BOOT: USB adb configured; loopback SSH will start'
+
+# Codec may probe after this script: retry until /dev/snd/controlC0 answers (max ~10 s).
+i=0
+while [ "$i" -lt 20 ]; do
+    if amixer -c 0 cset numid=48 134 >/dev/null 2>&1; then break; fi
+    sleep 0.5; i=$((i+1))
+done

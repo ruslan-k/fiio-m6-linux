@@ -30,6 +30,34 @@ class M6BootImageTest(unittest.TestCase):
     def setUp(self):
         self.m = load_builder()
 
+    def test_compas_payload_is_sandboxed_and_rejects_unexpected_inputs(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            elf = bytearray(52)
+            elf[:6] = b'\x7fELF\x01\x01'
+            struct.pack_into('<H', elf, 18, 40)
+            for name in ('compas_player_target_fiio_m6', 'compas-m6-launch'):
+                (root / name).write_bytes(elf)
+            fonts = root / 'usr/resource/fonts'
+            fonts.mkdir(parents=True)
+            (fonts / 'fixture.ttf').write_bytes(b'font format fixture, not a runtime asset')
+            baseline = {'.': dict(mode=stat.S_IFDIR | 0o755, data=b''),
+                        'bin/busybox': dict(mode=stat.S_IFREG | 0o755, data=b'baseline')}
+            result = self.m.compas_runtime_overlay(baseline, root)
+            self.assertNotIn('data/local/br/.', result)
+            self.assertEqual(result['data/local/br/bin/busybox']['data'], b'baseline')
+            self.assertEqual(result['data/local/br/opt/compas/compas_player_target_fiio_m6']['data'], bytes(elf))
+            self.assertEqual(result['usr/sbin/m6-compas-launch']['data'], bytes(elf))
+            self.assertIn('data/local/br/usr/data/tmp', result)
+            (root / 'wifi.conf').write_text('must not enter image')
+            with self.assertRaises(ValueError):
+                self.m.compas_runtime_overlay(baseline, root)
+            (root / 'wifi.conf').unlink()
+            (fonts / 'escape').symlink_to('/etc/passwd')
+            with self.assertRaises(ValueError):
+                self.m.compas_runtime_overlay(baseline, root)
+
     def test_newc_is_reproducible_and_preserves_modes_links_and_devices(self):
         entries = {
             'init': {'mode': stat.S_IFLNK | 0o777, 'data': b'/sbin/init'},

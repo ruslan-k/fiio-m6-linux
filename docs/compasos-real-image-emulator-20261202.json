@@ -1,0 +1,7 @@
+{
+  "memory_writes": 4754048,
+  "handoff_pc": "0x40080000",
+  "handoff_fdt": "0x48000000",
+  "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+  "ramdisk_sha256": "6a91e1c107b98fe5cd9a2e767c5caf8aa8f9d350526dc5d734aa2eba595d1fa6"
+}

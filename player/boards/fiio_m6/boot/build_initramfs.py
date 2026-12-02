@@ -300,6 +300,38 @@ def tar_entries(path):
     return result
 
 
+def compas_runtime_overlay(baseline, root):
+    """Bundle the existing hosted sandbox, never a privileged player process."""
+    files = {}
+    binaries = ('compas_player_target_fiio_m6', 'compas-m6-launch')
+    for path in sorted(root.rglob('*')):
+        name = path.relative_to(root).as_posix()
+        checked_path(name)
+        if path.is_symlink():
+            raise ValueError('Compas runtime must not contain symlinks')
+        if path.is_dir():
+            continue
+        if not path.is_file() or not (name in binaries or name.startswith('usr/resource/')):
+            raise ValueError('unexpected Compas runtime input: ' + name)
+        data = path.read_bytes()
+        if name in binaries and (len(data) < 52 or data[:6] != b'\x7fELF\x01\x01' or
+                                 struct.unpack_from('<H', data, 18)[0] != 40):
+            raise ValueError('Compas player and sandbox must be ARM32 ELF')
+        files[name] = data
+    if not all(name in files for name in binaries) or not any(
+            name.startswith('usr/resource/fonts/') for name in files):
+        raise ValueError('Compas runtime requires player, sandbox and fonts')
+    prefix = 'data/local/br/'
+    result = {prefix + name: dict(entry) for name, entry in baseline.items() if name != '.'}
+    for name in ('dev', 'proc', 'sys', 'usr/data', 'usr/data/tmp'):
+        result[prefix + name] = dict(mode=stat.S_IFDIR | 0o755, data=b'')
+    for name, data in files.items():
+        destination = ('usr/sbin/m6-compas-launch' if name == 'compas-m6-launch' else
+                       prefix + ('opt/compas/' + name if name in binaries else name))
+        result[destination] = dict(mode=stat.S_IFREG | (0o755 if name in binaries else 0o644), data=data)
+    return result
+
+
 def build(args):
     rootfs = args.rootfs.read_bytes()
     if sha256(rootfs) != ROOTFS_SHA256:
@@ -324,6 +356,8 @@ def build(args):
     for name in list(entries):
         if name.startswith(('etc/dropbear/', 'root/.ssh/', 'usr/data/')) or name in ('etc/shadow', 'etc/shadow-', 'etc/passwd-', 'etc/group-'):
             del entries[name]
+    compas = compas_runtime_overlay(entries, args.compas_runtime_dir) if args.compas_runtime_dir else {}
+    entries.update(compas)
     def regular(name, data, mode=0o644):
         entries[name] = dict(mode=stat.S_IFREG | mode, data=data)
     for directory in ('dev', 'dev/pts', 'dev/usb-ffs', 'proc', 'sys', 'run', 'tmp', 'root',
@@ -336,7 +370,10 @@ def build(args):
     entries['dev/random'] = dict(mode=stat.S_IFCHR | 0o666, data=b'', major=1, minor=8)
     entries['init'] = dict(mode=stat.S_IFLNK | 0o777, data=b'/sbin/init')
     entries['system/bin/sh'] = dict(mode=stat.S_IFLNK | 0o777, data=b'/bin/busybox')
-    regular('etc/inittab', (HERE / 'inittab').read_bytes())
+    inittab = (HERE / 'inittab').read_bytes()
+    if compas:
+        inittab += b'::once:/usr/sbin/m6-compas-launch\n'
+    regular('etc/inittab', inittab)
     for name in ('m6-early-boot.sh', 'm6-boot-guard.sh', 'm6-adbd.sh', 'm6-dropbear.sh', 'm6-hw-probe.sh', 'm6-wifi.sh'):
         regular('etc/' + name, (HERE / name).read_bytes(), 0o755)
     for name in ('adbd', 'dropbear'):
@@ -394,7 +431,9 @@ def build(args):
                             for name,data in firmware.items()},
         wifi_runtime={name:dict(bytes=len(data),sha256=sha256(data))
                       for name,data in runtime.items()},
-        compas_bundled=False, gui_autostart=False,
+        compas_bundled=bool(compas), gui_autostart=bool(compas),
+        compas_runtime={name: dict(bytes=len(entry['data']), sha256=sha256(entry['data']))
+                        for name, entry in compas.items() if stat.S_ISREG(entry['mode'])},
         transport='vendor static adbd + loopback-only key-authenticated Dropbear; runtime unverified',
         automatic_return='reboot after 120 s unless /run/m6-boot-accepted exists; runtime unverified')
     (out / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -407,6 +446,7 @@ def main():
         parser.add_argument('--' + name, type=pathlib.Path, required=True)
     parser.add_argument('--usb-firmware-dir', type=pathlib.Path)
     parser.add_argument('--wifi-runtime-dir', type=pathlib.Path)
+    parser.add_argument('--compas-runtime-dir', type=pathlib.Path)
     args = parser.parse_args()
     build(args)
 

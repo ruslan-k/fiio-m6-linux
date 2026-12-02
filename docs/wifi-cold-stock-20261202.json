@@ -1,0 +1,78 @@
+{
+  "boot_id": "90f6a8b9-464c-40b6-8a60-7ea20c2551e2",
+  "android_build": "1.0.4",
+  "cold_power_cycle": "reported by user; new boot ID independently verified",
+  "wpa_before": "COMPLETED",
+  "wpa_after": "COMPLETED",
+  "pings": [
+    {
+      "source": "M6",
+      "destination": "192.168.50.1",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        1.659,
+        12.911,
+        53.845
+      ]
+    },
+    {
+      "source": "M6",
+      "destination": "192.168.50.253",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        2.452,
+        23.391,
+        60.21
+      ]
+    },
+    {
+      "source": "M6",
+      "destination": "1.1.1.1",
+      "sent": 10,
+      "received": 10,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        6.74,
+        26.507,
+        45.551
+      ]
+    },
+    {
+      "source": "wired_host",
+      "destination": "192.168.50.226",
+      "sent": 20,
+      "received": 20,
+      "loss_percent": 0.0,
+      "rtt_min_avg_max_ms": [
+        10.386,
+        89.018,
+        168.912
+      ]
+    }
+  ],
+  "total_ping_sent": 70,
+  "total_ping_received": 70,
+  "hip4_samples": 70,
+  "q1_equal_samples": 70,
+  "q1_first": [
+    25,
+    25
+  ],
+  "q1_last": [
+    96,
+    96
+  ],
+  "target_pcap_frames": 520,
+  "target_socket_drops": 0,
+  "stock_fapi_800c_count": 0,
+  "saved_wifi_profile_hash_unchanged": true,
+  "limits": [
+    "Single cold stock control, not a stable RAM-Linux result.",
+    "One-second queue sampling cannot resolve sub-second queue stalls.",
+    "Cold power-off was a physical user action, not remotely measurable."
+  ]
+}

@@ -60,12 +60,12 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline) -> dict[str, Any]:
         str x7, [x5], #8
         subs x6, x6, #1
         b.ne copy_dtb
-        ldr x4, ramdisk_source
-        ldr x5, ramdisk_destination
+        ldr x4, ramdisk_source_end
+        ldr x5, ramdisk_destination_end
         ldr x6, ramdisk_words
     copy_ramdisk:
-        ldr x7, [x4], #8
-        str x7, [x5], #8
+        ldr x7, [x4, #-8]!
+        str x7, [x5, #-8]!
         subs x6, x6, #1
         b.ne copy_ramdisk
         ldr x4, kernel_source_end
@@ -90,8 +90,8 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline) -> dict[str, Any]:
     dtb_source: .quad {BASE + dtb_offset}
     dtb_destination: .quad {DTB_DESTINATION}
     dtb_words: .quad {len(dp) // 8}
-    ramdisk_source: .quad {RAMDISK_SOURCE}
-    ramdisk_destination: .quad {RAMDISK_DESTINATION}
+    ramdisk_source_end: .quad {RAMDISK_SOURCE + len(rp)}
+    ramdisk_destination_end: .quad {RAMDISK_DESTINATION + len(rp)}
     ramdisk_words: .quad {len(rp) // 8}
     kernel_source_end: .quad {BASE + KERNEL_OFFSET + len(kp)}
     kernel_destination_end: .quad {KERNEL_ENTRY + len(kp)}

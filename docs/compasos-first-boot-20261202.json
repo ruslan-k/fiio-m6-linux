@@ -1,0 +1,14 @@
+{
+  "boot_id": "4af06a97-5960-4d54-beb2-7230cf290e3d",
+  "image_sha256": "eda927949ad9344278f762173ce8f30a041752db26064c37e6e0341038153df2",
+  "image_bytes": 38041600,
+  "ram_only": true,
+  "partition_flash_performed": false,
+  "autostart_launcher_pid": 1536,
+  "autostart_player_pid": 1540,
+  "player_sha256": "86b1e02cb48d92569a0d5f9d49e210bd7d0c2d73f1d5f5ecb04805935fd40bd4",
+  "sandbox_self_test_passed": true,
+  "physical_screen_observed": false,
+  "physical_touch_tested": false,
+  "stage": "first bootable CompasOS RAM candidate, not installable release"
+}

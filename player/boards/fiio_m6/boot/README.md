@@ -1,5 +1,21 @@
 # FiiO M6: stage-A standalone Linux RAM-boot candidate
 
+## Optional CompasOS RAM candidate
+
+The default build below remains diagnostic Stage A. Add
+`--compas-runtime-dir DIR` to include the ARM32 player, the existing static
+sandbox launcher and `usr/resource/**` assets, with one-shot GUI autostart.
+The staging directory must contain `compas_player_target_fiio_m6`,
+`compas-m6-launch`, and the resource tree; unexpected files/symlinks are rejected.
+User settings remain RAM-only. This option does not provide an installer or
+persistent media/network integration. The default-stage notes below are
+historical; see the public CompasOS candidate report for current hardware proof.
+
+Use a clean venv with `requirements-m6-build.txt`, not a local fdt shim. GUI
+ramdisks exceed the 16 MiB source/destination separation: use the current
+backwards-copy adapter, run the overlapping-ramdisk test and emulate the actual
+image before hardware boot. Never patch a finished image's header or DTB bytes.
+
 This is a real offline-built initramfs and Android-v0 transport container, **not
 an accepted boot recipe or a flashable release**. The actual M6 has not booted
 this candidate yet. It must first pass a non-writing boot and return-to-stock
@@ -151,32 +167,23 @@ Android transport image and manifest. GNU cpio independently listed the image;
 all early shell scripts passed syntax checks. See
 `boot-output/offline-verification.json` for exact sizes and checks.
 
-## Verified mode entry and remaining hardware gates
+## Next hardware gate
 
-1. From normal Android, `adb -s 0000048df47627d4 reboot fastboot` is verified.
-   Confirm actual Android boot completion and record its boot UUID first;
-   this route is not verified from the RAM image's adbd.
-   The vendor restart driver maps `fastboot` to `0xFC`, but `bootloader` to
-   `0xFE`. `adb reboot bootloader` and the recovery bootloader menu return to
-   Android; do not retry them as if they were the same transport.
+1. Verify actual stock Android (boot-complete plus a recorded boot UUID), then
+   issue one serial-scoped `adb reboot fastboot` and require actual fastboot
+   enumeration. This route is verified from Android, not the RAM image's adbd.
+   `adb reboot bootloader`, its recovery menu equivalent and button-based
+   fastboot entry are known-broken routes on this unit; do not repeat them.
 2. Read only `fastboot devices` and bounded `getvar product`, `serialno`, and
    `downloadsize`. Confirm the actual download limit exceeds the image size.
 3. Confirm physical help and the stock backups again. FiiO's documented forced
    restart is Power + Play for about 10 seconds, not Power alone:
-   https://www.fiio.com/newsinfo/139036.html . It is not a fastboot command;
-   button-based fastboot entry is also known-broken on this unit.
+   https://www.fiio.com/newsinfo/139036.html . It is not a fastboot command.
 4. Only then attempt one non-writing boot. Never substitute a raw partition
    write for an unavailable fastboot transport.
-5. ADB enumeration can precede `/run/m6-ssh-host-key.pub`. Wait boundedly for
-   that exported public key, pin it via ADB, then use strict key-authenticated
-   SSH to verify image identity/PID 1 and create `/run/m6-boot-accepted` within
-   120 seconds. ADB shell is not an execution fallback: the stock `/system`
-   mount is intentionally `noexec`.
-6. Verify the acceptance marker independently, continued reachability past
-   the guard deadline, and no writable stock partition mounts. A normal
-   return to Android must be observed, not inferred from a reboot exit code.
-   Wi-Fi association/four-way/DHCP/gateway, pairing/profiles and physical audio
-   remain independent end-to-end gates before permanent-install work.
+5. Require actual image identity, PID 1, ADB, key-authenticated SSH, unmounted
+   internal storage, and an ordinary return to stock Android before any
+   permanent-install work.
 
 The bootloader strings distinguish previous-key-only fastboot, next-key-only
 recovery, and both-key engineering mode. The physical mapping must be confirmed
