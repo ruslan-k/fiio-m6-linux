@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-02",
+  "device": "FiiO M6 (stock 1.0.4, kernel 3.18.14)",
+  "usb_serial": "048df47627d4",
+  "partition_writes": {
+    "kernel": 0,
+    "ramdisk": 0,
+    "dtb": 0,
+    "recovery": 0,
+    "bootimg": 0
+  },
+  "ramdisk_partition_bytes": 5242880,
+  "bootstrap_uimage": {
+    "bytes": 3478069,
+    "sha256": "289c5571382e2a0d5b55d45ba71159cfb3c596d294a4290db67740e032161346",
+    "fits": true
+  },
+  "rootfs": {
+    "bytes": 24667024,
+    "sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca"
+  },
+  "carrier": {
+    "partition": "mmcblk0p43",
+    "path": "compasos/rootfs.cpio.gz",
+    "readback_match": true,
+    "gzip_test": "OK",
+    "existing_files_modified": 0
+  },
+  "static_fallback_proof": {
+    "vendor_init_bytes": 378264,
+    "embedded_stock_init_bytes": 378264,
+    "byte_identical": true,
+    "newc_mode_identical": true,
+    "boot_entry_count": 27,
+    "stock_entry_count": 57,
+    "verdict": "fallback available"
+  },
+  "boot_attempts": [
+    {
+      "image": "adapter present digest",
+      "result": "returned to fastboot"
+    },
+    {
+      "image": "adapter stub digest",
+      "result": "silent (no adb forward, no ssh)"
+    },
+    {
+      "image": "adapter stub digest",
+      "result": "silent"
+    },
+    {
+      "image": "adapter present digest",
+      "result": "silent / fastboot"
+    }
+  ],
+  "usb_after_attempts": {
+    "state": "not enumerating",
+    "kernel_errors": [
+      "usb 3-2: device descriptor read/64, error -71",
+      "usb 3-2: Device not responding to setup address"
+    ],
+    "host_side_recovery": "none (authorized toggle on 3-1 did not restore)"
+  },
+  "transport_notes": [
+    "plain fastboot boot is the only transport that reached userspace",
+    "fastboot stage + boot always ends in fastboot"
+  ],
+  "tests": {
+    "m6_suite": "37/37 pass"
+  },
+  "verdict": "no-go for p28; Android fallback not proven on hardware and no key-based fastboot entry exists"
+}
