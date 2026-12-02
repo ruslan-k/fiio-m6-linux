@@ -61,6 +61,9 @@ class DiagnosticNamespaceTests(unittest.TestCase):
                         str(BOOT / 'm6-bootstrap-diag.c'), '-o', str(cls.fast_watchdog)],
                        check=True, capture_output=True)
         cls.android_handoff = cls.root / 'android-handoff-init'
+        cls.carrier = cls.root / 'carrier-init'
+        subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', str(BOOT / 'm6-bootstrap-carrier.c'),
+                        '-o', str(cls.carrier)], check=True, capture_output=True)
         subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', '-DDIAG_ANDROID_HANDOFF',
                         str(BOOT / 'm6-bootstrap-diag.c'), '-o', str(cls.android_handoff)],
                        check=True, capture_output=True)
@@ -69,6 +72,8 @@ class DiagnosticNamespaceTests(unittest.TestCase):
                        input='#include <stdio.h>\n#include <unistd.h>\n'
                              'int main(void){'
                              'if(getpid()!=1||access("/original-root-marker",R_OK))return 2;'
+                             'if(!access("/mnt/m6-stale-mount",F_OK)||'
+                             '!access("/newroot/m6-stale-mount",F_OK))return 3;'
                              'puts("M6_FIXTURE_ANDROID_INIT_PID1");fflush(stdout);'
                              'for(;;)pause();}\n', text=True, check=True, capture_output=True)
         cls.base = {
@@ -95,7 +100,8 @@ class DiagnosticNamespaceTests(unittest.TestCase):
 
     def run_probe(self, expected, *, cmdline='console=ttySAC0\n', corrupt=False,
                   missing_rc=False, missing_loader=False, mount_failure=False, watchdog_test=False,
-                  android_handoff=False):
+                  android_handoff=False, carrier_fallback=False):
+        android_handoff = android_handoff or carrier_fallback
         entries = dict(self.base)
         if android_handoff:
             entries = {n: e for n, e in entries.items() if n not in self.libraries and n != 'lib64'}
@@ -121,8 +127,12 @@ class DiagnosticNamespaceTests(unittest.TestCase):
             command += ['--ro-bind', str(argsfile), '/original-root-marker']
         else:
             command += ['--remount-ro', '/']
+        if carrier_fallback:
+            command += ['--dir', '/sys', '--ro-bind', str(self.android_handoff), '/android-init']
+            command += ['--tmpfs', '/mnt', '--ro-bind', str(argsfile), '/mnt/m6-stale-mount',
+                        '--tmpfs', '/newroot', '--ro-bind', str(argsfile), '/newroot/m6-stale-mount']
         command += ['--', '/init']
-        binary = self.android_handoff if android_handoff else self.fast_watchdog if watchdog_test else self.binary
+        binary = self.carrier if carrier_fallback else self.android_handoff if android_handoff else self.fast_watchdog if watchdog_test else self.binary
         with binary.open('rb') as initfile:
             p = subprocess.Popen(command, stdin=initfile, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, start_new_session=True)
@@ -182,6 +192,16 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         self.assertIn('M6_BOOTSTRAP_HANDOFF_ANDROID', out)
         self.assertNotIn('M6_BOOTSTRAP_DIAG_ROOT_OK', out)
         self.assertNotIn('M6_BOOTSTRAP_SWITCH_ROOT_BEGIN', out)
+
+    def test_android_fallback_ignores_compasos_selection_token(self):
+        out = self.run_probe('M6_FIXTURE_ANDROID_INIT_PID1', android_handoff=True,
+                             cmdline='m6.comp[rootfs_sha256]=' + 'a' * 64 + '\n')
+        self.assertIn('M6_BOOTSTRAP_HANDOFF_ANDROID', out)
+
+    def test_carrier_error_executes_android_restore_as_pid1(self):
+        out = self.run_probe('M6_FIXTURE_ANDROID_INIT_PID1', carrier_fallback=True)
+        self.assertIn('M6_BOOTSTRAP_FALLBACK_ANDROID', out)
+        self.assertIn('M6_BOOTSTRAP_HANDOFF_ANDROID', out)
 
     def test_android_corrupt_archive_stops_before_handoff(self):
         out = self.run_probe('M6_BOOTSTRAP_STOP_UNPACK', android_handoff=True, corrupt=True)

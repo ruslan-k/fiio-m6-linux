@@ -1,0 +1,124 @@
+{
+  "tests_passed": 66,
+  "tests_skipped": 0,
+  "flash_commands": 0,
+  "cases": [
+    {
+      "probe": 28,
+      "proof": {
+        "rootfs_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+        "fault": "wrong cmdline digest, carrier file unchanged",
+        "default_diagnostic_byte_identical": true,
+        "bootstrap_uimage_bytes": 3550725,
+        "ram_image_sha256": "5316427df5b0ea2cafc05832aeb7b654d1f68205a1e9fb5b18e7d9461fb8b310",
+        "emulation": {
+          "memory_writes": 2114546,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "a3be61bef1f2699db5a09da6c282b3356dba44214728545b50bddb3d3cf7426d"
+        },
+        "watchdog_seconds": 120,
+        "tests_passed": 66,
+        "flash_commands": 0,
+        "bootstrap_byte_identical_to_27": true,
+        "monitor_fix": "read protected cmdline through su; record failed queries"
+      },
+      "boot_uuid": "46476ff1-9422-404e-8d68-6621baae107f",
+      "completed_seconds": 48.52,
+      "result": "Android 1.0.4 boot completed, privileged same-boot identity and protected cmdline verified",
+      "scope": "RAM boot; no partition flash"
+    },
+    {
+      "probe": 29,
+      "proof": {
+        "actual_rootfs_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+        "manifest_and_cmdline_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "case": "post-mount checksum rejection",
+        "carrier_unchanged": true,
+        "bootstrap_uimage_bytes": 3550692,
+        "ram_image_sha256": "e21ea93bbdb8a01e6e5955afee407560d63328a5da377e8951d5a66e42d533c4",
+        "emulation": {
+          "memory_writes": 2114542,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "bd93e0a04b007d5f46e133ae1c10731a2cd516960dfbb13d3c7597bfb9c4324a"
+        },
+        "watchdog_seconds": 120,
+        "tests_passed": 66,
+        "flash_commands": 0
+      },
+      "boot_uuid": "ffaf511f-0b59-4723-a46b-d5387077c303",
+      "completed_seconds": 51.11,
+      "result": "Android 1.0.4 boot completed, privileged same-boot identity and protected cmdline verified",
+      "scope": "RAM boot; no partition flash",
+      "cache_rw_mount": [
+        "/dev/block/platform/13540000.dwmmc0/by-name/cache /cache ext4 rw,seclabel,nosuid,nodev,noatime,errors=panic,data=ordered 0 0"
+      ],
+      "markers": [
+        "[   13.377624]  [1:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.378208]  [1:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.379769]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ARG_OK",
+        "[   13.597976]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+        "[   14.815059]  [0:           init:    1] M6_BOOTSTRAP_STOP_DIGEST_MISMATCH",
+        "[   15.018269]  [0:           init:    1] M6_BOOTSTRAP_FALLBACK_ANDROID",
+        "[   15.019627]  [1:   android-init:    1] M6_BOOTSTRAP_START",
+        "[   15.019744]  [1:   android-init:    1] M6_BOOTSTRAP_PID1_OK",
+        "[   15.020707]  [1:   android-init:    1] M6_BOOTSTRAP_ANDROID_RESTORE_IN_PLACE",
+        "[   16.748177]  [0:   android-init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+        "[   16.808222]  [0:   android-init:    1] M6_BOOTSTRAP_HANDOFF_ANDROID"
+      ]
+    },
+    {
+      "probe": 30,
+      "proof": {
+        "actual_rootfs_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+        "manifest_and_cmdline_digest": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+        "case": "valid rootfs with fallback helper packed",
+        "carrier_unchanged": true,
+        "bootstrap_uimage_bytes": 3550722,
+        "ram_image_sha256": "33fbcca3c670f6e7c78bc6170e7007e95569dc523263facf5e5f6cfc7e9d0f2b",
+        "emulation": {
+          "memory_writes": 2114546,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "ea1e5dcef6faac2cbcdb5267c53a59cba965d6868f1b7eb9ebd34c6ff9032d1f"
+        },
+        "watchdog_seconds": 120,
+        "tests_passed": 66,
+        "flash_commands": 0
+      },
+      "boot_uuid": "7b4ef666-84d9-44ba-9531-fc0f2b966b61",
+      "completed_seconds": 31.21,
+      "result": "CompasOS alive via pinned SSH, all player cap masks zero",
+      "scope": "RAM boot; no partition flash",
+      "markers": [
+        "[   13.332514]  [1:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.332985]  [1:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.334521]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ARG_OK",
+        "[   13.550641]  [0:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+        "[   19.570910]  [1:           init:    1] M6_BOOTSTRAP_UNPACK_OK",
+        "[   19.662787]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_RELEASED",
+        "[   19.758286]  [0:           init:    1] M6_BOOTSTRAP_HANDOFF_COMPAS"
+      ],
+      "installed_ramdisk_readback": {
+        "bytes": 5242880,
+        "sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d"
+      }
+    }
+  ],
+  "probe27": "Android handoff occurred; completion unverified because the observer wrongly tried unprivileged /proc/cmdline. Monitor corrected and repeated as 28. Do not label 27 a completed-boot acceptance.",
+  "default_diagnostic_byte_identical_to_previous": true,
+  "current_os": "original installed Android 1.0.4",
+  "current_boot_uuid": "415072e1-935e-4ff2-ae71-5ccb31f229d7",
+  "open": [
+    "native startup without RAM-only command line",
+    "non-expiring startup-health watchdog policy",
+    "late failure recovery after root move",
+    "old-root reclamation",
+    "independent recovery if init cannot execute",
+    "Wi-Fi/BT/audio/media/physical input/USB Storage acceptance in CompasOS"
+  ]
+}

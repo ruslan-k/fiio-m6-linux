@@ -27,7 +27,26 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 5 * 1024 * 1024
 
 
-def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init=None, carrier_init=None):
+def validate_static_arm32_init(payload):
+    if (len(payload) < 52 or payload[:6] != b'\x7fELF\x01\x01' or
+            struct.unpack_from('<H', payload, 18)[0] != 40):
+        raise ValueError('bootstrap init must be ARM32 little-endian ELF')
+    phoff = struct.unpack_from('<I', payload, 28)[0]
+    phsize, phnum = struct.unpack_from('<HH', payload, 42)
+    if (phsize != 32 or not phnum or phoff < 52 or phoff + phsize * phnum > len(payload) or
+            any(struct.unpack_from('<I', payload, phoff + i * phsize)[0] == 3 for i in range(phnum))):
+        raise ValueError('bootstrap init must have valid static ELF program headers')
+
+
+def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init=None, carrier_init=None,
+                    android_fallback_init=None):
+    if diagnostic_init is not None and carrier_init is not None:
+        raise ValueError('diagnostic and carrier inits are separate variants')
+    if android_fallback_init is not None and carrier_init is None:
+        raise ValueError('Android fallback helper requires the carrier init')
+    for payload in (diagnostic_init, carrier_init, android_fallback_init):
+        if payload is not None:
+            validate_static_arm32_init(payload)
     fields = struct.unpack('>7I4B32s', stock_partition[:64])
     if fields[0] != 0x27051956 or fields[7:10] != (5, 22, 3):
         raise ValueError('not an M6 stock ramdisk uImage')
@@ -47,32 +66,18 @@ def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init
         entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
     entries['dev/console'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=5, minor=1)
     if carrier_init is not None:
-        if (len(carrier_init) < 52 or carrier_init[:6] != b'\x7fELF\x01\x01' or
-                struct.unpack_from('<H', carrier_init, 18)[0] != 40 or
-                struct.unpack_from('<HH', carrier_init, 42)[1] == 0):
-            raise ValueError('carrier init must be static ARM32 little-endian ELF')
         entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=carrier_init)
         entries['dev/kmsg'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=1, minor=11)
         for name in ('sha256sum', 'gzip', 'cpio', 'umount', 'pause', 'sleep'):
             entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
     else:
         entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=(HERE / 'm6-bootstrap-init.sh').read_bytes())
-    if diagnostic_init is not None and carrier_init is not None:
-        raise ValueError('diagnostic and carrier inits are separate variants')
     if diagnostic_init is not None:
-        if (len(diagnostic_init) < 52 or diagnostic_init[:6] != b'\x7fELF\x01\x01' or
-                struct.unpack_from('<H', diagnostic_init, 18)[0] != 40):
-            raise ValueError('diagnostic init must be ARM32 little-endian ELF')
-        phoff = struct.unpack_from('<I', diagnostic_init, 28)[0]
-        phsize, phnum = struct.unpack_from('<HH', diagnostic_init, 42)
-        if (phsize != 32 or not phnum or phoff < 52 or
-                phoff + phsize * phnum > len(diagnostic_init) or
-                any(struct.unpack_from('<I', diagnostic_init, phoff + i * phsize)[0] == 3
-                    for i in range(phnum))):
-            raise ValueError('diagnostic init must have valid static ELF program headers')
         entries['init']['data'] = diagnostic_init
         entries['bin/cp'] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
         entries['dev/kmsg'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=1, minor=11)
+    if android_fallback_init is not None:
+        entries['android-init'] = dict(mode=stat.S_IFREG | 0o755, data=android_fallback_init)
     entries['stock-init'] = stock_entries['init']
     entries['stock.cpio.gz'] = dict(mode=stat.S_IFREG | 0o600, data=fallback)
     entries['etc/rootfs.sha256'] = dict(mode=stat.S_IFREG | 0o644,
@@ -96,6 +101,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--diagnostic-init', type=Path, help='static ARM32 m6-bootstrap-diag binary; no carrier access')
     p.add_argument('--carrier-init', type=Path, help='bounded static ARM32 carrier handoff; RAM-only, not an installer')
+    p.add_argument('--android-fallback-init', type=Path, help='static ARM32 Android-restore helper for carrier errors')
     a = p.parse_args()
     if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
         raise ValueError('base rootfs differs from the pinned build')
@@ -105,7 +111,8 @@ def main():
     digest = hashlib.sha256(compas).hexdigest()
     compressed, uimage = build_bootstrap(tar_entries(a.base_rootfs), a.stock_ramdisk.read_bytes(), digest,
         diagnostic_init=a.diagnostic_init.read_bytes() if a.diagnostic_init else None,
-        carrier_init=a.carrier_init.read_bytes() if a.carrier_init else None)
+        carrier_init=a.carrier_init.read_bytes() if a.carrier_init else None,
+        android_fallback_init=a.android_fallback_init.read_bytes() if a.android_fallback_init else None)
     a.output.mkdir(parents=True, exist_ok=False)
     artifacts = {'bootstrap.cpio.gz': compressed, 'ramdisk-bootstrap.uimg': uimage,
                  'compasos/rootfs.cpio.gz': compas,
@@ -115,6 +122,7 @@ def main():
         (a.output / name).write_bytes(data)
     report = {'partition_limit': LIMIT, 'fits_partition': len(uimage) <= LIMIT,
         'diagnostic_only': a.diagnostic_init is not None, 'carrier_handoff_init': a.carrier_init is not None,
+        'android_fallback_helper': a.android_fallback_init is not None,
         'hardware_accepted': False,
         'partition_writes': False, 'rootfs_sha256': digest, 'rootfs_bytes': len(compas),
         'carrier': 'ext4 partition holding compasos/rootfs.cpio.gz',

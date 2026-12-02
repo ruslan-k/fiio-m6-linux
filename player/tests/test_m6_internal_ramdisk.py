@@ -68,6 +68,17 @@ class InternalRamdiskTests(unittest.TestCase):
             build_bootstrap(baseline, stock, DIGEST, carrier_init=b'#!/bin/sh\n')
         with self.assertRaises(ValueError):
             build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf), diagnostic_init=bytes(elf))
+        compressed, _ = build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf),
+                                         android_fallback_init=bytes(elf))
+        entries = read_newc(gzip.decompress(compressed))
+        self.assertEqual(entries['android-init']['data'], bytes(elf))
+        dynamic = bytearray(elf)
+        struct.pack_into('<I', dynamic, 52, 3)
+        with self.assertRaises(ValueError):
+            build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf),
+                            android_fallback_init=bytes(dynamic))
+        with self.assertRaises(ValueError):
+            build_bootstrap(baseline, stock, DIGEST, android_fallback_init=bytes(elf))
 
 
 if __name__ == '__main__':

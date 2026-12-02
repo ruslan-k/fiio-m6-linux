@@ -1,5 +1,5 @@
-/* RAM-only carrier handoff. Not an install image: bounded watchdog returns to
- * fastboot; automatic Android fallback and old-root reclamation remain unproven. */
+/* Bounded RAM-only carrier handoff with tested pre-handoff Android restore.
+ * Not an installer: native startup and old-root reclamation remain open. */
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/reboot.h>
@@ -24,6 +24,18 @@ static void stop(const char *reason) {
     int saved_errno = errno;
     mark(reason);
     dprintf(logfd, "errno=%d\n", saved_errno);
+    if (!access("/android-init", X_OK)) {
+        const char *mounts[] = {"/newroot", "/mnt", "/sys", "/dev", "/proc"};
+        for (unsigned i = 0; i < sizeof(mounts)/sizeof(mounts[0]); ++i) {
+            if (umount2(mounts[i], MNT_DETACH) && errno != EINVAL && errno != ENOENT) {
+                mark("M6_BOOTSTRAP_STOP_FALLBACK_DETACH");
+                for (;;) pause();
+            }
+        }
+        mark("M6_BOOTSTRAP_FALLBACK_ANDROID");
+        execl("/android-init", "android-init", (char *)NULL);
+        mark("M6_BOOTSTRAP_STOP_FALLBACK_EXEC");
+    }
     for (;;) pause();
 }
 

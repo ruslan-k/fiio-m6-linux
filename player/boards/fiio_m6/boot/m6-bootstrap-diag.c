@@ -78,9 +78,11 @@ int main(int argc, char **argv) {
         stop("M6_BOOTSTRAP_STOP_CMDLINE");
     if (!strchr(cmdline, '\n') && !feof(f)) stop("M6_BOOTSTRAP_STOP_CMDLINE_LENGTH");
     fclose(f);
+#ifndef DIAG_ANDROID_HANDOFF
     if (strstr(cmdline, "m6.comp[rootfs_sha256]="))
         stop("M6_BOOTSTRAP_STOP_DIGEST_PRESENT");
     mark("M6_BOOTSTRAP_DIGEST_ABSENT");
+#endif
 #ifdef DIAG_ENTRY_AUDIT
     if (mount("sysfs", "/sys", "sysfs", MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
         stop("M6_BOOTSTRAP_STOP_AUDIT_SYSFS");

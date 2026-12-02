@@ -3,6 +3,31 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier fallback 27–30: automatic Android restore before handoff
+
+- **Change:** reuse the tested Android-restore binary as `/android-init` on carrier
+  errors; explicitly detach partial newroot/carrier and pseudo-filesystems first.
+  Android-restore mode ignores CompasOS selection arguments; default diagnostic
+  binary remains byte-identical. Common static ARM32 validation covers all helpers.
+- **28:** wrong command-line digest -> Android 1.0.4 completed, privileged identity
+  and protected kernel cmdline checked in boot `46476ff1-9422-404e-8d68-6621baae107f`.
+  Probe 27's observer lacked permission to read cmdline; completion was not proved
+  until the corrected repeat. Do not call 27 an Android startup failure.
+- **29:** wrong expected checksum, unchanged carrier -> carrier mounted ro/noload,
+  mismatch rejected -> Android completed `ffaf511f-0b59-4723-a46b-d5387077c303`.
+  Android `/cache` mounted RW; no retained read-only carrier mount.
+- **30:** positive control runs CompasOS with fallback helper packaged, all player
+  cap masks zero, UUID `7b4ef666-84d9-44ba-9531-fc0f2b966b61`. Read-back of installed
+  p28, all 5242880 bytes, SHA-256 matches backup. Probe timer -> fastboot; host
+  reboot restored original Android completed `415072e1-935e-4ff2-ae71-5ccb31f229d7`.
+- **Verification:** 66 tests pass, zero skipped; actual-image emulation; all new
+  binaries static ARM32. No partition flash, no carrier file modification.
+- **Gate:** RAM pre-handoff fallback only, not native/permanent firmware or all
+  features acceptance. Startup watchdog/args, late/independent recovery and
+  previously listed Wi-Fi/BT/audio/input/Storage issues still open.
+- **Evidence:** [report](docs/compasos-android-fallback-27-30.md),
+  [receipt](docs/compasos-android-fallback-27-30.json).
+
 ## Internal carrier 24–25: actual CompasOS handoff PASS, installation not accepted
 
 - **Change:** exact pinned-token parser; watchdog before mounts; implemented
