@@ -1,5 +1,9 @@
 # Stock-archive control 15: SError occurs without the custom bootstrap
 
+**Update:** [tests 17–19](compasos-native-memreserve-fix-17-19.md) identify the
+missing native 8 MiB reservation and obtain boot completion with this exact
+archive after adding only that entry. The failed baseline below is historical.
+
 ## Missing control, no new production code
 
 Build one RAM transport with the **exact compressed archive from this M6's

@@ -150,6 +150,28 @@ class RamAdapterTests(unittest.TestCase):
                          struct.pack('>Q', 0x42000000 + len(self.ramdisk)))
         self.assertIn(b'm6.boot=ramdiag', after[('/chosen', 'bootargs')])
 
+    def test_native_firmware_reservation_is_mandatory_and_idempotent(self):
+        first = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb, 'stock arguments')
+        offset = struct.unpack_from('>I', first['dtb'], 16)[0]
+        self.assertEqual(struct.unpack_from('>4Q', first['dtb'], offset),
+                         (0x5f800000, 0x800000, 0, 0))
+        again = self.m.build_adapter(self.kernel, self.ramdisk, first['dtb'], 'stock arguments')
+        self.assertEqual(first['image'], again['image'])
+
+    def test_source_reservations_survive_without_cross_parse_leaks(self):
+        tree = fdt.parse_dtb(self.dtb)
+        tree.entries = [{'address': 0x48000000, 'size': 0x14000}]
+        source = tree.to_dtb(version=17, last_comp_version=16, boot_cpuid_phys=0)
+        first = self.m.build_adapter(self.kernel, self.ramdisk, source, 'stock arguments')
+        self.assertEqual(fdt.FDT().entries, [])
+        offset = struct.unpack_from('>I', first['dtb'], 16)[0]
+        self.assertEqual(struct.unpack_from('>6Q', first['dtb'], offset),
+                         (0x48000000, 0x14000, 0x5f800000, 0x800000, 0, 0))
+        plain = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb, 'stock arguments')
+        offset = struct.unpack_from('>I', plain['dtb'], 16)[0]
+        self.assertEqual(struct.unpack_from('>4Q', plain['dtb'], offset),
+                         (0x5f800000, 0x800000, 0, 0))
+
     def test_android_container_matches_legacy_fastboot_offsets(self):
         bundle = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,
                                       'stock arguments')

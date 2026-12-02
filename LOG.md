@@ -3,6 +3,34 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Native memreserve fix 17–19 (RAM Android completion; prior SError blocker removed)
+
+- **Discovery 17:** read the native FDT through shipped-code-identified persistent
+  initial_boot_params, using known DRAM only. Native memreserve adds FDT-self
+  0x48000000/0x14000 and a missing 0x5f800000/0x800000 range; static properties
+  alone differed only in chosen arguments/initrd and concealed this header map.
+- **A/B 18:** exact failed control-15 kernel/archive/args/adapter, add only the
+  8 MiB reservation. UUID `dcf4ca32-968e-4ed9-98de-a576529d0ce4` completes RAM
+  Android at host 48.09 s, then 121.53 s completed-boot soak with same identity.
+- **Fix:** shared M6 RAM builder preserves source reservations and ensures this
+  native range without duplicate coverage. Isolate the FDT dependency's shared
+  default entries list; preserve input entries rather than inheriting other
+  parses. No new option/dependency. Fixed normal builder exactly reproduces the
+  hardware-passed control image. Two regressions RED before, 56/56 GREEN after;
+  removing parser isolation is caught by the regression.
+- **Handoff 19:** unchanged in-place C/bootstrap archive from failed 13 now
+  completes RAM Android, UUID `6475e15a-ce54-4700-9c11-6c6df87172d6`. Live FDT
+  and privileged identity verified. Expected watchdog marker at 133.674944;
+  no fresh SError/panic, retained crash slot is old control 15.
+- **Recovery/state:** ordinary Android 1.0.4 restored, completed UUID
+  `583ca89e-2a2e-4de2-9411-c155453f60ef`. Full five boot-partition sizes/hashes
+  match original backups again. Two RAM runs; no kernel rebuild or flash.
+- **Limits:** exact reserved-range owner/faulting access not measured; no final
+  CompasOS integration or production carrier/shell bootstrap acceptance, and no
+  independent recovery proof after a permanent overwrite. Rebuild older images.
+- **Report:** [root-cause A/B and handoff](docs/compasos-native-memreserve-fix-17-19.md),
+  [56-test/two-boot/readback receipts](docs/compasos-native-memreserve-fix-17-19.json).
+
 ## Kernel boundary audit 16 (offline: initialized data intact, symbols validated)
 
 - **Change:** no production code or kernel rebuild. Isolated tooling recovered

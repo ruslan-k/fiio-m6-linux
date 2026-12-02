@@ -1,0 +1,276 @@
+{
+  "native_fdt": {
+    "initial_boot_params_physical_slot": "0x41929678",
+    "pointer": "0xffffffc008000000",
+    "physical_fdt": "0x48000000",
+    "header_values": [
+      3490578157,
+      81920,
+      88,
+      69676,
+      40,
+      17,
+      16,
+      0,
+      10697,
+      69588
+    ],
+    "memreserve": [
+      [
+        "0x48000000",
+        "0x14000"
+      ],
+      [
+        "0x5f800000",
+        "0x800000"
+      ]
+    ]
+  },
+  "native_fdt_sha256": "74760c516dd94cf58716417ff9b3ee2acb0cdaeb7d0d247f2af0f863a36df989",
+  "source_vs_native_changed_properties": [
+    "/chosen/bootargs",
+    "/chosen/linux,initrd-end",
+    "/chosen/linux,initrd-start"
+  ],
+  "control18_build": {
+    "only_logical_dtb_change": "memreserve 0x5f800000 + 0x800000, captured from same-device native FDT",
+    "all_dtb_properties_identical": true,
+    "same_bootargs_and_control_tag": true,
+    "same_kernel": true,
+    "same_compressed_device_archive": true,
+    "custom_watchdog": false,
+    "added_reservation": {
+      "address": 1602224128,
+      "size": 8388608
+    },
+    "ram_image_sha256": "53deb36f685612f5331742469bdc01293f1436853644f6c74fc4da88c3f15286",
+    "ram_image_bytes": 15775744,
+    "emulator": {
+      "memory_writes": 1970946,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "cd0821127ffc82aebcfa1746691e749d3b355a53bbbfad763f1a6d8fb4162b3d"
+    }
+  },
+  "control18_hardware": {
+    "flash_commands": 0,
+    "events": [
+      {
+        "seconds": 0.01,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 10.1,
+        "state": "absent"
+      },
+      {
+        "seconds": 28.25,
+        "state": "adb"
+      }
+    ],
+    "observations": [
+      {
+        "seconds": 28.25,
+        "identity": [
+          "",
+          "1.0.4",
+          "dcf4ca32-968e-4ed9-98de-a576529d0ce4"
+        ]
+      },
+      {
+        "seconds": 48.09,
+        "identity": [
+          "1",
+          "1.0.4",
+          "dcf4ca32-968e-4ed9-98de-a576529d0ce4"
+        ]
+      }
+    ],
+    "ram_android_completed": true,
+    "required_completed_soak_seconds": 120,
+    "before_android": [
+      "1",
+      "1.0.4",
+      "af77b06b-4fd9-422b-a851-b865b08ebed9"
+    ],
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (15406 KB)                      OKAY [  0.386s]\nBooting                                            OKAY [  0.469s]\nFinished. Total time: 0.872s\n"
+    },
+    "ram_identity": [
+      "1",
+      "1.0.4",
+      "dcf4ca32-968e-4ed9-98de-a576529d0ce4"
+    ],
+    "completion_seconds": 48.09,
+    "end_state": "ram_android",
+    "completed_soak_seconds": 121.53,
+    "elapsed_seconds": 169.89
+  },
+  "handoff19_build": {
+    "same_bootstrap_archive_as_failed_13": true,
+    "bootstrap_archive_sha256": "4898a3a3e101321ab5dbbd786fe15a7e39dc2ad35a7a44021aca6aef3e67a97a",
+    "only_logical_dtb_change": "native 8MiB memreserve",
+    "watchdog_seconds": 120,
+    "ram_image_sha256": "5fd18a1ff012854c6777eaa7b146b6ce9b946ef8d8316b096ba2e8dd4c2ca731",
+    "emulator": {
+      "memory_writes": 2109343,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "4898a3a3e101321ab5dbbd786fe15a7e39dc2ad35a7a44021aca6aef3e67a97a"
+    }
+  },
+  "handoff19_hardware": {
+    "flash_commands": 0,
+    "events": [
+      {
+        "seconds": 0.02,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 10.1,
+        "state": "absent"
+      },
+      {
+        "seconds": 26.23,
+        "state": "adb"
+      },
+      {
+        "seconds": 137.48,
+        "state": "absent"
+      },
+      {
+        "seconds": 143.52,
+        "state": "fastboot"
+      }
+    ],
+    "observations": [
+      {
+        "seconds": 26.23,
+        "identity": [
+          "",
+          "1.0.4",
+          "6475e15a-ce54-4700-9c11-6c6df87172d6"
+        ]
+      },
+      {
+        "seconds": 48.19,
+        "identity": [
+          "1",
+          "1.0.4",
+          "6475e15a-ce54-4700-9c11-6c6df87172d6"
+        ]
+      }
+    ],
+    "ram_android_completed": true,
+    "before_ram_android": [
+      "1",
+      "1.0.4",
+      "dcf4ca32-968e-4ed9-98de-a576529d0ce4"
+    ],
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (16488 KB)                      OKAY [  0.438s]\nBooting                                            OKAY [  0.505s]\nFinished. Total time: 0.959s\n"
+    },
+    "ram_identity": [
+      "1",
+      "1.0.4",
+      "6475e15a-ce54-4700-9c11-6c6df87172d6"
+    ],
+    "completion_seconds": 48.19,
+    "live_capture": true,
+    "end_state": "fastboot",
+    "elapsed_seconds": 143.52,
+    "native_reboot": {
+      "rc": 0,
+      "output": "Rebooting                                          OKAY [  0.000s]\nFinished. Total time: 0.100s\n"
+    },
+    "native_android_recovered": [
+      "1",
+      "1.0.4",
+      "583ca89e-2a2e-4de2-9411-c155453f60ef"
+    ],
+    "pstore": {
+      "console-ramoops": {
+        "sha256": "b30241d749449a0d5c91770a3451630d2afe23f3445c5402c35a172a621ce724",
+        "markers": [
+          "[   13.668879]  [1:           init:    1] M6_BOOTSTRAP_START",
+          "[   13.668915]  [1:           init:    1] M6_BOOTSTRAP_PID1_OK",
+          "[   13.669830]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ABSENT",
+          "[   13.670045]  [1:           init:    1] M6_BOOTSTRAP_ANDROID_RESTORE_IN_PLACE",
+          "[   14.563036]  [1:           init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+          "[   14.619521]  [1:           init:    1] M6_BOOTSTRAP_HANDOFF_ANDROID",
+          "[  133.674944]  [1:           init: 1369] M6_BOOTSTRAP_REBOOT_FASTBOOT"
+        ]
+      },
+      "dmesg-ramoops-0": {
+        "sha256": "35d96c3e8206884a28a07f33e7b1a7d93c934f746506644f010f5c656859ef64",
+        "markers": []
+      }
+    },
+    "retained_crash_slot_is_old_control15": true,
+    "live_log_has_serror_or_panic": false,
+    "live_fdt_reservation_verified": {
+      "address": "0x5f800000",
+      "size": "0x800000"
+    },
+    "native_non_ram_cmdline_privileged_readback": true
+  },
+  "post_fix_partition_readbacks": [
+    {
+      "name": "kernel",
+      "partition": "mmcblk0p27",
+      "bytes": 20971520,
+      "sha256": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "same": true
+    },
+    {
+      "name": "ramdisk",
+      "partition": "mmcblk0p28",
+      "bytes": 5242880,
+      "sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d",
+      "same": true
+    },
+    {
+      "name": "dtb",
+      "partition": "mmcblk0p29",
+      "bytes": 4194304,
+      "sha256": "7eb22d046a1333758015a9a8d3c4e3bc693c53d987be18a3dc99fb8985b05850",
+      "same": true
+    },
+    {
+      "name": "recovery",
+      "partition": "mmcblk0p22",
+      "bytes": 27262976,
+      "sha256": "ff2dc01bd297ae160a7a35471c5c32c4aaf7485dd0ec5269a3b4c794bf8eb762",
+      "same": true
+    },
+    {
+      "name": "bootimg",
+      "partition": "mmcblk0p32",
+      "bytes": 20971520,
+      "sha256": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc",
+      "same": true
+    }
+  ],
+  "tests": {
+    "passed": 56,
+    "skipped": 0,
+    "two_new_regressions_red_before_fix": true,
+    "parser_mutation_regression_caught": true,
+    "production_builder_reproduces_passed_control_image": true
+  },
+  "ram_boots": 2,
+  "flash_commands": 0,
+  "kernel_rebuilds": 0,
+  "new_dependencies": 0,
+  "limits": [
+    "exact owner/purpose of native reserved 8MiB not established",
+    "faulting bus access not directly measured",
+    "production carrier/shell bootstrap and tmpfs Android variant not rerun",
+    "independent recovery after persistent boot overwrite unproven",
+    "final CompasOS Wi-Fi/Bluetooth/audio integration not accepted"
+  ]
+}

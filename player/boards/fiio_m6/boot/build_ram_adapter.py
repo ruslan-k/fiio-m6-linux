@@ -41,7 +41,22 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='', entry_a
     footprint = struct.unpack_from('<Q', kernel, 16)[0]
     if footprint and KERNEL_ENTRY + footprint > RAMDISK_DESTINATION:
         raise ValueError('kernel footprint overlaps stock ramdisk destination')
-    tree = fdt.parse_dtb(dtb)
+    offset = struct.unpack_from('>I', dtb, 16)[0]
+    entries = []
+    cursor = offset
+    while True:
+        address, size = struct.unpack_from('>QQ', dtb, cursor)
+        cursor += 16
+        if address == size == 0:
+            break
+        entries.append(dict(address=address, size=size))
+    # fdt.parse_dtb appends to a constructor-default list shared across parses.
+    tree = fdt.parse_dtb(dtb[:offset] + bytes(16) + dtb[offset + 16:])
+    tree.entries = entries
+    # Native bootloader reserves this range; omitting it causes SError.
+    if not any(e['address'] <= 0x5f800000 and
+               e['address'] + e['size'] >= 0x60000000 for e in entries):
+        entries.append(dict(address=0x5f800000, size=0x800000))
     if entry_audit:
         tree.set_property('m6,entry-state', [0x554e5244, 0, 0, 0, 0], '/chosen')
     tree.set_property('bootargs', bootargs, '/chosen', create=False)

@@ -1,5 +1,10 @@
 # Kernel boundary audit 16: initialized data intact; symbol map recovered
 
+**Update:** [tests 17–19](compasos-native-memreserve-fix-17-19.md) use these
+validated symbols to recover the live native FDT and its missing 8 MiB reserve.
+That raw-header gap is now measured and corrected; the offline boundary results
+below remain valid, but their unresolved SError/live-reservation status is historical.
+
 Offline follow-up to the unchanged-ramdisk SError control. **No new RAM run,
 no flash, no kernel rebuild or production code change.** M6 remains in verified
 native Android 1.0.4, boot UUID `af77b06b-4fd9-422b-a851-b865b08ebed9`.
