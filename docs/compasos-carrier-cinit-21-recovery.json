@@ -1,0 +1,53 @@
+{
+  "build": {
+    "init": "static ARM32 C bootstrap",
+    "bootstrap_uimage_bytes": 3509477,
+    "bootstrap_sha256": "40d5779e9f7275bc9953abaaeabfb5bad6fd59e187dbf88a8cb0755612942193",
+    "carrier_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "ram_image_sha256": "cf3eab1990ccc4215fde9249401359aa9235d68bbc23faae819e2d12dbce7e7f",
+    "ram_image_bytes": 16883712,
+    "emulator": {
+      "memory_writes": 2109379,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "a9e713b9e6e8d30650cb63d4a6decd428bae212f869b0ad7769c76ba2f7eb5fe"
+    },
+    "guard_seconds": 900,
+    "arming_marker": "/m6-armed (in newroot)",
+    "panic_sysctl": "10 s",
+    "stock_fallback_in_bootstrap": false,
+    "note": "failure parks PID 1 so panic/reboot path is observable; no automatic Android fallback in this variant"
+  },
+  "tests": {
+    "passed": 58,
+    "skipped": 0
+  },
+  "hardware_boot_21": {
+    "fastboot_boot_ok": true,
+    "usb_gone_at_seconds": 9.07,
+    "usb_absent_seconds": 150.84,
+    "ssh": false,
+    "flash_commands": 0
+  },
+  "pstore_after_power_cycle": {
+    "read_from": "native Android 1.0.4 after operator power cycle",
+    "console_sha256": "7110f707120a0f5ba3a204316ac0aaa7745f1794e50054ef16fadd50ebd9596f",
+    "console_max_kernel_seconds": 6204.408861,
+    "console_has_M6_markers": false,
+    "console_cmdline_is_boot21": true,
+    "console_relation_to_boot_21": "contains a ~104-min stock-Android charging session and no init/magisk/uid records; timing is inconsistent with boot 21, so it is NOT the boot-21 record",
+    "dmesg_sha256": "1bc8187cdbfec6d906c56df9e7b1e6d5bb5c136b220e0e1e9015eac06a64925a",
+    "dmesg_covers_seconds": "26.61-60.46",
+    "dmesg_differs_from_control15_saved_copy": true,
+    "dmesg_relation_to_boot_21": "not attributable: retains control-15 panic text (48.075174) and itm_logging dump; no M6 marker and no boot-21 timing"
+  },
+  "device_after": "Android 1.0.4 boot completed, UUID d46c0c7b-91ef-4acb-a7ed-b9771ad446c1",
+  "not_established": [
+    "C bootstrap execution on boot 21",
+    "cause of USB loss",
+    "CompasOS start",
+    "trustworthy boot-21 crash record"
+  ],
+  "next_step": "repeat RAM boot of the same image; capture SSH within 30 s; if USB is lost, power cycle only after saving nothing else"
+}

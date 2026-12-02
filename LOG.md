@@ -3,6 +3,24 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier bootstrap 21–22 (USB loss reproducible, rootfs-dependent)
+
+- **Change:** static ARM32 C carrier init + `/m6-bootstrap-test` breadcrumb
+  written before any mount; both images built by the standard builder, 58/58.
+- **Device:** two RAM boots of the same transport. USB disappears at 9.07 s and
+  10.1 s and never returns (150 s, then 100 s + 180 s polling). Zero flash
+  commands, zero boot-partition writes. Same transport with the stock Android
+  archive still boots fine (17–19), so the discriminator is the CompasOS rootfs
+  path.
+- **Logs:** after the power cycle `console-ramoops` carries the boot-21 cmdline
+  but 6,204 kernel s of stock charging output and no `M6_` markers; the new
+  `dmesg-ramoops-0` retains control-15 panic text. Neither is a boot-21 record —
+  the failing step is NOT established.
+- **Blocker:** M6 is not enumerating; every further bisect boot needs a manual
+  power cycle first.
+- **Report:** [USB loss details](docs/compasos-carrier-cinit-22.md),
+  [receipt](docs/compasos-carrier-cinit-22.json).
+
 ## Carrier bootstrap 21 (C init; USB never returned, needs power cycle)
 
 - **Change:** replace the shell carrier bootstrap with static ARM32 C init.

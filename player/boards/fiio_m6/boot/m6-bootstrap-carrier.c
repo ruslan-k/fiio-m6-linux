@@ -57,6 +57,12 @@ int main(void) {
         logfd = 3;
     }
     mark("M6_BOOTSTRAP_START");
+    /* Visible even if the RAM root never reaches the userspace init. */
+    int test_fd = open("/m6-bootstrap-test", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (test_fd >= 0) {
+        dprintf(test_fd, "carrier-init\n");
+        close(test_fd);
+    }
     if (mount_or_present("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
         stop("M6_BOOTSTRAP_STOP_PROC");
     if (mount_or_present("sysfs", "/sys", "sysfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))

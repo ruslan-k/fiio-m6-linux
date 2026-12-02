@@ -1,0 +1,57 @@
+{
+  "build": {
+    "carrier_init_sha256": "ca05d47d6c2637060d95a7f267dbf65d13990efd29e402cda3a89e3cca18b8cc",
+    "bootstrap_uimage_bytes": 3509543,
+    "ram_image_sha256": "f609ddece68999d4469e484709ade3f77b1d3a9bc0f5660e5617402f18c040d5",
+    "emulator": {
+      "memory_writes": 2109398,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "3296c110a615933191016a1c662b52b6dd70d24f5ac0525edc432bbf28b2854b"
+    },
+    "digest_arg_present": true,
+    "pstore_probe_path": "/m6-bootstrap-test in RAM root"
+  },
+  "hardware": {
+    "flash_commands": 0,
+    "events": [
+      {
+        "seconds": 0.02,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 10.1,
+        "state": "absent"
+      }
+    ],
+    "ssh_connected": false,
+    "before_android": [
+      "1",
+      "1.0.4",
+      "d46c0c7b-91ef-4acb-a7ed-b9771ad446c1"
+    ],
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (16488 KB)                      OKAY [  0.419s]\nBooting                                            OKAY [  0.505s]\nFinished. Total time: 0.940s\n"
+    },
+    "end_state": "absent",
+    "elapsed_seconds": 100.85
+  },
+  "reproducible": {
+    "boot21": "USB gone at 9.07 s, absent 150 s",
+    "boot22": "USB gone at 10.1 s, absent 100 s + 180 s polling",
+    "same_archive": true,
+    "same_kernel": true,
+    "only_change_between_21_and_22": "one extra file write /m6-bootstrap-test plus a new command-line tag"
+  },
+  "conclusion": "USB loss is reproducible with the carrier-image (CompasOS) rootfs and does not occur with the stock Android archive; the RAM root or everything the bootstrap does before switch_root is the discriminator",
+  "device_state": "no ADB/fastboot; needs a physical power cycle before the next test",
+  "tests": {
+    "passed": 58
+  },
+  "not_established": [
+    "which step kills enumeration",
+    "whether CompasOS init starts"
+  ]
+}
