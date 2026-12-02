@@ -6,9 +6,10 @@ The bootstrap is a stock-format uImage holding BusyBox, musl, `/init` and a
 byte-identical copy of the backed-up device init as `/stock-init` (the device
 backup may be Magisk-patched, not pristine vendor init). `/init` mounts
 the ext4 carrier read-only, verifies the pinned digest of
-`compasos/rootfs.cpio.gz`, then attempts an unproven handoff. Neither the
-CompasOS handoff nor Android fallback is hardware-accepted. The diagnostic
-variant never opens a carrier and only enters a tmpfs PID-1 probe.
+`compasos/rootfs.cpio.gz`, then enters the CompasOS root. The static carrier
+variant and its pre-handoff Android-restore helper have RAM hardware acceptance,
+not permanent-install or all-functions acceptance. The diagnostic variant never
+opens a carrier and only enters a tmpfs PID-1 probe (or explicitly restores Android).
 
 This tool never writes a device or an internal filesystem.
 """
