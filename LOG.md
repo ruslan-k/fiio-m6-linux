@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Stock-archive control 15 (SError without our bootstrap; boot partitions intact)
+
+- **Change:** no production code. Use the exact CRC-verified device ramdisk gzip
+  (57 entries, existing Magisk init) directly in the existing RAM adapter. No
+  custom C init, Linux overlay, unpacker/root switch, watchdog or entry audit.
+  Unique stock15 cmdline tag in header and DTB; actual relocation emulated.
+- **Hardware:** one run; ADB appears but boot completion remains empty, UUID
+  `fbf06aef-ae56-4097-bb06-7f99ab75e669`. Fresh tagged crash record begins with
+  SError 0xbf000000 in interrupted ip6tables/CPU1 at 26.376539; more records in
+  transport/adbd contexts, then panic 26.610973. Those names are not provenance.
+- **Outcome:** custom bootstrap machinery is not required for this failure in
+  the tested RAM path. This neither proves the adapter alone is faulty nor
+  clears internal-flash safety. No additional control attempt after panic.
+- **Recovery:** automatic native Android 1.0.4, boot completion and non-RAM
+  cmdline verified, UUID `af77b06b-4fd9-422b-a851-b865b08ebed9`.
+- **Readback:** all five full p27/p28/p29/p22/p32 byte counts and SHA-256 match
+  full backups, including unchanged zero-filled bootimg. Native kernel code
+  starts at 0x40080000, the adapter entry. Zero flash commands. Ordinary Android
+  startup writes elsewhere were not measured.
+- **Report:** [unchanged-archive control](docs/compasos-stock-control-15.md),
+  [control and partition receipts](docs/compasos-stock-control-15.json).
+
 ## Entry audit 14 (EL1/MMU/cache flags measured; bounded diagnostic PASS only)
 
 - **Change:** opt-in RAM-adapter entry record, read-only CurrentEL/DAIF and

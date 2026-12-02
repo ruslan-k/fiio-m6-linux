@@ -1,0 +1,307 @@
+{
+  "control_build": {
+    "ramdisk_bytes": 2401942,
+    "ramdisk_sha256": "cd0821127ffc82aebcfa1746691e749d3b355a53bbbfad763f1a6d8fb4162b3d",
+    "device_archive_entries": 57,
+    "device_init_sha256": "e5a5d004b73ae4cdcbcce25384f32c16515a7003c4cec00c25b2b6f9ce051a9b",
+    "uimage_crcs_valid": true,
+    "custom_init": false,
+    "custom_watchdog": false,
+    "entry_audit": false,
+    "panic_timeout_seconds": 10,
+    "ram_image_sha256": "b57255022b89e94df2ded7385c001664477ddcf3b98e67222fa1178ed27a5029",
+    "ram_image_bytes": 15775744,
+    "emulator": {
+      "memory_writes": 1970944,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "cd0821127ffc82aebcfa1746691e749d3b355a53bbbfad763f1a6d8fb4162b3d"
+    }
+  },
+  "hardware": {
+    "flash_commands": 0,
+    "custom_watchdog": false,
+    "events": [
+      {
+        "seconds": 0.02,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 9.17,
+        "state": "absent"
+      },
+      {
+        "seconds": 27.47,
+        "state": "adb"
+      },
+      {
+        "seconds": 40.25,
+        "state": "absent"
+      },
+      {
+        "seconds": 67.72,
+        "state": "adb"
+      }
+    ],
+    "boot_observations": [
+      {
+        "seconds": 27.47,
+        "identity": [
+          "",
+          "1.0.4",
+          "fbf06aef-ae56-4097-bb06-7f99ab75e669"
+        ]
+      },
+      {
+        "seconds": 67.72,
+        "identity": [
+          "",
+          "1.0.4",
+          "af77b06b-4fd9-422b-a851-b865b08ebed9"
+        ]
+      },
+      {
+        "seconds": 87.72,
+        "identity": [
+          "1",
+          "1.0.4",
+          "af77b06b-4fd9-422b-a851-b865b08ebed9"
+        ]
+      }
+    ],
+    "ram_android_completed": false,
+    "before_android": [
+      "1",
+      "1.0.4",
+      "88172ec8-f1a6-4f28-bb8a-72cc3f67c1c2"
+    ],
+    "before_pstore": {
+      "console-ramoops": "fa24e9aa43d8cbee2cd0a05070df4a531b2b6cba5e863ff738af60b6b5249e79",
+      "dmesg-ramoops-0": "d6fd4fd82d82c86053e7987b879a4c9b0206caec3bca7012856f72dbcc575bb3"
+    },
+    "entry_rc": 0,
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (15406 KB)                      OKAY [  0.365s]\nBooting                                            OKAY [  0.469s]\nFinished. Total time: 0.858s\n"
+    },
+    "native_recovered_identity": [
+      "1",
+      "1.0.4",
+      "af77b06b-4fd9-422b-a851-b865b08ebed9"
+    ],
+    "end_state": "native_android",
+    "elapsed_seconds": 88.1,
+    "after_pstore": {
+      "console-ramoops": "0ee5507397da85a7884b4a3e1965a404190d87660d8a7285060cc05debfe19a4",
+      "dmesg-ramoops-0": "35d96c3e8206884a28a07f33e7b1a7d93c934f746506644f010f5c656859ef64"
+    },
+    "selected_markers": {
+      "console-ramoops": [
+        "[   26.376539]  [1:      ip6tables: 2165] Bad mode in Error handler detected, code 0xbf000000",
+        "[   26.545722]  [0:    <-transport: 2010] Bad mode in Error handler detected, code 0xbf000000",
+        "[   26.546003]  [0:    <-transport: 2010] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "[   26.567255]  [0:           adbd: 2005] Bad mode in Error handler detected, code 0xbf000000",
+        "[   26.567471]  [0:           adbd: 2005] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "[   26.588512]  [0:           adbd: 2166] Bad mode in Error handler detected, code 0xbf000000",
+        "[   26.588725]  [0:           adbd: 2166] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "[   26.610973]  [0:    <-transport: 2010] Kernel panic - not syncing: Fatal exception"
+      ],
+      "dmesg-ramoops-0": [
+        "<2>[   26.376539]  [1:      ip6tables: 2165] Bad mode in Error handler detected, code 0xbf000000",
+        "<2>[   26.545722]  [0:    <-transport: 2010] Bad mode in Error handler detected, code 0xbf000000",
+        "<2>[   26.546003]  [0:    <-transport: 2010] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "<2>[   26.567255]  [0:           adbd: 2005] Bad mode in Error handler detected, code 0xbf000000",
+        "<2>[   26.567471]  [0:           adbd: 2005] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "<2>[   26.588512]  [0:           adbd: 2166] Bad mode in Error handler detected, code 0xbf000000",
+        "<2>[   26.588725]  [0:           adbd: 2166] Bad mode in Synchronous Abort handler detected, code 0x86000007",
+        "<0>[   26.610973]  [0:    <-transport: 2010] Kernel panic - not syncing: Fatal exception"
+      ]
+    },
+    "console-ramoops_control_tag_present": true,
+    "dmesg-ramoops-0_control_tag_present": true,
+    "syndrome": {
+      "input_sha256": "35d96c3e8206884a28a07f33e7b1a7d93c934f746506644f010f5c656859ef64",
+      "events": [
+        {
+          "timestamp": "26.376539",
+          "cpu": 1,
+          "process": "ip6tables",
+          "pid": 2165,
+          "handler": "Error",
+          "code": "0xbf000000",
+          "exception_class": "0x2f",
+          "classification": "SError"
+        },
+        {
+          "timestamp": "26.545722",
+          "cpu": 0,
+          "process": "<-transport",
+          "pid": 2010,
+          "handler": "Error",
+          "code": "0xbf000000",
+          "exception_class": "0x2f",
+          "classification": "SError"
+        },
+        {
+          "timestamp": "26.546003",
+          "cpu": 0,
+          "process": "<-transport",
+          "pid": 2010,
+          "handler": "Synchronous Abort",
+          "code": "0x86000007",
+          "exception_class": "0x21",
+          "classification": "instruction abort at current exception level"
+        },
+        {
+          "timestamp": "26.567255",
+          "cpu": 0,
+          "process": "adbd",
+          "pid": 2005,
+          "handler": "Error",
+          "code": "0xbf000000",
+          "exception_class": "0x2f",
+          "classification": "SError"
+        },
+        {
+          "timestamp": "26.567471",
+          "cpu": 0,
+          "process": "adbd",
+          "pid": 2005,
+          "handler": "Synchronous Abort",
+          "code": "0x86000007",
+          "exception_class": "0x21",
+          "classification": "instruction abort at current exception level"
+        },
+        {
+          "timestamp": "26.588512",
+          "cpu": 0,
+          "process": "adbd",
+          "pid": 2166,
+          "handler": "Error",
+          "code": "0xbf000000",
+          "exception_class": "0x2f",
+          "classification": "SError"
+        },
+        {
+          "timestamp": "26.588725",
+          "cpu": 0,
+          "process": "adbd",
+          "pid": 2166,
+          "handler": "Synchronous Abort",
+          "code": "0x86000007",
+          "exception_class": "0x21",
+          "classification": "instruction abort at current exception level"
+        }
+      ],
+      "earliest_recorded_exception": {
+        "timestamp": "26.376539",
+        "cpu": 1,
+        "process": "ip6tables",
+        "pid": 2165,
+        "handler": "Error",
+        "code": "0xbf000000",
+        "exception_class": "0x2f",
+        "classification": "SError"
+      },
+      "panic_lines": [
+        "<0>[   26.610973]  [0:    <-transport: 2010] Kernel panic - not syncing: Fatal exception"
+      ],
+      "root_cause": "unresolved; syndrome class and interrupted process are not fault provenance"
+    },
+    "native_android_verified": [
+      "1",
+      "1.0.4",
+      "af77b06b-4fd9-422b-a851-b865b08ebed9"
+    ]
+  },
+  "post_control_partition_readbacks": [
+    {
+      "name": "kernel",
+      "partition": "mmcblk0p27",
+      "bytes_read": 20971520,
+      "backup_bytes": 20971520,
+      "sha256": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "backup_sha256": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "same": true,
+      "seconds": 38.25
+    },
+    {
+      "name": "ramdisk",
+      "partition": "mmcblk0p28",
+      "bytes_read": 5242880,
+      "backup_bytes": 5242880,
+      "sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d",
+      "backup_sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d",
+      "same": true,
+      "seconds": 10.34
+    },
+    {
+      "name": "dtb",
+      "partition": "mmcblk0p29",
+      "bytes_read": 4194304,
+      "backup_bytes": 4194304,
+      "sha256": "7eb22d046a1333758015a9a8d3c4e3bc693c53d987be18a3dc99fb8985b05850",
+      "backup_sha256": "7eb22d046a1333758015a9a8d3c4e3bc693c53d987be18a3dc99fb8985b05850",
+      "same": true,
+      "seconds": 8.15
+    },
+    {
+      "name": "recovery",
+      "partition": "mmcblk0p22",
+      "bytes_read": 27262976,
+      "backup_bytes": 27262976,
+      "sha256": "ff2dc01bd297ae160a7a35471c5c32c4aaf7485dd0ec5269a3b4c794bf8eb762",
+      "backup_sha256": "ff2dc01bd297ae160a7a35471c5c32c4aaf7485dd0ec5269a3b4c794bf8eb762",
+      "same": true,
+      "seconds": 50.43
+    },
+    {
+      "name": "bootimg",
+      "partition": "mmcblk0p32",
+      "bytes_read": 20971520,
+      "backup_bytes": 20971520,
+      "sha256": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc",
+      "backup_sha256": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc",
+      "same": true,
+      "seconds": 39.76
+    }
+  ],
+  "backup_inspection": {
+    "kernel": {
+      "bytes": 20971520,
+      "sha256": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "first16": "10000014000000000000080000000000",
+      "arm64_magic_at_56": "41524d64",
+      "android_header": false
+    },
+    "bootimg": {
+      "bytes": 20971520,
+      "sha256": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc",
+      "first16": "00000000000000000000000000000000",
+      "arm64_magic_at_56": "00000000",
+      "android_header": false,
+      "all_zero": true
+    },
+    "recovery": {
+      "bytes": 27262976,
+      "sha256": "ff2dc01bd297ae160a7a35471c5c32c4aaf7485dd0ec5269a3b4c794bf8eb762",
+      "first16": "270519565741736b5df3402400482a7e",
+      "arm64_magic_at_56": "00000000",
+      "android_header": false
+    }
+  },
+  "native_kernel_physical_code_region": "40080000-40b25273",
+  "adapter_kernel_entry": "0x40080000",
+  "assessment": "unmodified device ramdisk also fails in tested RAM-boot path; custom bootstrap, root switch, unpacker and watchdog are not required to reproduce the SError",
+  "not_proven": [
+    "the RAM adapter alone is the root cause",
+    "native bootloader preparation matches fastboot RAM boot",
+    "internal-flash safety",
+    "full Android fallback",
+    "integrated Wi-Fi/Bluetooth/audio firmware acceptance"
+  ],
+  "new_production_code": 0,
+  "ram_boots": 1,
+  "flash_commands": 0
+}
