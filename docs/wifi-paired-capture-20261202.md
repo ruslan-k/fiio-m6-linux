@@ -2,6 +2,14 @@
 
 Status: stable Wi-Fi NOT achieved. No firmware fix claimed.
 
+Timestamp qualification: the original M6 recorder stamped packets with userspace
+`gettimeofday()` after `recv()`, not kernel packet timestamps. Its M6-side spans
+and derived relative transit variations are therefore approximate and may include
+recorder scheduling delay. The wired-host burst is real in the host pcap, but
+precise attribution against M6 queue timing requires a repeat with the verified
+kernel-timestamp recorder in `diag/native-wifi/m6-packet-capture.c`.
+See `wifi-monitor-and-kernel-timestamps-20261202.md`.
+
 ## Scope
 
 Continued the accepted RAM boot `cc0e2139-c9a8-4c22-8ff7-a588f24a3cc8`
