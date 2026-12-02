@@ -3,6 +3,32 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier 31–32: diagnostic-specific argument dependency removed
+
+- **Change:** early hardware setup still checks PID-1 parent and rootfs identity,
+  but accepts verified carrier handoff without `m6.boot=ramdiag`. Bootstrap can
+  use its embedded manifest pin without a command-line selector; supplied bad,
+  duplicate or malformed selectors still fail, as does an invalid pin.
+- **Carrier update:** only `etc/m6-early-boot.sh` differs inside runtime archive;
+  byte-exact original roundtrip established with its original `.` root entry.
+  Atomic staged replacement in p43 filesystem; verified previous archive/sidecar
+  retained. New SHA `ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68`.
+- **31:** actual cmdline lacks RAM tag; updated script hash and live player/caps
+  verified over pinned SSH, boot `ac517e27-05b1-4194-ac41-4a1acccf758b`.
+- **32:** actual cmdline lacks both RAM tag and digest selector; pinned manifest
+  still verifies archive. CompasOS boot `11b7e2d6-f68f-4b73-9d35-479c7cf2f7e0`,
+  all player cap masks zero. Full installed p28 read-back unchanged (5242880 B).
+- **Verification:** 70 tests pass, no skips; actual-image relocation emulation,
+  header/DTB args agree, static ARM32 builds. No boot-partition write. Caller
+  timeout during redundant hex verification was handled by inspecting activated
+  files and self-tested native BusyBox hashes, not blind re-execution.
+- **Recovery/gate:** original installed Android completed after test, UUID
+  `6933735b-e1d4-41d9-b8e4-3f599e48b616`; new carrier and old backup persist.
+  Permanent startup/watchdog, late/independent recovery and functional acceptance
+  remain open. This is not a flashed or fully functional release.
+- **Evidence:** [report](docs/compasos-native-argument-gate-31-32.md),
+  [receipt](docs/compasos-native-argument-gate-31-32.json).
+
 ## Carrier fallback 27–30: automatic Android restore before handoff
 
 - **Change:** reuse the tested Android-restore binary as `/android-init` on carrier

@@ -130,7 +130,10 @@ The stock `init.samsungexynos7570.usb.rc` and the running device agree on:
 The generic `init.usb.configfs.rc` mentions `ffs.adb` and `b.1`, but those are not
 the active M6 layout. Stage A does not switch to FunctionFS, RNDIS, MTP, or USB
 mass storage. Its early script refuses execution unless it is a PID-1 child in
-this rootfs and the kernel command line includes `m6.boot=ramdiag`.
+this rootfs and either the kernel command line includes `m6.boot=ramdiag` or the
+verified carrier bootstrap supplied `/etc/m6-bootstrap-verified` with
+`M6_BOOTSTRAP_VERIFIED_V1`. A native boot can use the embedded rootfs pin without
+a command-line selector; a supplied selector must still match exactly.
 
 ## Verification already performed
 

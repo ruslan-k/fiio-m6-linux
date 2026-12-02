@@ -1,7 +1,7 @@
 #!/bin/sh
 # 3.5mm loudness parity with Android (Master 80 = -87.5 dB, 134 = -60.5 dB);
 # one channel per write, the codec returns ENXIO on a two-value write.
-# Executed only as early userspace from a RAM-loaded image, never on Android.
+# Executed only in standalone early userspace, never the stock Android root.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 # Refuse accidental execution in a hosted chroot or the stock Android root.
@@ -12,7 +12,9 @@ test -f /etc/m6-boot-id
 mount -t proc -o nosuid,nodev,noexec proc /proc
 case " $(cat /proc/cmdline) " in
     *' m6.boot=ramdiag '*) ;;
-    *) echo 'not a RAM diagnostic boot; refusing hardware setup'; exit 1;;
+    *) [ "$(cat /etc/m6-bootstrap-verified 2>/dev/null)" = M6_BOOTSTRAP_VERIFIED_V1 ] || {
+           echo 'neither RAM diagnostic nor verified carrier boot; refusing hardware setup'; exit 1;
+       };;
 esac
 mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
 # Wi-Fi driver logs its firmware/PHY path during late boot; keep those messages.

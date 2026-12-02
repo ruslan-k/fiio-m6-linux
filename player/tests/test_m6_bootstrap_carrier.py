@@ -68,7 +68,7 @@ class CarrierNamespaceTests(unittest.TestCase):
                                              'M6_BOOTSTRAP_STOP_DEV',
                                              'M6_BOOTSTRAP_STOP_NO_DIGEST')), out + err)
 
-    def test_pinned_digest_is_one_exact_cmdline_token(self):
+    def test_optional_digest_selector_is_exact_and_pin_stays_validated(self):
         source = BOOT / 'm6-bootstrap-carrier.c'
         self.assertTrue('static int digest_matches_cmdline(' in source.read_text(), 'missing exact-token digest validator')
         wrapper = Path(self.temp.name) / 'digest-check.c'
@@ -80,13 +80,15 @@ class CarrierNamespaceTests(unittest.TestCase):
         digest = 'a' * 64
         token = 'm6.comp[rootfs_sha256]=' + digest
         for cmdline, valid in [(token, True), ('console=x ' + token + '\n', True),
-                               ('console=x', False), (token + 'b', False),
+                               ('console=x', True), ('', True), (token + 'b', False),
                                (token.replace(']=', '='), False), ('x' + token, False),
                                (token + ' ' + token, False),
                                (token.replace(digest, 'b' * 64), False)]:
             with self.subTest(cmdline=cmdline):
                 result = subprocess.run([str(binary), cmdline, digest], timeout=5)
                 self.assertEqual(result.returncode, 0 if valid else 1)
+        result = subprocess.run([str(binary), 'console=x', 'g' * 64], timeout=5)
+        self.assertEqual(result.returncode, 1)
 
     def test_handoff_executes_new_init_as_pid_one(self):
         source = BOOT / 'm6-bootstrap-carrier.c'

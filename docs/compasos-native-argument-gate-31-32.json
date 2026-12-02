@@ -1,0 +1,115 @@
+{
+  "scope": "remove diagnostic-argument dependency; both hardware cases remain RAM transports",
+  "tests_passed": 70,
+  "tests_skipped": 0,
+  "boot_partition_writes": 0,
+  "carrier_update": {
+    "partition": "mmcblk0p43",
+    "boot_partition_writes": 0,
+    "backup": "/cache/compasos/rootfs.cpio.gz.before-native-gate-31",
+    "previous_bytes": 24667024,
+    "previous_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "bytes": 25280022,
+    "sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+    "staged_readback_verified": true,
+    "backup_readback_verified": true,
+    "activated_readback_verified": true,
+    "sidecar_verified": true,
+    "note": "initial caller timed out after activation during redundant hex read-back; resumed by inspecting target and verifying all file hashes with existing native BusyBox; abc self-test passed"
+  },
+  "cases": [
+    {
+      "probe": 31,
+      "boot_uuid": "ac517e27-05b1-4194-ac41-4a1acccf758b",
+      "ramdiag_tag_present": false,
+      "cmdline_digest_selector_present": true,
+      "caps_zero": true,
+      "updated_script_hash_matches": true,
+      "stage_markers": [
+        "[   13.334949]  [1:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.335413]  [1:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.336963]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ARG_OK",
+        "[   13.553124]  [0:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+        "[   19.509036]  [1:           init:    1] M6_BOOTSTRAP_UNPACK_OK",
+        "[   19.566050]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_RELEASED",
+        "[   19.680717]  [0:           init:    1] M6_BOOTSTRAP_HANDOFF_COMPAS"
+      ],
+      "proof": {
+        "rootfs_sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+        "rootfs_bytes": 25280022,
+        "previous_rootfs_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+        "changed_archive_entries": [
+          "etc/m6-early-boot.sh"
+        ],
+        "original_byte_exact_roundtrip_verified": true,
+        "unchanged_entries_and_metadata_verified": true,
+        "ramdiag_tag_present": false,
+        "header_dtb_args_match": true,
+        "transport": "RAM only, not native installation",
+        "ram_image_sha256": "9bf217467eb647cf205fc3968cc184ba4614a8afec5e2f319a11e85fbe2adbe3",
+        "bootstrap_uimage_bytes": 3550736,
+        "emulation": {
+          "memory_writes": 2114545,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "7a464b309a97257166e445a093b3e4071a8d84389f465389f0ad2eae49e74c37"
+        },
+        "watchdog_seconds": 120,
+        "tests_passed": 70,
+        "flash_commands": 0
+      }
+    },
+    {
+      "probe": 32,
+      "boot_uuid": "11b7e2d6-f68f-4b73-9d35-479c7cf2f7e0",
+      "ramdiag_tag_present": false,
+      "cmdline_digest_selector_present": false,
+      "caps_zero": true,
+      "updated_script_hash_matches": null,
+      "stage_markers": [
+        "[   13.731795]  [0:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.736262]  [0:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.743185]  [0:           init:    1] M6_BOOTSTRAP_PIN_POLICY_OK",
+        "[   13.757706]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+        "[   19.813801]  [1:           init:    1] M6_BOOTSTRAP_UNPACK_OK",
+        "[   19.886668]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_RELEASED",
+        "[   19.991471]  [1:           init:    1] M6_BOOTSTRAP_HANDOFF_COMPAS"
+      ],
+      "proof": {
+        "rootfs_sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+        "rootfs_unchanged_from_31": true,
+        "ramdiag_tag_present": false,
+        "cmdline_digest_selector_present": false,
+        "embedded_manifest_pin_required": true,
+        "header_dtb_args_match": true,
+        "transport": "RAM probe with rdinit/loglevel/panic safety args, NOT native installation",
+        "ram_image_sha256": "41affbc543ad9f3fd3a34cd394c2c557e5fc9329e6e7785524a2804c8fc0a5a8",
+        "bootstrap_uimage_bytes": 3551454,
+        "emulation": {
+          "memory_writes": 2114624,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "7fb02d019b198af678bdb7a910e8ec71dafc1007a396a5fcc64134f55a16e14d"
+        },
+        "watchdog_seconds": 120,
+        "tests_passed": 70,
+        "boot_partition_writes": 0
+      }
+    }
+  ],
+  "installed_ramdisk_backup_match": {
+    "bytes": 5242880,
+    "sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d"
+  },
+  "current_os": "original installed Android 1.0.4",
+  "current_boot_uuid": "6933735b-e1d4-41d9-b8e4-3f599e48b616",
+  "open": [
+    "native installed boot",
+    "healthy boot acceptance and watchdog cancellation",
+    "late failure recovery and old-root reclamation",
+    "independent recovery if installed init cannot execute",
+    "CompasOS physical display/input/audio/Wi-Fi/BT/media/USB Storage acceptance"
+  ]
+}

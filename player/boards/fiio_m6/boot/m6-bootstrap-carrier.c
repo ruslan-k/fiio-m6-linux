@@ -53,7 +53,8 @@ static int digest_matches_cmdline(const char *cmdline, const char *digest) {
         }
         p += len;
     }
-    return found;
+    /* Native boot uses the embedded pin; a supplied selector must match it. */
+    return found || !strstr(cmdline, "m6.comp");
 }
 
 static int wait_for_carrier(const char *path) {
@@ -125,7 +126,7 @@ int main(void) {
         stop("M6_BOOTSTRAP_STOP_DIGEST_MANIFEST");
     fclose(f);
     if (!digest_matches_cmdline(cmdline, digest)) stop("M6_BOOTSTRAP_STOP_NO_DIGEST");
-    mark("M6_BOOTSTRAP_DIGEST_ARG_OK");
+    mark("M6_BOOTSTRAP_PIN_POLICY_OK");
     if (wait_for_carrier("/dev/mmcblk0p43")) stop("M6_BOOTSTRAP_STOP_CARRIER_WAIT");
     if (mount("/dev/mmcblk0p43", "/mnt", "ext4",
               MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, "noload"))
