@@ -77,8 +77,13 @@ int main(int argc, char **argv) {
     if (strstr(cmdline, "m6.comp[rootfs_sha256]="))
         stop("M6_BOOTSTRAP_STOP_DIGEST_PRESENT");
     mark("M6_BOOTSTRAP_DIGEST_ABSENT");
+    unsigned long root_flags = MS_NOSUID;
+#ifdef DIAG_ANDROID_HANDOFF
+    /* Android exec-domain transitions hit check_nnp_nosuid even in permissive mode. */
+    root_flags = 0;
+#endif
     if ((mkdir("/newroot", 0755) && access("/newroot", F_OK)) ||
-        mount("tmpfs", "/newroot", "tmpfs", MS_NOSUID, "size=192m,mode=0755"))
+        mount("tmpfs", "/newroot", "tmpfs", root_flags, "size=192m,mode=0755"))
         stop("M6_BOOTSTRAP_STOP_TMPFS");
     pid_t child = fork();
     if (child < 0) stop("M6_BOOTSTRAP_STOP_FORK");
@@ -102,6 +107,11 @@ int main(int argc, char **argv) {
     if (chdir("/newroot")) stop("M6_BOOTSTRAP_STOP_CHDIR_NEWROOT");
     if (mount(".", "/", NULL, MS_MOVE, NULL)) stop("M6_BOOTSTRAP_STOP_ROOT_MOVE");
     if (chroot(".") || chdir("/")) stop("M6_BOOTSTRAP_STOP_CHROOT");
+#ifdef DIAG_ANDROID_HANDOFF
+    mark("M6_BOOTSTRAP_HANDOFF_ANDROID");
+    execl("/init", "init", (char *)NULL);
+#else
     execl("/m6-diagnostic-init", "m6-diagnostic-init", "newroot", (char *)NULL);
+#endif
     stop("M6_BOOTSTRAP_STOP_EXEC");
 }

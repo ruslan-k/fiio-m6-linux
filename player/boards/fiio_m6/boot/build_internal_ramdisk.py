@@ -3,7 +3,8 @@
 partition) and the CompasOS rootfs archive that bootstraps it from eMMC.
 
 The bootstrap is a stock-format uImage holding BusyBox, musl, `/init` and a
-byte-identical copy of the Android 1.0.4 init as `/stock-init`. `/init` mounts
+byte-identical copy of the backed-up device init as `/stock-init` (the device
+backup may be Magisk-patched, not pristine vendor init). `/init` mounts
 the ext4 carrier read-only, verifies the pinned digest of
 `compasos/rootfs.cpio.gz`, then attempts an unproven handoff. Neither the
 CompasOS handoff nor Android fallback is hardware-accepted. The diagnostic

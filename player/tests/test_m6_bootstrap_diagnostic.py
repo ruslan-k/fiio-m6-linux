@@ -60,6 +60,17 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', '-DDIAG_REBOOT_SECONDS=1',
                         str(BOOT / 'm6-bootstrap-diag.c'), '-o', str(cls.fast_watchdog)],
                        check=True, capture_output=True)
+        cls.android_handoff = cls.root / 'android-handoff-init'
+        subprocess.run(['cc', '-O2', '-Wall', '-Wextra', '-Werror', '-DDIAG_ANDROID_HANDOFF',
+                        str(BOOT / 'm6-bootstrap-diag.c'), '-o', str(cls.android_handoff)],
+                       check=True, capture_output=True)
+        cls.android_fixture = cls.root / 'android-fixture-init'
+        subprocess.run(['cc', '-x', 'c', '-', '-o', str(cls.android_fixture)],
+                       input='#include <stdio.h>\n#include <unistd.h>\n#include <sys/statvfs.h>\n'
+                             'int main(void){struct statvfs fs;'
+                             'if(getpid()!=1||statvfs("/",&fs)||(fs.f_flag&ST_NOSUID))return 2;'
+                             'puts("M6_FIXTURE_ANDROID_INIT_PID1");fflush(stdout);'
+                             'for(;;)pause();}\n', text=True, check=True, capture_output=True)
         cls.base = {
             'init': dict(mode=stat.S_IFREG | 0o755, data=b'fixture-not-executed'),
             'init.rc': dict(mode=stat.S_IFREG | 0o644, data=b'fixture-not-executed'),
@@ -83,8 +94,11 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         self.assertEqual(p.stdout.strip(), 'M6_BOOTSTRAP_NOT_PID1')
 
     def run_probe(self, expected, *, cmdline='console=ttySAC0\n', corrupt=False,
-                  missing_rc=False, missing_loader=False, mount_failure=False, watchdog_test=False):
+                  missing_rc=False, missing_loader=False, mount_failure=False, watchdog_test=False,
+                  android_handoff=False):
         entries = dict(self.base)
+        if android_handoff:
+            entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=self.android_fixture.read_bytes())
         if missing_rc:
             del entries['init.rc']
         if missing_loader:
@@ -98,7 +112,8 @@ class DiagnosticNamespaceTests(unittest.TestCase):
                    '--ro-bind', '/usr', '/usr',
                    '--symlink', 'usr/bin', '/bin', '--symlink', 'usr/lib64', '/lib64',
                    '--symlink', 'usr/lib', '/lib', '--proc', '/proc', '--dev', '/dev',
-                   '--ro-bind', str(self.fast_watchdog if watchdog_test else self.binary), '/init',
+                   '--ro-bind', str(self.android_handoff if android_handoff else
+                                    self.fast_watchdog if watchdog_test else self.binary), '/init',
                    '--ro-bind', str(archive), '/stock.cpio.gz',
                    '--ro-bind', str(argsfile), '/proc/cmdline']
         command += (['--ro-bind', str(argsfile), '/newroot'] if mount_failure else ['--dir', '/newroot'])
@@ -154,6 +169,11 @@ class DiagnosticNamespaceTests(unittest.TestCase):
         out = self.run_probe('M6_BOOTSTRAP_REBOOT_FAILED', watchdog_test=True)
         self.assertIn('M6_BOOTSTRAP_DIAG_ROOT_OK pid=1 root=tmpfs', out)
         self.assertIn('M6_BOOTSTRAP_REBOOT_FASTBOOT', out)
+
+    def test_android_init_destination_is_pid1(self):
+        out = self.run_probe('M6_FIXTURE_ANDROID_INIT_PID1', android_handoff=True)
+        self.assertIn('M6_BOOTSTRAP_HANDOFF_ANDROID', out)
+        self.assertNotIn('M6_BOOTSTRAP_DIAG_ROOT_OK', out)
 
 
 if __name__ == '__main__':

@@ -3,6 +3,29 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Android handoff probes 10–11 (nosuid fix; full fallback remains FAIL)
+
+- **Change:** opt-in diagnostic compile mode execs the device archive's `/init`
+  with a 120-second watchdog. Default diagnostic destination is unchanged.
+- **Probe 10:** Android init ran but ueventd exec failed with EACCES under
+  MS_NOSUID. Watchdog returned fastboot; normal Android was restored.
+- **Fix/probe 11:** Android-only tmpfs flags changed to 0. Kernel nosuid/SELinux
+  exec handling explains the denial; a host PID-1 fixture checking ST_NOSUID
+  fails before the change and passes afterward. M6 ueventd now starts and ADB
+  appears, but kernel panics at 27.831519 in iptables context (PC/LR zero).
+  Do not infer a netfilter cause merely from comm. Stop RAM retries after panic.
+- **Acceptance correction:** the monitor's combined non-root cmdline read was
+  denied, so it cannot establish RAM boot completion. Current completed Android
+  has native rootfs, no ramdiag flag and boot UUID
+  `1912c7d8-9527-4e52-85f9-313aea6d9d06`: it is post-panic recovery, NOT a PASS.
+- **Origin correction:** backup /init is a 378,264-byte Magisk wrapper, not a
+  pristine vendor init. Keep the original backup intact. Ordinary Android/Magisk
+  startup writes were not measured; no boot partition was flashed.
+- **Checks:** 49 host tests pass, zero skipped; both actual RAM transports pass
+  relocation emulation. The raw adapter kernel equals the native backup prefix.
+- **Report:** [Android handoff failures](docs/compasos-android-handoff-10-11.md),
+  [sanitized receipts](docs/compasos-android-handoff-10-11.json).
+
 ## Bounded bootstrap probe 09 (M6 PID-1 tmpfs handoff confirmed)
 
 - **Change:** fork a 30-second userspace watchdog in the diagnostic init; it

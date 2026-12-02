@@ -1,0 +1,126 @@
+{
+  "host_tests_passed": 49,
+  "host_tests_skipped": 0,
+  "ram_android_boot_completed_confirmed": false,
+  "ram_retries_stopped_after_panic": true,
+  "flash_commands": 0,
+  "attempts": {
+    "10": {
+      "image": {
+        "watchdog_seconds": 120,
+        "handoff_destination": "/init from exact stock archive",
+        "host_tests_passed": 49,
+        "uimage_bytes": 3509371,
+        "ram_image_bytes": 16883712,
+        "ram_image_sha256": "6fe2dbb3fad439e0e105998c6121fe92b6b164c57fd8d1813b326d9c1ccad77d",
+        "emulator": {
+          "memory_writes": 2109362,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "269704bb8a6cd5d9f6c94009b38d028f503fed6e3885da0185a227a802919429"
+        },
+        "hardware_boot_completed": false
+      },
+      "transport_events": [
+        {
+          "seconds": 0.01,
+          "state": "fastboot"
+        },
+        {
+          "seconds": 9.16,
+          "state": "absent"
+        },
+        {
+          "seconds": 142.28,
+          "state": "fastboot"
+        }
+      ],
+      "selected_console_evidence": [
+        "[   13.621798]  [0:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.625484]  [0:           init:    1] M6_BOOTSTRAP_PID1_OK",
+        "[   13.651259]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ABSENT",
+        "[   14.454632]  [1:           init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+        "[   14.510952]  [1:           init:    1] M6_BOOTSTRAP_SWITCH_ROOT_BEGIN",
+        "[   14.511160]  [1:           init:    1] M6_BOOTSTRAP_HANDOFF_ANDROID",
+        "[   14.514798]  [1:           init:    1] magiskinit: RootFSInit",
+        "[   15.742920]  [1:           init: 1420] init: cannot execve('/sbin/ueventd'): Permission denied",
+        "[   20.820620]  [0:           init: 1424] init: cannot execve('/sbin/ueventd'): Permission denied",
+        "[  101.359969]  [1:           init: 1438] init: cannot execve('/sbin/ueventd'): Permission denied",
+        "[  133.632617]  [1:           init: 1410] M6_BOOTSTRAP_REBOOT_FASTBOOT"
+      ],
+      "root_flags": "MS_NOSUID",
+      "full_android_boot": "not accepted",
+      "restored_identity": [
+        "1",
+        "1.0.4",
+        "0b56a665-0bb4-48a3-81d3-2ed61d8326f9"
+      ],
+      "restored_kernel_is_ramdiag": false
+    },
+    "11": {
+      "image": {
+        "watchdog_seconds": 120,
+        "handoff_destination": "/init from device-backup archive (Magisk wrapper)",
+        "android_root_flags": 0,
+        "host_tests_passed": 49,
+        "uimage_bytes": 3509372,
+        "ram_image_bytes": 16883712,
+        "ram_image_sha256": "6ea9316de4c155eba2f14dfa9452d0375bc3691aa44df41a19c66005a108c2ff",
+        "emulator": {
+          "memory_writes": 2109362,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "3e3d41fc0d27f8d63b7d900e14a5e5388dfeac74d7654ee7256f52e208dc4f0a"
+        },
+        "hardware_boot_completed": false
+      },
+      "transport_events": [
+        {
+          "seconds": 0.01,
+          "state": "fastboot"
+        },
+        {
+          "seconds": 9.17,
+          "state": "absent"
+        },
+        {
+          "seconds": 25.43,
+          "state": "adb"
+        },
+        {
+          "seconds": 40.84,
+          "state": "absent"
+        },
+        {
+          "seconds": 69.32,
+          "state": "adb"
+        }
+      ],
+      "selected_console_evidence": [
+        "[   13.594203]  [1:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.598029]  [1:           init:    1] M6_BOOTSTRAP_PID1_OK",
+        "[   13.604411]  [1:           init:    1] M6_BOOTSTRAP_DIGEST_ABSENT",
+        "[   15.580526]  [0:           init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+        "[   15.619578]  [0:           init:    1] M6_BOOTSTRAP_SWITCH_ROOT_BEGIN",
+        "[   15.619869]  [0:           init:    1] M6_BOOTSTRAP_HANDOFF_ANDROID",
+        "[   15.657169]  [1:           init:    1] magiskinit: RootFSInit",
+        "[   16.549899]  [1:        ueventd: 1419] ueventd: ueventd started!",
+        "[   27.831519]  [1:       iptables: 2178] Kernel panic - not syncing: Fatal exception"
+      ],
+      "root_flags": "0",
+      "full_android_boot": "not accepted",
+      "restored_identity": [
+        "1",
+        "1.0.4",
+        "1912c7d8-9527-4e52-85f9-313aea6d9d06"
+      ],
+      "restored_kernel_is_ramdiag": false,
+      "monitor_limitation": "unprivileged /proc/cmdline permission caused nonzero combined command; boot_completed alone was not reliable acceptance evidence. After panic, observed completed Android had native rootfs and no ramdiag flag.",
+      "failure": "Kernel BUG/Oops, PC=0 LR=0, panic in iptables context; root cause unknown, not assigned to netfilter solely from comm."
+    }
+  },
+  "archive_origin_correction": "device backup /init is Magisk wrapper, not pristine vendor Android init",
+  "native_kernel_prefix_matches_adapter": true
+}
