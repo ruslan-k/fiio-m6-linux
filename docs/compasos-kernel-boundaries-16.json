@@ -1,0 +1,65 @@
+{
+  "boundaries": {
+    "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+    "kernel_bytes": 13285184,
+    "text_virtual": "0xffffffc000080000",
+    "native_code_physical": "0x40080000",
+    "switch_table_file_offset": "0x428",
+    "bss_start_virtual": "0xffffffc000d2b740",
+    "bss_stop_virtual": "0xffffffc001988f98",
+    "bss_start_file_offset": 13285184,
+    "bss_stop_file_offset": 26251160,
+    "image_footprint": 26267648,
+    "copy_ends_exactly_at_bss_start": true,
+    "backup_prefix_byte_identical": true,
+    "omitted_nonzero_bytes": 191,
+    "all_omitted_nonzero_bytes_in_kernel_zero_range": true,
+    "source_fdt_memreserve": [],
+    "adapter_fdt_memreserve": [],
+    "memreserve_tables_identical": true,
+    "new_ram_boots": 0,
+    "flash_commands": 0
+  },
+  "symbols": {
+    "symbol_count": 71530,
+    "unique_names": 70398,
+    "two_maps_identical": true,
+    "anchor_count": 695,
+    "anchor_match_count": 695,
+    "anchor_mismatches": [],
+    "repeated_names_preserved": true,
+    "extra_entries_with_repeated_names": 1132
+  },
+  "original_bss_loop_emulation": {
+    "executed_original_kernel_instructions": true,
+    "entry": "0xffffffc000080458",
+    "stop": "0xffffffc000080470",
+    "cleared_bytes": 12965976,
+    "all_bss_zero": true,
+    "initialized_data_guard_unchanged": true,
+    "after_bss_guard_unchanged": true,
+    "zero_range_sha256": "2ff72fdea35c02330ee275fe0d593500453f17f5da2a9263214ec57c57b62f15",
+    "elapsed_seconds": 0.163
+  },
+  "tools": {
+    "vmlinux-to-elf": "1.4.0",
+    "capstone": "5.0.9"
+  },
+  "scope": "offline recovery from both copied kernel and full device partition; generated ELF sections are not original linker-section evidence",
+  "native_android_verified": [
+    "1",
+    "1.0.4",
+    "af77b06b-4fd9-422b-a851-b865b08ebed9"
+  ],
+  "kernel_rebuilds": 0,
+  "new_production_code": 0,
+  "new_ram_boots": 0,
+  "flash_commands": 0,
+  "not_established": [
+    "full live FDT memreserve state",
+    "RAM/native bootloader equivalence",
+    "SError source",
+    "complete Android fallback",
+    "integrated Linux Wi-Fi/Bluetooth/audio firmware"
+  ]
+}

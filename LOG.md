@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Kernel boundary audit 16 (offline: initialized data intact, symbols validated)
+
+- **Change:** no production code or kernel rebuild. Isolated tooling recovered
+  identical symbol tables from the actual RAM-input kernel and full device
+  partition backup: 71,530 nonzero entries, 70,398 distinct names. Preserve
+  repeated-name address candidates; 695 parsed crash addresses match.
+- **Boundary proof:** disassemble shipped __mmap_switched and read its actual
+  literal pair: BSS starts exactly at copied input length 13,285,184 bytes.
+  All 191 omitted nonzero partition bytes lie inside that kernel-zeroed range.
+  Reconstructed ELF sections are not original linker-boundary evidence.
+- **Execution:** original BSS-clearing instructions zero 12,965,976 poisoned
+  bytes in Unicorn, preserving guards before/after. Actual Image footprint
+  covers BSS. Exact control-15 transport rebuilt; source/adapter FDT memreserve
+  maps are both empty. The live native bootloader's raw map is not captured.
+- **Outcome:** no evidence for initialized-data truncation or lost source
+  reservations; do not expand copy lengths or change cache flags on this theory.
+  Validated binary symbols now support targeted follow-up. SError remains open.
+- **Device/rollback:** no device writes or new RAM boots; native Android 1.0.4
+  verified unchanged at UUID `af77b06b-4fd9-422b-a851-b865b08ebed9`.
+- **Report:** [boundary and symbol audit](docs/compasos-kernel-boundaries-16.md),
+  [machine receipts](docs/compasos-kernel-boundaries-16.json).
+
 ## Stock-archive control 15 (SError without our bootstrap; boot partitions intact)
 
 - **Change:** no production code. Use the exact CRC-verified device ramdisk gzip
