@@ -7,8 +7,11 @@ The default build below remains diagnostic Stage A. Add
 sandbox launcher and `usr/resource/**` assets, with one-shot GUI autostart.
 The staging directory must contain `compas_player_target_fiio_m6`,
 `compas-m6-launch`, and the resource tree; unexpected files/symlinks are rejected.
-User settings remain RAM-only. This option does not provide an installer or
-persistent media/network integration. The default-stage notes below are
+On the M6's first FAT32 SD partition, startup persists `/usr/data` in the
+isolated `.compasos-m6` directory. No supported card or a failed mount falls
+back to RAM; conflicting existing state is rejected rather than overwritten.
+Do not pull the card while running. Media-library and network management
+integration are separate gates. The default-stage notes below are
 historical; see the public CompasOS candidate report for current hardware proof.
 
 Use a clean venv with `requirements-m6-build.txt`, not a local fdt shim. GUI

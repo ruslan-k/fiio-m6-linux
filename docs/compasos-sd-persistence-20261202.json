@@ -1,0 +1,21 @@
+{
+  "boot_id_before": "4af06a97-5960-4d54-beb2-7230cf290e3d",
+  "boot_id_after": "44971bd3-17e4-4aed-9ff4-d40f7e3da87f",
+  "image_sha256": "181c195a22706f9e248e0da8b5bc011f47d78155fff121ade6ff96de7d1d9f95",
+  "image_bytes": 38041600,
+  "filesystem": "vfat",
+  "card_partition": "mmcblk1p1",
+  "state_directory": ".compasos-m6",
+  "sandbox_bind_target": "/usr/data",
+  "cross_boot_probe_sha256": "b30698afbebbce4cad5d627352b5a2db9727096ff45659d4687d4ff86156aad3",
+  "probe_survived_fresh_ram_boot": true,
+  "probe_removed_after_verification": true,
+  "original_top_level_regular_files_unchanged": 8,
+  "sandbox_self_test_passed": true,
+  "raw_sd_devices_absent_in_sandbox": true,
+  "internal_system_still_read_only": true,
+  "physical_screen_touch_audio_tested": false,
+  "media_library_mounted_in_sandbox": false,
+  "tests_passed": 36,
+  "tests_skipped": 0
+}

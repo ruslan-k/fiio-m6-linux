@@ -372,7 +372,8 @@ def build(args):
     entries['system/bin/sh'] = dict(mode=stat.S_IFLNK | 0o777, data=b'/bin/busybox')
     inittab = (HERE / 'inittab').read_bytes()
     if compas:
-        inittab += b'::once:/usr/sbin/m6-compas-launch\n'
+        regular('etc/m6-compas.sh', (HERE / 'm6-compas.sh').read_bytes(), 0o755)
+        inittab += b'::once:/etc/m6-compas.sh\n'
     regular('etc/inittab', inittab)
     for name in ('m6-early-boot.sh', 'm6-boot-guard.sh', 'm6-adbd.sh', 'm6-dropbear.sh', 'm6-hw-probe.sh', 'm6-wifi.sh'):
         regular('etc/' + name, (HERE / name).read_bytes(), 0o755)

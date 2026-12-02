@@ -3,6 +3,26 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (microSD settings survive a fresh RAM boot)
+
+- **Change:** after owner inserted the card, inspect FAT32 read-only, then add
+  `m6-compas.sh` as the Compas-only startup. It mounts only the SD slot, creates
+  `.compasos-m6`, and binds that state directory into the existing sandbox.
+  No GUI changes, formatter access or capability expansion.
+- **Evidence:** 36 tests and actual-image relocation emulation pass. New image
+  SHA-256 `181c195a22706f9e248e0da8b5bc011f47d78155fff121ade6ff96de7d1d9f95`
+  actually boots as `44971bd3`, automatically mounts state and starts the player.
+  A random file created on `4af06a97` survives this reboot; removed after test.
+  All 8 original top-level regular-file hashes match. Sandbox self-test passes,
+  raw SD nodes absent, CapEff/CapBnd zero; Master 134,134 remains automatic.
+- **Outcome:** persistent settings storage, not yet a tested GUI preference save
+  or music library. Media remains outside the sandbox; audio/BT unchanged.
+- **Rollback/end state:** no format/flash, internal `/system` read-only. Card is
+  now intentionally mounted read-write for its isolated state directory. Stop
+  player, sync, unmount state bind and card before removal. No owner files were
+  deleted or replaced; only the dedicated state folder was added.
+- **Report:** [SD persistence](docs/compasos-sd-persistence-20261202.md).
+
 ## 2026-12-02 (first CompasOS RAM image booted; publication verified)
 
 - **Scope:** owner accepted Wi-Fi and requested CompasOS preparation. Stop further

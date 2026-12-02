@@ -6,9 +6,9 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
 ADB reboot request alone is not proof that a restart occurred.
 
-Current stage (2026-12-02): **The first CompasOS RAM candidate actually booted on M6 and automatically started the sandboxed player. All 36 M6-specific tests pass. Wi-Fi is accepted as working by the owner; current work is CompasOS integration, not further radio investigation. This is not an installable release: media/settings persistence, network Settings integration, audio/BT on this image and physical screen/touch acceptance remain open.**
+Current stage (2026-12-02): **The first CompasOS RAM candidate actually booted on M6 and automatically started the sandboxed player. All 36 M6-specific tests pass. Wi-Fi is accepted as working by the owner; current work is CompasOS integration, not further radio investigation. Settings storage now persists on microSD across a fresh RAM boot. This is not an installable release: media-library exposure, network Settings integration, audio/BT and physical screen/touch acceptance remain open.**
 
-See [CompasOS candidate report](docs/compasos-ram-candidate-20261202.md), [hardware receipt](docs/compasos-first-boot-20261202.json), and [actual-image emulator proof](docs/compasos-real-image-emulator-20261202.json).
+See the latest [SD persistence report](docs/compasos-sd-persistence-20261202.md) and [cross-boot receipt](docs/compasos-sd-persistence-20261202.json). Earlier: [CompasOS candidate report](docs/compasos-ram-candidate-20261202.md), [hardware receipt](docs/compasos-first-boot-20261202.json), and [actual-image emulator proof](docs/compasos-real-image-emulator-20261202.json).
 
 Accepted networking baseline (2026-12-02): **Cold stock Android control and the following fresh RAM boot both passed WPA2/CCMP, DHCP, bidirectional LAN ICMP and Internet ICMP (70/70 probes each). The RAM boot then completed a 10-minute gateway check, 601/601 replies, zero disconnect events and zero 0x800C errors. Previous warm boots failed in both stock and RAM; startup reproducibility and retained combo-chip state remain unresolved. This is not a stable Wi-Fi/BT/audio firmware release. Analog audibility, Bluetooth pairing/A2DP and same-boot coexistence were not re-tested in this pass.**
 
