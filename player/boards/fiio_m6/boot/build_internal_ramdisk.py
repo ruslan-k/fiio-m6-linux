@@ -52,6 +52,7 @@ def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init
                 struct.unpack_from('<HH', carrier_init, 42)[1] == 0):
             raise ValueError('carrier init must be static ARM32 little-endian ELF')
         entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=carrier_init)
+        entries['dev/kmsg'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=1, minor=11)
         for name in ('sha256sum', 'gzip', 'cpio', 'umount', 'pause', 'sleep'):
             entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
     else:
@@ -94,7 +95,7 @@ def main():
     p.add_argument('--compas-rootfs', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--diagnostic-init', type=Path, help='static ARM32 m6-bootstrap-diag binary; no carrier access')
-    p.add_argument('--carrier-init', type=Path, help='static ARM32 m6-bootstrap-carrier binary; real CompasOS handoff')
+    p.add_argument('--carrier-init', type=Path, help='experimental static ARM32 carrier probe; handoff not implemented')
     a = p.parse_args()
     if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
         raise ValueError('base rootfs differs from the pinned build')

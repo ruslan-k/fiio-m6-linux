@@ -1,0 +1,47 @@
+{
+  "raw_console_sha256": "1da25c828881a8eca38702262073e701263e422cba006d93b2200ea99afc6faf",
+  "console_cmdline_tags": [
+    "rdinit=/init",
+    "m6.boot=ramdiag",
+    "m6.bootstrap=22",
+    "m6.comp[rootfs_sha256]=037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca"
+  ],
+  "console_last_kernel_seconds": 1131.714028,
+  "android_userspace_marker_in_console": false,
+  "hosted_busybox_sha256": "fdbcf3f73ebdce5033debb1431a0fb2784f83215f70d1e3a09797c71762e8824",
+  "hosted_busybox_same_as_boot22": true,
+  "hosted_pipefail_test": {
+    "rc": 0,
+    "stdout": "PIPELINE_RC=1"
+  },
+  "new_ram_boots": 0,
+  "boot_partition_writes": 0,
+  "tests": {
+    "passed": 60,
+    "skipped": 0,
+    "required_env": {
+      "M6_CC": "/home/ruslan/m6-build/output/host/bin/arm-buildroot-linux-musleabihf-gcc"
+    },
+    "namespace_regression_red_before_mount_fix": "M6_BOOTSTRAP_START; M6_BOOTSTRAP_STOP_CMDLINE; errno=2"
+  },
+  "device": {
+    "os": "Android 1.0.4",
+    "boot_completed": true,
+    "boot_uuid": "4bf4d6c4-2ec6-4f2d-8299-a7425ece84a3"
+  },
+  "fixes": [
+    "delete statfs-based mount shortcut; mount known-empty bootstrap directories explicitly",
+    "package dev/kmsg character node 1:11 for carrier variant"
+  ],
+  "cross_compilation": {
+    "result": "ARM32 EABI5 static executable",
+    "warnings_as_errors": true,
+    "sha256": "db7fb49b676799bc84bdcc7e9a02b8165574298f7a448870d56ed70fb7f8364e"
+  },
+  "not_boot_ready": [
+    "digest token predicate mismatch",
+    "watchdog starts after early failures",
+    "no implemented switch_root/exec to CompasOS"
+  ],
+  "device_stage_not_proven": "source bug reproduced in host namespace, not an observed on-device failure marker"
+}

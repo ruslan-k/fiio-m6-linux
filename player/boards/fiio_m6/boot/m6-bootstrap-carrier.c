@@ -1,16 +1,14 @@
-/* RAM-only CompasOS bootstrap as real PID 1: verifies the pinned carrier
- * rootfs, unpacks it into tmpfs, arms a return-to-Android watchdog, switch_roots.
+/* Experimental RAM-only carrier probe; switch_root is NOT implemented.
+ * Not boot-ready: the watchdog is armed too late to cover early failures.
  * Never mounts the carrier read-write and never touches a boot partition. */
 #include <errno.h>
 #include <fcntl.h>
-#include <linux/magic.h>
 #include <linux/reboot.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
-#include <sys/statfs.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -32,13 +30,6 @@ static void stop(const char *reason) {
     mark(reason);
     dprintf(logfd, "errno=%d\n", saved_errno);
     for (;;) pause();
-}
-
-static int mount_or_present(const char *source, const char *target, const char *type,
-                            unsigned long flags, const char *data) {
-    struct statfs fs;
-    if (!statfs(target, &fs)) return 0;
-    return mount(source, target, type, flags, data);
 }
 
 static void mask(const char *value) {
@@ -63,11 +54,11 @@ int main(void) {
         dprintf(test_fd, "carrier-init\n");
         close(test_fd);
     }
-    if (mount_or_present("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
+    if (mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
         stop("M6_BOOTSTRAP_STOP_PROC");
-    if (mount_or_present("sysfs", "/sys", "sysfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
+    if (mount("sysfs", "/sys", "sysfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
         stop("M6_BOOTSTRAP_STOP_SYS");
-    if (mount_or_present("devtmpfs", "/dev", "devtmpfs", MS_NOSUID, NULL))
+    if (mount("devtmpfs", "/dev", "devtmpfs", MS_NOSUID, NULL))
         stop("M6_BOOTSTRAP_STOP_DEV");
 
     char cmdline[4096];

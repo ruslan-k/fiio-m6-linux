@@ -1,5 +1,11 @@
 # Carrier bootstrap 21: C init, no USB, device needs a physical power cycle
 
+> **Correction:** the explanations below are historical, not verified results.
+> Target BusyBox ash supports pipefail; this C init never implemented switch_root
+> and its mounts were incorrectly skipped. A RAM breadcrumb does not survive a
+> reboot. See [recovery 23](compasos-carrier-recovery-23.md) for execution evidence
+> and the mount fix. Do not boot this prototype as a working handoff.
+
 ## Why re-do the carrier path at all
 
 Test 20 was supposed to run the CompasOS launcher but never did. Its crash log

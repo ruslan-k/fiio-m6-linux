@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Recovery 23 (Android available; carrier mount bug reproduced offline)
+
+- **Device:** native Android 1.0.4 completed, boot UUID
+  `4bf4d6c4-2ec6-4f2d-8299-a7425ece84a3`. Saved raw pstore via hex transport;
+  console cmdline tags bootstrap 22, final kernel time 1131.714028 s. No new
+  RAM boot or partition write. RAM breadcrumb is correctly absent after restart.
+- **Fix:** deleted `mount_or_present`: statfs succeeded on the archive's plain
+  directories and skipped proc/sys/dev mounts. Real PID-1 namespace test failed
+  with STOP_CMDLINE/ENOENT before the fix, passes with explicit mount calls.
+  Added/tested carrier `/dev/kmsg` character 1:11. 60/60 tests, zero skipped;
+  static ARM32 cross-build passes warnings-as-errors.
+- **Corrections:** the exact target BusyBox supports pipefail (hosted ARM test,
+  identical hash to boot 22). Previous ash-cause claims were false. Carrier C
+  init has no switch_root/exec, its watchdog starts after early failures, and its
+  digest predicate has a bracket mismatch. Charging logs alone do not establish
+  stock Android execution or a stale console epoch. Earlier 21/22 reports now
+  carry correction notices. Source/header/CLI mark the prototype incomplete.
+- **Gate:** do not boot the carrier variant until those remaining paths are
+  implemented and exercised offline. Device left in working Android, not a hang.
+- **Report:** [recovery and source audit](docs/compasos-carrier-recovery-23.md),
+  [checks](docs/compasos-carrier-recovery-23.json).
+
 ## Carrier bootstrap 21–22 (USB loss reproducible, rootfs-dependent)
 
 - **Change:** static ARM32 C carrier init + `/m6-bootstrap-test` breadcrumb

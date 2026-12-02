@@ -1,5 +1,11 @@
 # Carrier bootstrap 21–22: reproducible USB loss, rootfs-dependent
 
+> **Correction:** the causal claims below are not established. Target ash supports
+> pipefail, the C init has no implemented switch_root, and kernel battery logs do
+> not establish Android userspace or a mixed/stale epoch. RAM breadcrumbs vanish
+> on reboot. See [recovery 23](compasos-carrier-recovery-23.md) for the reproduced
+> mount bug and source audit; no further device boot was attempted in that pass.
+
 ## What changed since 20
 
 The shell bootstrap never ran (test 20): the log shows stock Android as PID 1,

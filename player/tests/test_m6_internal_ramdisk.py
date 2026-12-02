@@ -59,6 +59,8 @@ class InternalRamdiskTests(unittest.TestCase):
         compressed, _ = build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf))
         entries = read_newc(gzip.decompress(compressed))
         self.assertEqual(entries['init']['data'], bytes(elf))
+        self.assertEqual(entries['dev/kmsg']['mode'], stat.S_IFCHR | 0o600)
+        self.assertEqual((entries['dev/kmsg']['major'], entries['dev/kmsg']['minor']), (1, 11))
         # The C init unpacks and verifies through busybox applets.
         for applet in ('sha256sum', 'gzip', 'cpio', 'umount', 'sleep'):
             self.assertEqual(entries['bin/' + applet]['data'], b'busybox')
