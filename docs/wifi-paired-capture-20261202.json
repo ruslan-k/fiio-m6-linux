@@ -1,0 +1,31 @@
+{
+  "boot_id": "cc0e2139-c9a8-4c22-8ff7-a588f24a3cc8",
+  "m6_capture_frames": 533,
+  "host_capture_frames": 72,
+  "directions": [
+    {
+      "src": "192.168.50.226",
+      "dst": "192.168.50.253",
+      "tx_captured_unique": 31,
+      "rx_matched_unique": 17,
+      "relative_transit_variation_seconds": 6.209242
+    },
+    {
+      "src": "192.168.50.253",
+      "dst": "192.168.50.226",
+      "tx_captured_unique": 24,
+      "rx_matched_unique": 24,
+      "relative_transit_variation_seconds": 4.477812
+    }
+  ],
+  "burst": {
+    "matched_echo_reply_count": 8,
+    "m6_transmit_span_seconds": 1.552661,
+    "wired_receive_span_seconds": 0.000111
+  },
+  "limits": [
+    "Endpoint captures cannot separate firmware TX, AP buffering and intervening delivery.",
+    "Relative delay calculation cancels constant clock offsets, not clock drift.",
+    "Subsequent wake-lock phase lost association, so is not a valid associated A/B."
+  ]
+}
