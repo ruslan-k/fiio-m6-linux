@@ -1,5 +1,12 @@
 # Радио передаёт: AP видит probe request от M6, но ни auth, ни assoc
 
+> **Qualification/correction (2026-12-02):** the causal and no-air/PHY-defect
+> conclusions below are not established. The scan-only census used an unsupported
+> `dmesg -C` and did not isolate a fresh log; AP absence lacks a matched clock
+> window/positive control. Current AP BSSID/interface state also disagrees.
+> Preserve raw counts as historical, not as excluded hypotheses. See
+> [the reboot audit](approved-ram-reboot-20261202.md).
+
 Boot `9007a937-...`. AP `M6TEST` `be:72:be:fb:e8:a9`, открытый, 2432 МГц. `hostapd -d` пишет
 уровень драйвера, включая все принимаемые кадры.
 

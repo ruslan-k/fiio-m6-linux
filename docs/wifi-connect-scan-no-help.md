@@ -1,5 +1,12 @@
 # Connect-scan тоже не помогает: CFM → 5.04 с тишины → `0x800C`, эфир пуст
 
+> **Qualification/correction (2026-12-02):** the causal and no-air/PHY-defect
+> conclusions below are not established. The scan-only census used an unsupported
+> `dmesg -C` and did not isolate a fresh log; AP absence lacks a matched clock
+> window/positive control. Current AP BSSID/interface state also disagrees.
+> Preserve raw counts as historical, not as excluded hypotheses. See
+> [the reboot audit](approved-ram-reboot-20261202.md).
+
 Boot `9007a937-...`. Попытка **без BSSID** (это заставляет драйвер выполнить внутренний
 блокирующий connect-scan на канале, `mlme.c:2736 slsi_mlme_connect_scan`).
 

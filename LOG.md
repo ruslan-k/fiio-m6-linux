@@ -3,6 +3,30 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (approved clean RAM reboot; ENOSYS correction; fresh scan PASS)
+
+- **Change:** approved `reboot -f`, then serial-scoped fastboot stage/boot of
+  preserved hw11 `final.img` (SHA-256 `c634d59c1e9bbb3d08c56678e04a7c4aaafb19773efbc8522601fd186d027859`).
+- **Evidence:** boot UUID changed to `9c9b791a-4a74-46c5-88de-9508427ca3c6`;
+  newly ADB-pinned SSH, guard accepted, `/system` remained ro/norecovery,
+  volume `134,134` without manual cset, same boot alive at 277.47 s.
+- **Tool repair:** added missing `<stdlib.h>` for sampler `atof`; strict compile
+  changed from error to success. Live 2-second check took 2.121 s, READY secs=2,
+  eio=0. Re-staged four tools with byte-count/SHA-256 read-back.
+- **Scan evidence:** nl80211 ACK err=0 and NEW_SCAN_RESULTS; FAPI ADD_SCAN/CFM,
+  five SCAN_IND and SCAN_DONE at t=0.782 s; cfg80211 independently counted five
+  inform_bss and one scan_done. Exact sampler/scan processes exited.
+- **Retraction:** earlier register dumps were attributed to Oops, process death
+  and pkill. Source proves the matching lines are `do_ni_syscall` returning ENOSYS
+  for ARM clock_gettime64 (403)/statx (397); the pre-reboot log had 170/38 such
+  messages and no Internal error/Kernel panic/Unable to handle kernel markers.
+- **Qualification:** no CONNECT in this step. Existing hostapd BSSID and interface
+  MAC disagreed; neither matched the historical hardcoded target. Re-qualify the
+  AP before using log absence as air evidence. Hardware/MCU-only conclusions
+  below are historical and unproven; the owner reports working stock Wi-Fi.
+- **Rollback:** RAM-only boot of preserved hw9; no partition flash/write.
+- **Details:** [approved reboot receipt](docs/approved-ram-reboot-20261202.md).
+
 ---
 
 ## 2026-12-01 (stock Bluetooth brings the controller to HCI-ready)
@@ -28,7 +52,11 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
 ---
 
-## 2026-12-01 (Wi-Fi failure proven to be independent of RAM Linux)
+## 2026-12-01 (historical Wi-Fi fault comparison — causal conclusion withdrawn)
+
+**Correction:** this was not a successful stock connection control. It does not
+exclude RAM/userspace initialization or prove a hardware defect. The owner reports
+Wi-Fi working in stock Android. See the 2026-12-02 receipt above.
 
 - **Unexpected recovery:** while cleaning a stale supplicant control socket the RAM
   session dropped; the device came back as genuine **Android 1.0.4** (release 7.0,

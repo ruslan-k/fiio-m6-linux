@@ -1,5 +1,12 @@
 # `FAULT_IND 0x801A` идёт и от скана: не CONNECT-специфичен, но и не «шум»
 
+> **Qualification/correction (2026-12-02):** the causal and no-air/PHY-defect
+> conclusions below are not established. The scan-only census used an unsupported
+> `dmesg -C` and did not isolate a fresh log; AP absence lacks a matched clock
+> window/positive control. Current AP BSSID/interface state also disagrees.
+> Preserve raw counts as historical, not as excluded hypotheses. See
+> [the reboot audit](approved-ram-reboot-20261202.md).
+
 Boot `9007a937-...`. AP `M6TEST`.
 
 ## Наблюдение

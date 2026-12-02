@@ -6,7 +6,9 @@ partitions are never flashed; the image is staged over fastboot and boots into
 RAM. A successful restart returns to installed Android 1.0.4; an acknowledged
 ADB reboot request alone is not proof that a restart occurred.
 
-Status: **analog audio verified audible (quiet; loudness parity open); Wi-Fi association fails with a PHY fault also seen in rooted Android; Bluetooth HCI transport and controlled RF discovery verified, pairing/profiles not tested.**
+Status (2026-12-02): **RAM reboot and pinned USB/SSH verified; mixer auto-applies 134,134; fresh Wi-Fi scan produces 5 BSS indications. Wi-Fi association/WPA/DHCP/gateway remain unverified. Bluetooth HCI/A2DP and audible analog output have earlier evidence, not a fresh end-to-end stability test.**
+
+Current evidence and corrections: [approved RAM reboot](docs/approved-ram-reboot-20261202.md). Register dumps for unsupported syscalls 403/397 are not kernel Oops; historical AP-log absence does not prove MCU-only failure.
 Use the [round-4 consultation with local corrections](plans/2026-12-01-round4.md) and current [LOG.md](LOG.md). Earlier [bring-up](BRINGUP-PLAN.md) and [audio/Wi-Fi procedures](AUDIO-WIFI-FIX-PLAN.md) are historical references: retain their strict end-to-end acceptance gates, but superseded MIB-path and causal claims are not established facts.
 
 ### Stock Android Bluetooth reaches HCI-ready (2026-12-01, 16:33 UTC)
@@ -36,9 +38,10 @@ Android logs the **same** `FAULT_IND |cpu PHY|id 0x801A|arg 3` burst and the sam
 associates. Fault census in one Android boot: `0x801A/arg 3` x8, `0x801A/arg 2` x3,
 `0xC031` x1, `0x0053` x1; the optional `localmib.hcf` is simply absent on this unit.
 
-Conclusion: **the Wi-Fi failure is not caused by RAM Linux, our MIB overlay or the
-missing framework.** Remaining candidates are unit/RF-level (PHY calibration,
-antenna path, failing radio module) and cannot be resolved by more userspace work.
+**Withdrawn conclusion:** the old claim that this excluded RAM Linux and proved a
+unit/RF-level defect was not justified. The owner reports working stock Wi-Fi;
+these failing log lines are not a successful stock control. Initialization,
+request construction and AP-fixture differences are still open.
 Details: [stock Android Wi-Fi fault](docs/wifi-phy-fault-on-stock-android.md).
 
 ### Analog output measured (2026-12-01, evening)
