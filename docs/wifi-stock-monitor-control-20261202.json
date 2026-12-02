@@ -1,0 +1,51 @@
+{
+  "states": [
+    "wpa_state=ASSOCIATING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=SCANNING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=SCANNING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=DISCONNECTED",
+    "wpa_state=SCANNING",
+    "wpa_state=SCANNING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=ASSOCIATING",
+    "wpa_state=DISCONNECTED",
+    "wpa_state=DISCONNECTED",
+    "wpa_state=DISCONNECTED",
+    "wpa_state=SCANNING"
+  ],
+  "saved_profile_unchanged": true,
+  "monitor_saved_frames": 1592,
+  "m6_management_frames": [
+    {
+      "type": 0,
+      "subtype": 4,
+      "source_is_m6": true,
+      "source_is_target_ap": false,
+      "destination_is_m6": false,
+      "timestamp_seconds": 1796213643.595327
+    },
+    {
+      "type": 0,
+      "subtype": 5,
+      "source_is_m6": false,
+      "source_is_target_ap": true,
+      "destination_is_m6": true,
+      "timestamp_seconds": 1796213643.598378
+    }
+  ],
+  "final_stock_fapi_800c_count": 13,
+  "scope": "Warm transition from accepted RAM Linux through fastboot reboot to Android 1.0.4, not a cold power-cycle.",
+  "probe_response_delta_ms": 3.051,
+  "states_count": {
+    "wpa_state=ASSOCIATING": 9,
+    "wpa_state=SCANNING": 5,
+    "wpa_state=DISCONNECTED": 4
+  },
+  "raw_captures_published": false
+}
