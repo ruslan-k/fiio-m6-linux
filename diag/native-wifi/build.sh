@@ -25,6 +25,17 @@ if [ ! -f Makefile ]; then
 fi
 make -j4
 make install
+# Resolve archives from the sources root: after `make install` the cwd is no
+# longer $R/src, so relative paths land elsewhere silently.
+cd "$R/src"
+# iw 6.9: source-derived link/flags; the package Makefile names no link deps.
+if [ ! -f iw-6.9.tar.xz ]; then
+ curl --fail --location --retry 2 --connect-timeout 10 --max-time 100 -o iw-6.9.tar.xz https://www.kernel.org/pub/software/network/iw/iw-6.9.tar.xz
+fi
+printf '%s  %s\n' 3f2db22ad41c675242b98ae3942dbf3112548c60a42ff739210f2de4e98e4894 iw-6.9.tar.xz | sha256sum -c -
+if [ ! -f iw-6.9/Makefile ]; then rm -rf iw-6.9; tar -xJf iw-6.9.tar.xz; fi
+cd iw-6.9
+PKG_CONFIG_LIBDIR="$R/prefix/lib/pkgconfig" make -j4 CC="${T}gcc" CFLAGS="-Os -I$R/prefix/include/libnl3" LDFLAGS="-static -L$R/prefix/lib"
 cd "$R/src/wpa_supplicant-2.11/wpa_supplicant"
 cp "$HERE/wpa-native.config" .config
 export PKG_CONFIG_LIBDIR="$R/prefix/lib/pkgconfig"
@@ -33,5 +44,5 @@ export PKG_CONFIG_PATH=
 CFLAGS="-Os -I$R/prefix/include/libnl3" LDFLAGS="-static -L$R/prefix/lib" LIBS="-lm -lpthread" make -j4 CC="${T}gcc" AR="${T}ar" wpa_supplicant wpa_cli
 "${T}gcc" -static -O2 -Wall -Wextra -Werror "$HERE/scsc-host-awake.c" -o "$R/scsc-host-awake.arm"
 file wpa_supplicant wpa_cli "$R/scsc-host-awake.arm"
-sha256sum wpa_supplicant wpa_cli "$R/scsc-host-awake.arm"
+sha256sum wpa_supplicant wpa_cli "$R/scsc-host-awake.arm" "$R/src/iw-6.9/iw"
 "${T}readelf" -l wpa_supplicant

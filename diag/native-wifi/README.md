@@ -2,8 +2,9 @@
 
 This is **diagnostic userspace, not a firmware release**. The unmodified hw11 RAM
 image can run these ARM32 static-PIE musl programs. No Android framework or kernel
-rebuild is required. WPA2/CCMP and DHCP have been observed, but ordinary TX and
-end-to-end gateway traffic still fail; see the [data-path receipt](../../docs/wifi-native-wpa-data-path-20261202.md).
+rebuild is required. WPA2/CCMP and DHCP have been observed once, but on a later
+fresh boot the same image was **rejected at association** and ordinary TX still
+fails; see the [data-path receipt](../../docs/wifi-native-wpa-data-path-20261202.md).
 
 ## Build
 
@@ -15,10 +16,15 @@ sh diag/native-wifi/build.sh /absolute/private-build-dir /absolute/toolchain/bin
 ```
 
 The script checks pinned upstream release hashes, builds static libnl 3.11.0,
-wpa_supplicant/wpa_cli 2.11 and the narrow SCSC ioctl helper. Internal crypto
-avoids an OpenSSL dependency. It does **not** publish source archives, binary
-outputs, vendor firmware or credentials. Buildroot's host-tools directory may
-need to be on PATH for flex/bison/pkg-config.
+wpa_supplicant/wpa_cli 2.11, iw 6.9 from the kernel.org tarball and the narrow
+SCSC ioctl helper. Internal crypto avoids an OpenSSL dependency. It does **not**
+publish source archives, binary outputs, vendor firmware or credentials.
+Buildroot's host-tools directory may need to be on PATH for flex/bison/pkg-config.
+
+The script `cd`s out of libnl after `make install`; a relative `curl -o` there
+silently writes the wrong file. Keep downloads anchored to `$R/src`, and give iw
+both `PKG_CONFIG_LIBDIR` and an explicit `-I$R/prefix/include/libnl3` — its
+Makefile finds libnl through pkg-config but not the headers.
 
 ## RAM-only use
 
@@ -43,9 +49,25 @@ Inject the real credential-bearing profile only through pinned SSH stdin into a
 in argv or publish the file or its hash. A normal client handles association
 retries and EAPOL; a temporary failure is not proof of an MCU-only defect.
 
+`iw` is the only way to toggle `power_save` and to run `station get`; WEXT is
+dead on this driver. Power save off, PMF off and a legacy hostapd profile were
+each tested and did **not** fix association — do not put them in a boot script.
+
 DHCP is a separate stage. The installed BusyBox `udhcpc` and default hook can be
 used, with `TMPDIR=/run` and an exact owned PID. Renew leases for tests longer
 than a short pilot. A DHCP lease is not a gateway/PASS result.
+
+## What `ASSOC-REJECT status_code=1` means here
+
+The M6's own `wpa_cli` reports `CTRL-EVENT-ASSOC-REJECT` with `status_code=1` for
+both the home router and an isolated hostapd. Code 1 is "unspecified failure", so
+it does **not** prove a wrong passphrase (that arrives later as EAPOL failure).
+It also reproduces with PMF off, 802.11n off and power save off.
+
+Two things follow. The control runs the client's retry loop, so one rejected
+CONNECT is not a dead end. And an AP-side log with no line for the client MAC
+cannot clear the client — the firmware may stop before transmitting, as it does
+for ordinary IP TX.
 
 ## SCSC private ioctl helper
 

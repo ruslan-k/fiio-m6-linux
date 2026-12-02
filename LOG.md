@@ -3,6 +3,30 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (fresh boot: association rejected; BT and mixer still fine)
+
+- **Change:** none to the image. Fresh RAM boot of the same hash-verified hw11
+  image; native wpa_supplicant 2.11 + wpa_cli 2.11 + iw 6.9 re-delivered over
+  pinned SSH with SHA-256 read-back.
+- **Evidence:** home router rejected 4 association attempts with
+  `status_code=1`; an isolated WPA2 AP and a legacy hostapd (no PMF, no HT) also
+  rejected. 230 status samples: 0 `COMPLETED`. power_save off, PMF off and the
+  legacy AP each failed separately. Ordinary TX was already failing.
+- **Correction:** the client does retry — earlier "one CONNECT per boot" was
+  wrong. An AP log without a client-MAC line is not proof of AP-side health,
+  because the firmware may stop before transmitting.
+- **BT/audio:** rebuilt A2DP binary (`c37224e6…`, Makefile object order; the old
+  `11f8d2fb…` is not reproducible) reached `HCI_STATE_WORKING` on this boot;
+  master volume auto-applied `134,134`. Neither is a full acceptance run.
+- **Build:** `diag/native-wifi/build.sh` now also builds iw 6.9 and no longer
+  loses its cwd after `make install`; `diag/btstack-scsc/build-a2dp-scsc.sh`
+  adds a reproducible link.
+- **Rollback:** isolated AP unit, DHCP unit, hostapd profile, secret file and
+  test address all removed; host radio managed and disconnected; Ethernet
+  default route preserved. Device untouched outside RAM; native daemon retained
+  idle with no networks.
+- **Details:** [assoc reject on boot 2](docs/wifi-assoc-reject-boot2-20261202.md).
+
 ## 2026-12-02 (native WPA2 + DHCP; ordinary TX narrowed, not fixed)
 
 - **Change:** build target-native musl wpa_supplicant/wpa_cli 2.11 with libnl
