@@ -26,16 +26,23 @@ KERNEL_OFFSET = 4096
 DIAGNOSTIC_ARGS = ' rdinit=/init m6.boot=ramdiag loglevel=7 panic=10'
 
 
-def build_adapter(kernel, ramdisk, dtb, stock_cmdline) -> dict[str, Any]:
+def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='') -> dict[str, Any]:
     if len(kernel) < 64 or kernel[56:60] != b'ARMd':
         raise ValueError('expected the unchanged stock ARM64 Linux Image')
     if not ramdisk or not stock_cmdline or '\n' in stock_cmdline or '\0' in stock_cmdline:
         raise ValueError('missing initramfs or invalid command line')
+    if (any(c in extra_args for c in '\r\n\0') or
+            (extra_args and not extra_args.startswith(' '))):
+        raise ValueError('invalid extra kernel arguments')
+    bootargs = stock_cmdline + DIAGNOSTIC_ARGS + extra_args
+    cmdline = bootargs.encode()
+    if len(cmdline) >= 512:
+        raise ValueError('diagnostic command line exceeds Android v0 header')
     footprint = struct.unpack_from('<Q', kernel, 16)[0]
     if footprint and KERNEL_ENTRY + footprint > RAMDISK_DESTINATION:
         raise ValueError('kernel footprint overlaps stock ramdisk destination')
     tree = fdt.parse_dtb(dtb)
-    tree.set_property('bootargs', stock_cmdline + DIAGNOSTIC_ARGS, '/chosen', create=False)
+    tree.set_property('bootargs', bootargs, '/chosen', create=False)
     tree.set_property('linux,initrd-start', [0, RAMDISK_DESTINATION], '/chosen', create=False)
     tree.set_property('linux,initrd-end', [0, RAMDISK_DESTINATION + len(ramdisk)],
                       '/chosen', create=False)
@@ -114,9 +121,6 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline) -> dict[str, Any]:
                   dtb_destination=DTB_DESTINATION, dtb_copy_bytes=len(dp),
                   kernel_entry=KERNEL_ENTRY, instruction_bytes=len(code))
     # Dedicated transport: the stock-Image packer deliberately rejects adapters.
-    cmdline = (stock_cmdline + DIAGNOSTIC_ARGS).encode()
-    if len(cmdline) >= 512:
-        raise ValueError('diagnostic command line exceeds Android v0 header')
     identity = hashlib.sha1()
     for part in (payload, rp, b''):
         identity.update(part)

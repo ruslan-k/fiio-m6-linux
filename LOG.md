@@ -3,6 +3,33 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Bootstrap audit after physical restart (0b6baca8)
+
+- **Recovery:** Android 1.0.4 reached `sys.boot_completed=1`, fresh boot UUID
+  `0b6baca8-3e84-40bc-9c80-2f95c59c3d20`. No new RAM boot, filesystem write on
+  the M6, or flash was performed during this audit. Pstore was copied privately.
+- **Proven defect:** both old present/absent image headers contained a digest,
+  but neither handoff DTB did. The experimental builder omitted `extra_args`
+  from `/chosen/bootargs`. Old A/B labels do not establish the tested branch.
+- **Change:** one validated bootargs string now feeds the Android header and
+  DTB; remove the unused experimental runtime branch from the working builder,
+  retaining its source privately. No kernel/assembly/relocation changes.
+- **Evidence:** regression tests first failed on the actual working builder;
+  after correction all 39 M6 tests pass. Both new real transports pass emulation
+  and header/DTB equality. The missing-token image now truly has no token. The
+  default large-initrd image is byte-identical to its previously booted baseline.
+- **Corrections:** vendor-init byte identity does not prove a working Android
+  fallback. Zeroed kallsyms cannot identify `zonelists_mutex`. The script checks
+  token presence, not its value, and still has unsafe PID/mount/error ordering.
+  Previous claims that all failures return safely to Android are withdrawn.
+- **Consultation:** high-level `m6-dtb-correction-07` review selects an offline
+  instrumentation/error-path gate, not another immediate RAM boot. Response is
+  saved at [plans/compasos-offline-gate-07.md](plans/compasos-offline-gate-07.md).
+- **Result:** fixed transports are built/emulated, NOT hardware-accepted and NOT
+  flashed. Leave stock Android running. Parsed evidence:
+  [DTB audit](docs/compasos-bootstrap-dtb-audit-0b6baca8.json).
+
+
 ## 2026-12-02 (bootstrap ramdisk built; internal flash blocked by recovery gate)
 
 - **Change:** the stocks' `mmcblk0p28` is 5 242 880 B and the CompasOS rootfs is

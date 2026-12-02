@@ -142,6 +142,21 @@ class RamAdapterTests(unittest.TestCase):
         offset = 2048 + ((fields[0] + 2047) // 2048) * 2048
         self.assertEqual(image[offset:offset + fields[2]], bundle['ramdisk_padded'])
 
+    def test_extra_arguments_match_in_header_and_kernel_dtb(self):
+        extra = ' m6.comp[rootfs_sha256]=' + 'a' * 64
+        bundle = self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,
+                                      'stock arguments', extra_args=extra)
+        header = bundle['image'][64:576].split(b'\0', 1)[0]
+        dtb_args = fdt_properties(bundle['dtb'])[('/chosen', 'bootargs')].rstrip(b'\0')
+        self.assertEqual(header, dtb_args)
+        self.assertTrue(dtb_args.endswith(extra.encode()))
+
+    def test_invalid_extra_arguments_are_rejected(self):
+        for extra in ('token-without-separator', ' x=1\n', ' x=1\r', ' x=\0', ' x=' + 'a' * 512):
+            with self.subTest(extra=repr(extra)), self.assertRaises(ValueError):
+                self.m.build_adapter(self.kernel, self.ramdisk, self.dtb,
+                                     'stock arguments', extra_args=extra)
+
     def test_wrong_kernel_or_overlapping_payload_is_rejected(self):
         for bad in (b'not an ARM64 Image', self.kernel + bytes(20 * 1024 * 1024)):
             with self.assertRaises(ValueError):

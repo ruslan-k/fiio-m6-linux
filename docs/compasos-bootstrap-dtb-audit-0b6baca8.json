@@ -1,0 +1,62 @@
+{
+  "stock_recovery": {
+    "boot_id": "0b6baca8-3e84-40bc-9c80-2f95c59c3d20",
+    "build": "1.0.4",
+    "boot_completed": "1"
+  },
+  "old_actual_transports": {
+    "present": {
+      "sha256": "3e010edb75e3220ed352bb512c0e3fb1d7ac29c583cd4511a22909427c34fc3a",
+      "header_has_digest": true,
+      "dtb_has_digest": false,
+      "header_equals_dtb": false
+    },
+    "absent": {
+      "sha256": "e8b41a98de8962edbfcd1be0f78725b4c7a6d3f5eb0dd0fe38201a982622743f",
+      "header_has_digest": true,
+      "dtb_has_digest": false,
+      "header_equals_dtb": false
+    }
+  },
+  "fixed_artifacts": {
+    "variants": {
+      "present": {
+        "image_sha256": "c3f02af3134e664d2c639041d429df56476eb7cbf534ed2a70ce7d5a36885085",
+        "bytes": 16852992,
+        "header_equals_dtb": true,
+        "dtb_has_digest": true,
+        "emulator": {
+          "memory_writes": 2105460,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "5457cae4b540d46fb0c843eb1da9e69650e8c0f80c7c58b99e3118ca75e0405c"
+        },
+        "device_boot_tested": false
+      },
+      "forced-fallback": {
+        "image_sha256": "abf970f4205b2677f6d9a68c7605208954e4af91085e55fd70bf1b951f6537a6",
+        "bytes": 16852992,
+        "header_equals_dtb": true,
+        "dtb_has_digest": false,
+        "emulator": {
+          "memory_writes": 2105449,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "5457cae4b540d46fb0c843eb1da9e69650e8c0f80c7c58b99e3118ca75e0405c"
+        },
+        "device_boot_tested": false
+      }
+    },
+    "legacy_image_byte_identical": true,
+    "legacy_sha256": "181c195a22706f9e248e0da8b5bc011f47d78155fff121ade6ff96de7d1d9f95",
+    "board_tests_passed": 39,
+    "flash_performed": false
+  },
+  "interpretation": "old present/absent contrast invalid; header and handoff DTB disagreed",
+  "hardware_cause_of_prior_hangs": "unknown",
+  "new_ram_boots": 0,
+  "new_internal_writes": 0,
+  "next_gate": "offline instrumentation and error-path tests; do not boot or flash current bootstrap"
+}
