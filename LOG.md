@@ -3,6 +3,31 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## 2026-12-02 (bootstrap ramdisk built; internal flash blocked by recovery gate)
+
+- **Change:** the stocks' `mmcblk0p28` is 5 242 880 B and the CompasOS rootfs is
+  24 667 024 B, so the RAM candidate cannot be written into the ramdisk
+  partition. New `build_internal_ramdisk.py` emits a 3 478 069 B stock-format
+  uImage holding BusyBox, musl, `/init` and a byte-identical vendor Android init
+  as `/stock-init`; `/init` verifies the rootfs digest from the command line,
+  streams the rootfs from an ext4 carrier into tmpfs and `switch_root`s into it,
+  and otherwise runs `/stock-init`.
+- **Evidence:** rootfs written to `p43` (cache) and read back read-only with the
+  same SHA-256 `037fe6c2…` before and after remount, `gzip -t` clean, no
+  pre-existing file changed. 37 M6 tests pass. `fastboot boot` of the adapter
+  transport reached userspace four times without a CompasOS session: two silent
+  boots, two returns to fastboot; the port then stopped enumerating
+  (`error -71`). Prior boot backups of `kernel/ramdisk/dtb/recovery/bootimg`
+  hash-matched the live device.
+- **Outcome:** nothing flashed. p28 was not written, so the flash decision is
+  unchanged: the Android-fallback path of this uImage is not yet proven on
+  hardware, and the device has no key-based fastboot entry to fall back on.
+- **Rollback/end state:** stock partitions untouched; the only device-side change
+  is the added `compasos/` directory on `p43`.
+- **Report:** [bootstrap ramdisk](docs/compasos-bootstrap-ramdisk-20261202.md).
+
+## 2026-12-02 (microSD settings survive a fresh RAM boot)
+
 ## 2026-12-02 (microSD settings survive a fresh RAM boot)
 
 - **Change:** after owner inserted the card, inspect FAT32 read-only, then add

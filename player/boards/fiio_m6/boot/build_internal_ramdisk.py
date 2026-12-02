@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Build the M6 bootstrap ramdisk (the piece that must fit the 5 MiB ramdisk
+partition) and the CompasOS rootfs archive that bootstraps it from eMMC.
+
+The bootstrap is a stock-format uImage holding BusyBox, musl, `/init` and a
+byte-identical copy of the Android 1.0.4 init as `/stock-init`. `/init` mounts
+the ext4 carrier read-only, verifies the pinned digest of
+`compasos/rootfs.cpio.gz`, streams it into tmpfs and switch_root's into it; any
+failure starts `/stock-init`, i.e. ordinary Android.
+
+This tool never writes a device or an internal filesystem.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import stat
+import struct
+import zlib
+
+from build_initramfs import ROOTFS_SHA256, make_uimage, pack_newc, read_newc, tar_entries
+
+HERE = Path(__file__).resolve().parent
+LIMIT = 5 * 1024 * 1024
+
+
+def build_bootstrap(baseline, stock_partition, rootfs_sha256):
+    fields = struct.unpack('>7I4B32s', stock_partition[:64])
+    if fields[0] != 0x27051956 or fields[7:10] != (5, 22, 3):
+        raise ValueError('not an M6 stock ramdisk uImage')
+    header = bytearray(stock_partition[:64])
+    struct.pack_into('>I', header, 4, 0)
+    fallback = stock_partition[64:64 + fields[3]]
+    if zlib.crc32(header) & 0xffffffff != fields[1] or zlib.crc32(fallback) & 0xffffffff != fields[6]:
+        raise ValueError('stock ramdisk CRC mismatch')
+    stock_entries = read_newc(gzip.decompress(fallback))
+    if 'init' not in stock_entries or len(rootfs_sha256) != 64:
+        raise ValueError('missing stock init or rootfs digest')
+    entries = {name: dict(baseline[name]) for name in ('bin/busybox', 'lib/libc.so', 'lib/ld-musl-armhf.so.1')}
+    for name in ('bin', 'lib', 'dev', 'etc', 'proc', 'sys', 'mnt', 'newroot'):
+        entries[name] = dict(mode=stat.S_IFDIR | 0o755, data=b'')
+    for name in ('sh', 'mount', 'umount', 'mkdir', 'cat', 'sha256sum', 'gzip', 'cpio',
+                 'switch_root', 'test', 'echo'):
+        entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
+    entries['dev/console'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=5, minor=1)
+    entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=(HERE / 'm6-bootstrap-init.sh').read_bytes())
+    entries['stock-init'] = stock_entries['init']
+    entries['stock.cpio.gz'] = dict(mode=stat.S_IFREG | 0o600, data=fallback)
+    entries['etc/rootfs.sha256'] = dict(mode=stat.S_IFREG | 0o644,
+        data=(rootfs_sha256 + '  /mnt/compasos/rootfs.cpio.gz\n').encode())
+    compressed = gzip.compress(pack_newc(entries), compresslevel=9, mtime=0)
+    image = make_uimage(compressed, stock_partition)
+    if len(image) > LIMIT:
+        raise ValueError('bootstrap exceeds the actual ramdisk partition')
+    decoded = read_newc(gzip.decompress(compressed))
+    assert decoded['stock.cpio.gz']['data'] == fallback
+    assert decoded['stock-init']['data'] == stock_entries['init']['data']
+    assert decoded['init']['data'] == entries['init']['data']
+    return compressed, image
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--base-rootfs', type=Path, required=True)
+    p.add_argument('--stock-ramdisk', type=Path, required=True)
+    p.add_argument('--compas-rootfs', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
+    a = p.parse_args()
+    if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
+        raise ValueError('base rootfs differs from the pinned build')
+    compas = a.compas_rootfs.read_bytes()
+    if compas[:2] != b'\x1f\x8b' or 'sbin/init' not in read_newc(gzip.decompress(compas)):
+        raise ValueError('CompasOS rootfs is not a gzip cpio with /sbin/init')
+    digest = hashlib.sha256(compas).hexdigest()
+    compressed, uimage = build_bootstrap(tar_entries(a.base_rootfs), a.stock_ramdisk.read_bytes(), digest)
+    a.output.mkdir(parents=True, exist_ok=False)
+    artifacts = {'bootstrap.cpio.gz': compressed, 'ramdisk-bootstrap.uimg': uimage,
+                 'compasos/rootfs.cpio.gz': compas,
+                 'compasos/rootfs.cpio.gz.sha256': (digest + '  rootfs.cpio.gz\n').encode()}
+    for name, data in artifacts.items():
+        (a.output / name).parent.mkdir(parents=True, exist_ok=True)
+        (a.output / name).write_bytes(data)
+    report = {'partition_limit': LIMIT, 'fits_partition': len(uimage) <= LIMIT,
+        'partition_writes': False, 'rootfs_sha256': digest, 'rootfs_bytes': len(compas),
+        'carrier': 'ext4 partition holding compasos/rootfs.cpio.gz',
+        'artifacts': {n: {'bytes': len(b), 'sha256': hashlib.sha256(b).hexdigest()} for n, b in artifacts.items()}}
+    (a.output / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n')
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    main()
