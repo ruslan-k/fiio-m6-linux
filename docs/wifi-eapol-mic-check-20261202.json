@@ -1,0 +1,47 @@
+{
+  "captured_ethernet_frames": 9,
+  "eapol_frames": 8,
+  "records": [
+    {
+      "kind": "M1",
+      "replay": 1
+    },
+    {
+      "kind": "M2",
+      "replay": 1,
+      "mic_valid": true,
+      "key_data_bytes": 22
+    },
+    {
+      "kind": "M1",
+      "replay": 2
+    },
+    {
+      "kind": "M2",
+      "replay": 2,
+      "mic_valid": true,
+      "key_data_bytes": 22
+    },
+    {
+      "kind": "M1",
+      "replay": 3
+    },
+    {
+      "kind": "M2",
+      "replay": 3,
+      "mic_valid": true,
+      "key_data_bytes": 22
+    },
+    {
+      "kind": "M1",
+      "replay": 4
+    },
+    {
+      "kind": "M2",
+      "replay": 4,
+      "mic_valid": true,
+      "key_data_bytes": 22
+    }
+  ],
+  "note": "MIC recomputed offline from saved host PSK; no key or nonce material exported."
+}
