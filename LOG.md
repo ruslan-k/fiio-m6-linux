@@ -3,6 +3,28 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Android in-place probe 13 (same SError; original RAM root retained)
+
+- **Change:** diagnostic Android branch restores its exact backed-up archive
+  in the initial RAM root instead of creating tmpfs/moving root. Require RAM
+  filesystem before writes and rename the running init before replacement.
+  Watchdog and unpack/exec errors remain. Default probe-09 diagnostic rebuilds
+  byte-identically; no kernel or production shell-bootstrap change.
+- **Checks:** original-root host fixture and corrupt/missing-rc stops; 53 tests
+  pass, zero skipped; actual ARM payload and transport build/emulate correctly.
+- **Hardware:** one RAM run. In-place restore and Android handoff markers appear,
+  then ueventd and ADB; boot UUID `38797d2c-da3e-4d0b-af31-0767fe84d840`.
+  sys.boot_completed remains empty. SError 0xbf000000 at 26.886048, then IABT
+  and panic at 26.906763. Retaining original root does not prevent the failure.
+- **Recovery:** fastboot returns before watchdog deadline (no watchdog marker),
+  then host fastboot reboot restores Android 1.0.4 with completed startup,
+  native cmdline and UUID `ed3069c4-4be2-49cf-99a3-47da491ea1ff`.
+  No physical recovery or boot-partition write. Further attempts stopped.
+- **Outcome:** fallback FAIL; cause unresolved. No blame assigned to netfilter
+  merely from interrupted process. Android/Magisk startup writes not measured.
+- **Report:** [in-place A/B](docs/compasos-android-inplace-13.md),
+  [build and marker receipts](docs/compasos-android-inplace-13.json).
+
 ## Offline gate 12 (SError ordering; DT-property control; no device reboot)
 
 - **Finding:** earliest recorded exception is Error handler `0xbf000000`

@@ -77,26 +77,43 @@ int main(int argc, char **argv) {
     if (strstr(cmdline, "m6.comp[rootfs_sha256]="))
         stop("M6_BOOTSTRAP_STOP_DIGEST_PRESENT");
     mark("M6_BOOTSTRAP_DIGEST_ABSENT");
-    unsigned long root_flags = MS_NOSUID;
 #ifdef DIAG_ANDROID_HANDOFF
-    /* Android exec-domain transitions hit check_nnp_nosuid even in permissive mode. */
-    root_flags = 0;
-#endif
+    /* Restore in the native RAM root; Android/Magisk may depend on its identity. */
+    if (statfs("/", &fs) || (fs.f_type != RAMFS_MAGIC && fs.f_type != TMPFS_MAGIC))
+        stop("M6_BOOTSTRAP_STOP_ROOT_NOT_RAM");
+    if (rename("/init", "/m6-diagnostic-init")) stop("M6_BOOTSTRAP_STOP_SAVE_INIT");
+    mark("M6_BOOTSTRAP_ANDROID_RESTORE_IN_PLACE");
+#else
     if ((mkdir("/newroot", 0755) && access("/newroot", F_OK)) ||
-        mount("tmpfs", "/newroot", "tmpfs", root_flags, "size=192m,mode=0755"))
+        mount("tmpfs", "/newroot", "tmpfs", MS_NOSUID, "size=192m,mode=0755"))
         stop("M6_BOOTSTRAP_STOP_TMPFS");
+#endif
     pid_t child = fork();
     if (child < 0) stop("M6_BOOTSTRAP_STOP_FORK");
     if (!child) {
         execl("/bin/sh", "sh", "-c",
+#ifdef DIAG_ANDROID_HANDOFF
+              "set -o pipefail; export PATH=/bin; cd / && "
+              "gzip -dc /stock.cpio.gz | cpio -idm --quiet",
+#else
               "set -o pipefail; export PATH=/bin; cd /newroot && "
               "gzip -dc /stock.cpio.gz | cpio -idm --quiet && "
-              "cp /init /newroot/m6-diagnostic-init", (char *)NULL);
+              "cp /init /newroot/m6-diagnostic-init",
+#endif
+              (char *)NULL);
         _exit(127);
     }
     int status;
     if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status))
         stop("M6_BOOTSTRAP_STOP_UNPACK");
+#ifdef DIAG_ANDROID_HANDOFF
+    if (access("/init", X_OK) || access("/init.rc", R_OK))
+        stop("M6_BOOTSTRAP_STOP_ROOT_CONTENTS");
+    mark("M6_BOOTSTRAP_STOCK_UNPACK_OK");
+    if (umount2("/proc", MNT_DETACH)) stop("M6_BOOTSTRAP_STOP_UMOUNT_PROC");
+    mark("M6_BOOTSTRAP_HANDOFF_ANDROID");
+    execl("/init", "init", (char *)NULL);
+#else
     if (access("/newroot/init", X_OK) || access("/newroot/init.rc", R_OK) ||
         access("/newroot/m6-diagnostic-init", X_OK))
         stop("M6_BOOTSTRAP_STOP_ROOT_CONTENTS");
@@ -107,10 +124,6 @@ int main(int argc, char **argv) {
     if (chdir("/newroot")) stop("M6_BOOTSTRAP_STOP_CHDIR_NEWROOT");
     if (mount(".", "/", NULL, MS_MOVE, NULL)) stop("M6_BOOTSTRAP_STOP_ROOT_MOVE");
     if (chroot(".") || chdir("/")) stop("M6_BOOTSTRAP_STOP_CHROOT");
-#ifdef DIAG_ANDROID_HANDOFF
-    mark("M6_BOOTSTRAP_HANDOFF_ANDROID");
-    execl("/init", "init", (char *)NULL);
-#else
     execl("/m6-diagnostic-init", "m6-diagnostic-init", "newroot", (char *)NULL);
 #endif
     stop("M6_BOOTSTRAP_STOP_EXEC");
