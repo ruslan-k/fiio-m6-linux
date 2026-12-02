@@ -45,6 +45,28 @@ class InternalRamdiskTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_bootstrap(baseline, stock, 'short')
 
+    def test_carrier_init_replaces_shell_and_rejects_bad_variants(self):
+        fixture = gzip.compress(pack_newc({'init': dict(mode=stat.S_IFREG | 0o755, data=b'stock')}), mtime=0)
+        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk')
+        stock = make_uimage(fixture, template)
+        baseline = {n: dict(mode=stat.S_IFREG | 0o755, data=b'dep') for n in
+                    ('bin/busybox', 'lib/libc.so', 'lib/ld-musl-armhf.so.1')}
+        elf = bytearray(84)
+        elf[:6] = b'\x7fELF\x01\x01'
+        struct.pack_into('<H', elf, 18, 40)
+        struct.pack_into('<I', elf, 28, 52)
+        struct.pack_into('<HH', elf, 42, 32, 1)
+        compressed, _ = build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf))
+        entries = read_newc(gzip.decompress(compressed))
+        self.assertEqual(entries['init']['data'], bytes(elf))
+        # The C init unpacks and verifies through busybox applets.
+        for applet in ('sha256sum', 'gzip', 'cpio', 'umount', 'sleep'):
+            self.assertEqual(entries['bin/' + applet]['data'], b'busybox')
+        with self.assertRaises(ValueError):
+            build_bootstrap(baseline, stock, DIGEST, carrier_init=b'#!/bin/sh\n')
+        with self.assertRaises(ValueError):
+            build_bootstrap(baseline, stock, DIGEST, carrier_init=bytes(elf), diagnostic_init=bytes(elf))
+
 
 if __name__ == '__main__':
     unittest.main()

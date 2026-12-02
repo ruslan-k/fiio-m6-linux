@@ -3,6 +3,25 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier bootstrap 21 (C init; USB never returned, needs power cycle)
+
+- **Change:** replace the shell carrier bootstrap with static ARM32 C init.
+  Reason: test 20's log shows stock Android init as PID 1 — the shell died at
+  its first `set -o pipefail` (ash) and its "fallbacks" switched into a stock
+  copy. C init reports each stage with a marker and distinguishable child exit
+  codes (10 = digest mismatch), mounts carrier `ro,noload`, sets panic=10 and
+  arms a detached 900 s reboot guard before switch_root. 58/58 tests.
+- **Device:** one RAM boot; USB left at 9 s and did not return for ~195 s (no
+  ADB, no SSH, no 04e8/18d1 device). No marker readable, so neither pass nor
+  failure is established. Host sees no device — same controller state as the
+  earlier `error -71`, which needed a full power cycle.
+- **Blocker:** needs the owner to power-cycle the M6 and reconnect USB; then
+  read console-ramoops before any other action.
+- **Rollback:** no boot-partition writes; last verified native Android identity
+  was UUID `385eea93-3630-43cf-9eab-4b1236181d99`.
+- **Report:** [C init and USB loss](docs/compasos-carrier-cinit-21.md),
+  [receipt](docs/compasos-carrier-cinit-21.json).
+
 ## Carrier bootstrap 20 (first real CompasOS launch attempt: FAIL, eMMC stall)
 
 - **Change:** fix shell PID-1 guard to exit before any mount (regression test RED

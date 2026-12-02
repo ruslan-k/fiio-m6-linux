@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 5 * 1024 * 1024
 
 
-def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init=None):
+def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init=None, carrier_init=None):
     fields = struct.unpack('>7I4B32s', stock_partition[:64])
     if fields[0] != 0x27051956 or fields[7:10] != (5, 22, 3):
         raise ValueError('not an M6 stock ramdisk uImage')
@@ -46,7 +46,18 @@ def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init
                  'switch_root', 'test', 'echo'):
         entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
     entries['dev/console'] = dict(mode=stat.S_IFCHR | 0o600, data=b'', major=5, minor=1)
-    entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=(HERE / 'm6-bootstrap-init.sh').read_bytes())
+    if carrier_init is not None:
+        if (len(carrier_init) < 52 or carrier_init[:6] != b'\x7fELF\x01\x01' or
+                struct.unpack_from('<H', carrier_init, 18)[0] != 40 or
+                struct.unpack_from('<HH', carrier_init, 42)[1] == 0):
+            raise ValueError('carrier init must be static ARM32 little-endian ELF')
+        entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=carrier_init)
+        for name in ('sha256sum', 'gzip', 'cpio', 'umount', 'pause', 'sleep'):
+            entries['bin/' + name] = dict(mode=stat.S_IFLNK | 0o777, data=b'busybox')
+    else:
+        entries['init'] = dict(mode=stat.S_IFREG | 0o755, data=(HERE / 'm6-bootstrap-init.sh').read_bytes())
+    if diagnostic_init is not None and carrier_init is not None:
+        raise ValueError('diagnostic and carrier inits are separate variants')
     if diagnostic_init is not None:
         if (len(diagnostic_init) < 52 or diagnostic_init[:6] != b'\x7fELF\x01\x01' or
                 struct.unpack_from('<H', diagnostic_init, 18)[0] != 40):
@@ -83,6 +94,7 @@ def main():
     p.add_argument('--compas-rootfs', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--diagnostic-init', type=Path, help='static ARM32 m6-bootstrap-diag binary; no carrier access')
+    p.add_argument('--carrier-init', type=Path, help='static ARM32 m6-bootstrap-carrier binary; real CompasOS handoff')
     a = p.parse_args()
     if hashlib.sha256(a.base_rootfs.read_bytes()).hexdigest() != ROOTFS_SHA256:
         raise ValueError('base rootfs differs from the pinned build')
@@ -91,7 +103,8 @@ def main():
         raise ValueError('CompasOS rootfs is not a gzip cpio with /sbin/init')
     digest = hashlib.sha256(compas).hexdigest()
     compressed, uimage = build_bootstrap(tar_entries(a.base_rootfs), a.stock_ramdisk.read_bytes(), digest,
-        diagnostic_init=a.diagnostic_init.read_bytes() if a.diagnostic_init else None)
+        diagnostic_init=a.diagnostic_init.read_bytes() if a.diagnostic_init else None,
+        carrier_init=a.carrier_init.read_bytes() if a.carrier_init else None)
     a.output.mkdir(parents=True, exist_ok=False)
     artifacts = {'bootstrap.cpio.gz': compressed, 'ramdisk-bootstrap.uimg': uimage,
                  'compasos/rootfs.cpio.gz': compas,
@@ -100,7 +113,8 @@ def main():
         (a.output / name).parent.mkdir(parents=True, exist_ok=True)
         (a.output / name).write_bytes(data)
     report = {'partition_limit': LIMIT, 'fits_partition': len(uimage) <= LIMIT,
-        'diagnostic_only': a.diagnostic_init is not None, 'hardware_accepted': False,
+        'diagnostic_only': a.diagnostic_init is not None, 'carrier_handoff_init': a.carrier_init is not None,
+        'hardware_accepted': False,
         'partition_writes': False, 'rootfs_sha256': digest, 'rootfs_bytes': len(compas),
         'carrier': 'ext4 partition holding compasos/rootfs.cpio.gz',
         'artifacts': {n: {'bytes': len(b), 'sha256': hashlib.sha256(b).hexdigest()} for n, b in artifacts.items()}}

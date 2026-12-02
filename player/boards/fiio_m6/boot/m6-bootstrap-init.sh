@@ -44,7 +44,7 @@ case "$bootargs" in
     *' m6.comp[rootfs_sha256]='*) ;;
     *)
         echo 'M6_BOOTSTRAP: no pinned rootfs digest on the command line'
-        run_stock_init
+        exit 0
         ;;
 esac
 carrier=''
@@ -60,19 +60,19 @@ for dev in /dev/loop* /dev/mmcblk0p43; do
 done
 if [ -z "$carrier" ]; then
     echo 'M6_BOOTSTRAP: no verified CompasOS rootfs carrier'
-    run_stock_init
+    exit 0
 fi
 echo "M6_BOOTSTRAP_CARRIER=$carrier"
 mount -t tmpfs -o size=192m,mode=0755 tmpfs /newroot || exit 1
 if ! (cd /newroot && gzip -dc /mnt/compasos/rootfs.cpio.gz | cpio -idm --quiet); then
     echo 'M6_BOOTSTRAP: rootfs unpack failed'
     umount /mnt
-    run_stock_init
+    exit 0
 fi
 umount /mnt || exit 1
 test -x /newroot/sbin/init || {
     echo 'M6_BOOTSTRAP: rootfs has no /sbin/init'
-    run_stock_init
+    exit 0
 }
 # CompasOS expects /usr/data to be writable; without a state carrier it gets a
 # tmpfs so nothing is silently written into RAM and lost.

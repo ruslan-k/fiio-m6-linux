@@ -1,0 +1,67 @@
+{
+  "build": {
+    "init": "static ARM32 C bootstrap",
+    "bootstrap_uimage_bytes": 3509477,
+    "bootstrap_sha256": "40d5779e9f7275bc9953abaaeabfb5bad6fd59e187dbf88a8cb0755612942193",
+    "carrier_sha256": "037fe6c2aacd9f85cdde6c8567045cdb8de1b6d91b8fb208ed07dfa002005cca",
+    "ram_image_sha256": "cf3eab1990ccc4215fde9249401359aa9235d68bbc23faae819e2d12dbce7e7f",
+    "ram_image_bytes": 16883712,
+    "emulator": {
+      "memory_writes": 2109379,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "a9e713b9e6e8d30650cb63d4a6decd428bae212f869b0ad7769c76ba2f7eb5fe"
+    },
+    "guard_seconds": 900,
+    "arming_marker": "/m6-armed (in newroot)",
+    "panic_sysctl": "10 s",
+    "stock_fallback_in_bootstrap": false,
+    "note": "failure parks PID 1 so panic/reboot path is observable; no automatic Android fallback in this variant"
+  },
+  "hardware": {
+    "flash_commands": 0,
+    "events": [
+      {
+        "seconds": 0.01,
+        "state": "fastboot"
+      },
+      {
+        "seconds": 9.07,
+        "state": "absent"
+      }
+    ],
+    "ssh_connected": false,
+    "before_android": [
+      "1",
+      "1.0.4",
+      "385eea93-3630-43cf-9eab-4b1236181d99"
+    ],
+    "boot": {
+      "rc": 0,
+      "output": "Sending 'boot.img' (16488 KB)                      OKAY [  0.415s]\nBooting                                            OKAY [  0.505s]\nFinished. Total time: 0.939s\n"
+    },
+    "end_state": "absent_after_150s",
+    "elapsed_seconds": 150.84,
+    "usb_after": []
+  },
+  "tests": {
+    "passed": 58,
+    "skipped": 0
+  },
+  "outcome": "no USB enumeration and no SSH for >=195 s; CompasOS handoff not observed (neither pass nor a failure marker)",
+  "device_state": "operator physical action required; no adb/fastboot device; USB controller previously needed a full power cycle after error -71",
+  "flash_commands": 0,
+  "boot_partition_writes": false,
+  "not_established": [
+    "whether the C bootstrap ran",
+    "carrier digest result",
+    "CompasOS init start",
+    "cause of the missing USB path"
+  ],
+  "next_if_device_recovers": [
+    "read /sys/fs/pstore/console-ramoops before any other action",
+    "classify earliest fault by timestamp",
+    "if log empty: likely silent hang; add UART-free early markers only after evidence"
+  ]
+}
