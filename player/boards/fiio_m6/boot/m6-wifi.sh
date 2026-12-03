@@ -1,19 +1,26 @@
 #!/bin/sh
-# Explicit, RAM-only lifecycle; never autostart or save a network credential.
+# Explicit lifecycle. The profile lives in RAM; when a card is mounted it is
+# copied to and from the card's state dir so a network survives reboots. The
+# image itself never carries credentials.
 set -eu
 R=/run/m6-wpa
-CONFIG=$R/state/wpa.conf
+STATE=/usr/data/.wifi          # .compasos-m6 when a card is mounted, tmpfs otherwise
+PERSIST=$STATE/wpa.conf
+CONFIG=$R/state/wpa.conf       # tmpfs: the supplicant drops to AID_WIFI, vfat has no chown
 PID=$R/state/wpa.pid
 export LD_LIBRARY_PATH=$R
 case ${1:-status} in
     start)
-        [ -f "$CONFIG" ] && [ ! -L "$CONFIG" ] || {
-            echo "Supply the private RAM profile at $CONFIG" >&2; exit 2;
-        }
         [ ! -L "$R/state" ] && [ ! -L /var/run/wpa_supplicant ] || exit 2
         mkdir -p "$R/state" /var/run/wpa_supplicant
         chown 1010:1010 "$R/state" /var/run/wpa_supplicant
         chmod 700 "$R/state" /var/run/wpa_supplicant
+        if [ ! -f "$CONFIG" ] && [ -f "$PERSIST" ] && [ ! -L "$PERSIST" ]; then
+            cp "$PERSIST" "$CONFIG" || echo 'Remembered profile is unreadable' >&2
+        fi
+        [ -f "$CONFIG" ] && [ ! -L "$CONFIG" ] || {
+            echo "Supply the private profile at $PERSIST (or $CONFIG)" >&2; exit 2;
+        }
         chown 1010:1010 "$CONFIG"
         chmod 600 "$CONFIG"
         if "$R/wpa-command" PING 2>/dev/null | grep -qx PONG; then
@@ -30,6 +37,10 @@ case ${1:-status} in
         n=0
         while [ "$n" -lt 15 ]; do
             if /run/m6-wpa/wpa-command PING 2>/dev/null | grep -qx PONG; then
+                # This build parses the profile but never issues CONNECT itself;
+                # without these two a supplied profile stays DISCONNECTED.
+                "$R/wpa-command" ENABLE_NETWORK all >/dev/null 2>&1 || true
+                "$R/wpa-command" REASSOCIATE >/dev/null 2>&1 || true
                 echo 'M6_WPA_READY'; exit 0
             fi
             n=$((n+1)); sleep 1
@@ -41,7 +52,12 @@ case ${1:-status} in
         "$R/wpa-command" STATUS
         ;;
     stop)
-        "$R/wpa-command" TERMINATE
+        "$R/wpa-command" TERMINATE || true
+        # save_config writes into the RAM copy, so remember it while the card lasts.
+        if [ -s "$CONFIG" ] && [ ! -L "$CONFIG" ]; then
+            mkdir -p "$STATE" 2>/dev/null && cp "$CONFIG" "$PERSIST" 2>/dev/null &&
+                chmod 600 "$PERSIST" 2>/dev/null && echo 'M6_WPA_PROFILE_REMEMBERED' || true
+        fi
         ;;
     *) echo 'Usage: m6-wifi.sh start|status|stop' >&2; exit 2 ;;
 esac

@@ -16,6 +16,12 @@ directions, 79 M6 tests. The installed init reboots into Android on any failure
 instead of hanging. USB Storage (exit 127), Bluetooth, Wi-Fi integration and a
 photographed physical pass remain open.
 
+**Wi-Fi on the installed build (probes 40–41):** [report](docs/compasos-wifi-persistent-40-41.md).
+`/etc/m6-wifi.sh start` now connects (this supplicant never issues `CONNECT`
+itself) and the network is remembered on the card between boots: cold boot
+`7ef64e3d…` reached `COMPLETED`, DHCP `192.168.50.226` and 3/3 ICMP with no
+manual profile. The image still carries no credentials.
+
 **Media + recovery progress:** [tests 35–36](docs/compasos-media-recovery-35-36.md).
 The microSD is now bound at the player's real media root `/data/mnt/sd_0`, the M6
 board build validates `mmcblk1` (real SD slot, not the internal eMMC), and a

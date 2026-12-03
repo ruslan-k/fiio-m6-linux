@@ -293,9 +293,18 @@ class M6BootImageTest(unittest.TestCase):
         helper = BOOT / 'm6-wifi.sh'
         self.assertTrue(helper.is_file(), 'vendor Wi-Fi lifecycle helper missing')
         text = helper.read_text()
+        self.assertIn('STATE=/usr/data/.wifi', text)
+        self.assertIn('PERSIST=$STATE/wpa.conf', text)
+        self.assertIn('CONFIG=$R/state/wpa.conf', text)
         self.assertIn('chown 1010:1010 "$CONFIG"', text)
         self.assertIn('chmod 600 "$CONFIG"', text)
         self.assertIn('wpa-command PING', text)
+        # A supplied profile must actually connect: this build never issues
+        # CONNECT on its own, and the profile is remembered on the card.
+        self.assertIn('ENABLE_NETWORK all', text)
+        self.assertIn('REASSOCIATE', text)
+        self.assertIn('M6_WPA_PROFILE_REMEMBERED', text)
+        self.assertNotIn('chown 1010:1010 "$STATE"', text)
         self.assertIn('m6-wifi.sh', (BOOT / 'build_initramfs.py').read_text())
 
     def test_stock_hcf_fixture_matches_the_audited_hash(self):

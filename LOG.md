@@ -413,6 +413,23 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
   [DTB audit](docs/compasos-bootstrap-dtb-audit-0b6baca8.json).
 
 
+## 2026-12-03 (Wi-Fi connects and remembers its network)
+
+- **Root cause of `wpa_state=DISCONNECTED`**: this build parses a profile but
+  never issues `CONNECT`; the scan saw the AP at −21 dBm for a minute while the
+  interface stayed idle. `ENABLE_NETWORK all` + `REASSOCIATE` after readiness
+  fixes it.
+- **Persistence**: live config stays in tmpfs (`/run/m6-wpa/state/wpa.conf`) —
+  the supplicant drops to `AID_WIFI` and vfat has no `chown` (first attempt died
+  with `chown: Operation not permitted`). `start` copies it from
+  `/usr/data/.wifi/wpa.conf` (card state dir), `stop` writes it back.
+- **Evidence**: `COMPLETED`, DHCP `192.168.50.226`, ping gateway 3/3 0 % loss,
+  `wget` to the router exit 0, `M6_WPA_PROFILE_REMEMBERED`, and a cold boot
+  (`7ef64e3d…`) reconnects with no manual profile.
+- **Install**: rootfs `24febf35…` (only `etc/m6-wifi.sh` changed), p22 reads
+  back `76d77e0f…`; **79/79** M6 tests.
+- **Report:** [Wi-Fi persistent](docs/compasos-wifi-persistent-40-41.md).
+
 ## 2026-12-03 (CompasOS installed in the recovery partition)
 
 - **Change:** `m6-bootstrap-carrier.c` gained an `M6_INSTALLED` variant: panic
