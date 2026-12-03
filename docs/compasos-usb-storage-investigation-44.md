@@ -70,3 +70,10 @@ reachable over Wi-Fi, which is exactly why the LAN listener was added first
 
 Until that exists, files reach the player through `adb push/pull`, SSH, or a
 card reader.
+
+## State of the installed image
+
+The device still runs the probe-43 image, whose boot script creates and links
+`mass_storage.0` with an empty LUN. That is inert on this kernel (the host sees
+one adb interface, the player boots and plays normally), so it was left in place
+rather than spending another p22 rewrite; the tree no longer contains it.
