@@ -1,5 +1,7 @@
 # FiiO M6 — audio and Wi-Fi recovery plan
 
+> For installation work, use the [active autonomous boot plan](LINUX-INSTALLATION-PLAN.md). This historical hardware bring-up plan retains its no-write rules.
+
 Updated: 2026-12-01, based on README update 2. Status: neither headphone playback nor Wi-Fi association has passed acceptance. This is a diagnostic and implementation plan, not a claim that either issue is fixed.
 
 ## Constraints and acceptance

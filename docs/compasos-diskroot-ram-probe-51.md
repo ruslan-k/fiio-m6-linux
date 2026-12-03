@@ -1,5 +1,11 @@
 # M6 p43 disk-root RAM probe (experimental; not installed)
 
+> **Provenance clarification (2026-12-03):** the restored p22 is byte-identical
+> to the pre-experiment recovery backup; probe 39 calls that backup a
+> third-party 1.0.3 root recovery. Factory FW1.0.4 identity is not established
+> by this hash alone. See the [active installation plan](../LINUX-INSTALLATION-PLAN.md)
+> for the offline OTA comparison and updated recovery gates.
+
 The recovery/boot partitions were not changed in these tests. `misc` p3 remained zero; p22 remained the read-back-verified stock recovery. The probe was launched with `fastboot boot` and had a 120-second guard back to fastboot unless accepted. The archive stayed on p43 `/cache/compasos/rootfs.cpio.gz`; the extracted persistent root was `/cache/compasos/root`. The probe validates the archive SHA-256 and `.m6-seed` before binding the existing directory as `/`. It never extracts a fresh root.
 
 ## Why the first image did not start the disk root

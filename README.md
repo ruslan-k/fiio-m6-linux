@@ -1,5 +1,14 @@
 # FiiO M6 (Exynos 7270) — Linux from RAM: audio + Wi-Fi
 
+> **Active installation plan (2026-12-03):** [Autonomous Linux firmware installation](LINUX-INSTALLATION-PLAN.md).
+> The current path is RAM boot with a proven persistent p43 root; the earlier
+> p22 install was rolled back after a persistent recovery-selection loop.
+> The restored p22 is the pre-experiment recovery backup, whose factory
+> provenance still requires verification. No native Linux cold boot is
+> accepted. Current decision is **NO-GO for flash**; next step is a read-only
+> audit of the live Magisk ramdisk and physical stock recovery/fastboot.
+> Historical installation results below are retained as evidence, not current state.
+
 Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
 `compas-player` build outside the Android framework. Stock `kernel/ramdisk/dtb`
 partitions are never flashed; the image is staged over fastboot and boots into

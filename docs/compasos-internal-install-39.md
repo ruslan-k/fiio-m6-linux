@@ -1,5 +1,13 @@
 # M6: CompasOS installed in internal memory (probe 39)
 
+> **Superseded installation recommendation (2026-12-03):** see the
+> [active installation plan](../LINUX-INSTALLATION-PLAN.md) and
+> [later recovery/disk-root evidence](compasos-diskroot-ram-probe-51.md).
+> This is a historical probe, not the current installed state. The subsequent
+> persistent BCB loop disproved the universal fallback claim below; p22 was
+> restored to the pre-experiment backup (identified here as third-party recovery).
+> Do not repeat the historical write procedure or use M6_INSTALLED.
+
 ## Result
 
 CompasOS now lives on the device and boots **without any host or USB image**.

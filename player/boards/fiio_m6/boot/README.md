@@ -1,5 +1,7 @@
 # FiiO M6: stage-A standalone Linux RAM-boot candidate
 
+> **Installation status:** see [active plan](../../../../LINUX-INSTALLATION-PLAN.md). No installed variant is approved. The historical shell/bootstrap and RAM adapter are diagnostic tools, not a native p28 install recipe.
+
 ## Optional CompasOS RAM candidate
 
 The default build below remains diagnostic Stage A. Add
