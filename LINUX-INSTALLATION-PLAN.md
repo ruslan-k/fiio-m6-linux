@@ -124,6 +124,15 @@ The [later offline p22 selector build](docs/m6-p22-selector-built-unwritten-2026
 was deliberately left unwritten: an empty partition-size response still
 leaves fastboot restoration unproven. Preserve that work as an offline
 candidate, not an approved installation.
+
+Reconciled: `ff2dc01b...` is the SHA-256 of the full 27,262,976-byte p22 readback
+(the file `p22-live-20261203.bin`); `4112b75b...` is its MD5. Same bytes, two
+digests, no drift. The SD restore path ([report](docs/m6-sd-restore-path-20261203.md))
+targets p28 only: a bootstrap running inside p22 cannot repair p28, and rewriting
+p22 from p22 risks the one working Linux environment. `p28.img` (`6383e695...`,
+5,242,880 B, identical to the host copy) and `p22.img` now sit in
+`/sdcard/m6-recovery/`. Physical recovery entry from power-off remains the
+missing fact; until it is demonstrated, SD restore is not independent of Android.
 No native p28 or p22 write is authorized by this update.
 
 ## Ranked architecture and explicit decision
