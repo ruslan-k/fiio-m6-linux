@@ -18,8 +18,7 @@ MIPS binaries, prebuilt codecs/plugins or automatic OTA on the M6.
 The M6 baseline is commit [a58ddc0b0a363408150b06b0f62150d08f34a52d](https://github.com/ruslan-k/fiio-m6-linux/commit/a58ddc0b0a363408150b06b0f62150d08f34a52d).
 The latest [disk-root evidence](compasos-diskroot-ram-probe-51.md) proves a
 persistent p43 ext4 root reached via RAM transport, not a safe installed boot.
-Stock p22 recovery was restored; preserve p3 misc and all boot partitions.
-The latest Next-key fastboot observation is not independent installed recovery.
+The current p22 is the pre-existing Magisk/root-patched Android recovery, **not** CompásOS: its full-partition SHA-256 is `ff2dc01bd297ae160a7a35471c5c32c4aaf7485dd0ec5269a3b4c794bf8eb762`, and its unpacked cpio contains `sbin/recovery` and `sbin/magisk` but no CompásOS files. A past probe temporarily installed CompásOS there; that is not the current state. Preserve p3 misc and all boot partitions. The latest Next-key fastboot observation is not an independently tested restore.
 Never enable M6_INSTALLED, write BCB, flash p22/p27/p28/p29/p32 or modify p30,
 boot0, EFS or calibration as part of this migration.
 

@@ -1,4 +1,6 @@
-# Found it: the key-triggered recovery runs from the kernel partition, not p22 (2026-12-03)
+# Historical hypothesis: key-triggered recovery source (2026-12-03)
+
+**Superseded:** [direct inspection of the live p22 archive](m6-current-recovery-identity.md) shows this image is Android recovery, not CompásOS. Its `sbin/recovery` and `sbin/magisk` were misidentified as a Linux bootstrap. The claimed dual dispatch path and built-in stock recovery source were never demonstrated. Do not use the hypotheses below for flashing decisions.
 
 Two boots compared, both read-only.
 
