@@ -33,3 +33,19 @@ ION/DECON double-buffer implementation. It is not wired into Rockbox,
 and the compile check above has not been executed here. Hardware activation
 requires a dedicated RAM-only sandbox and the acceptance gates in the design.
 Do not run it alongside the existing display owner, and do not flash anything.
+
+## Upstream synchronization
+
+The single upstream pin is [upstream.lock](upstream.lock). M6-specific Rockbox
+changes belong in the ordered [patch stack](patches/series), not a copied
+upstream source tree. Check for changes and prepare an isolated candidate:
+
+```sh
+./gabagool/sync-upstream.sh check
+./gabagool/sync-upstream.sh prepare "$HOME/m6-build/gabagoolos/port-next" latest
+```
+
+The destination must not exist and its parent must exist. See the full
+[upstream synchronization workflow](UPSTREAM.md) for patch export, conflict
+resolution, reproducibility checks and rollback. The patch stack is currently
+empty; the native Rockbox port still needs implementation.

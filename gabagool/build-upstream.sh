@@ -1,7 +1,10 @@
 #!/bin/sh
 # Host-only checkout and simulator build. No device access, no firmware packaging.
 set -eu
-PIN=2a2d114a9768793a6202f561b052ad4407e13e7a
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PIN=$(cat "$here/upstream.lock")
+[ "${#PIN}" -eq 40 ] || { echo 'Invalid upstream.lock' >&2; exit 1; }
+case "$PIN" in *[!0-9a-f]*) echo 'Invalid upstream.lock' >&2; exit 1;; esac
 URL=https://github.com/SmallGaps/gabagoolOS.git
 usage() { printf '%s\n' "Usage: $0 WORKDIR [fetch|sim]" >&2; exit 2; }
 [ "$#" -ge 1 ] && [ "$#" -le 2 ] || usage
@@ -9,7 +12,7 @@ mode=${2:-sim}
 case "$mode" in fetch|sim) ;; *) usage ;; esac
 mkdir -p "$1"
 work=$(cd "$1" && pwd -P)
-src=$work/source
+src=$work/source-$PIN
 build=$work/simulator-$PIN
 if [ ! -e "$src" ]; then
     git init "$src"

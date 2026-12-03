@@ -85,3 +85,10 @@ FiiO blobs or private device material.
 This commit is a source-level migration start, not a built, booted or accepted
 firmware. No host build, ARM compile, physical display test or device change
 is claimed. All gates above remain open.
+
+## Upstream maintenance
+
+Use the [pinned upstream + M6 patch stack workflow](../gabagool/UPSTREAM.md).
+Keep native target changes as small ordered Git patches, separate from the
+upstream tree. Each future pin bump must replay patches, pass host and M6
+regressions and be reviewed independently; never auto-deploy upstream changes.
