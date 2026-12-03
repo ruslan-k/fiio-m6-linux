@@ -156,3 +156,36 @@ not.
 gzip format this loader accepts. A hand-edited size/CRC field, as tried before,
 cannot work: the header carries a fixed template, and the parser must derive the
 payload boundary from the gzip member, not from header words.
+
+## Standard-uImage semantics restored (final reading)
+
+A consultation pushed back on the earlier claim that offset 12 is not the
+payload length. It is: the header is **ordinary legacy U-Boot uImage** —
+`ih_hcrc` at 4, `ih_time` at 8, `ih_size` at 12, `ih_load`/`ih_ep` at 16/20,
+`ih_dcrc` at 24 — and U-Boot 2012.07 checks `ih_size` against the payload and
+uses it as the ramdisk length. Checked against the gzip member:
+
+| image | `ih_size` (offset 12) | gzip member bytes | equal |
+| --- | --- | --- | --- |
+| p28 | 0x24a696 = 2,401,942 | 2,401,942 | yes |
+| p22 | 0x482a7e = 4,729,470 | 4,729,470 | yes |
+| OTA ramdisk | 0x2081a5 = 2,130,341 | 2,130,341 | yes |
+| OTA recovery | 0x3c69df = 3,959,263 | 3,959,263 | yes |
+
+So the earlier "0x4fffc0 payload" figure was the whole partition payload
+(member + vendor trailer), not the image data. `ih_size` equals the member
+everywhere, which is exactly what the CRC at offset 24 covers.
+
+What remains genuinely unexplained: the 883,893 non-zero bytes between the end
+of p28's member and the end of the partition, and offset 8, which differs per
+image (`0x5ec39dea`, `0x5df34024`, `0x5ec39dd1`, `0x5ec39dea`) and is not a
+CRC32 or Adler32 of any part we tried — timestamp or vendor tag, not a
+checkable value. The live `ramdisk.bin` from 2026-08-27 (5,254,588 B) is the
+same image plus that junk, which fits "leftovers from a larger earlier image"
+better than "vendor data the loader needs".
+
+Builder state: `make_uimage` writes `ih_size` = member length, `ih_dcrc` =
+CRC32 of the member, `ih_time` copied from the template, and pads to the
+template length; `read_uimage` locates the payload by those two fields. The
+first canary must use the **exact live p28 payload including its trailer**, and
+any partition-bound image must be exactly 5,242,880 B.
