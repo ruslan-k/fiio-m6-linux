@@ -183,6 +183,7 @@ def build_adapter(kernel, ramdisk, dtb, stock_cmdline, *, extra_args='', entry_a
         len(payload), KERNEL_ENTRY, len(rp), RAMDISK_DESTINATION,
         0, DTB_DESTINATION, 0x40000100, 2048, 0, 0,
         b'm6-linux-ramdiag', cmdline, identity.digest() + bytes(12))
+    # Stock layout: header, then payload padded to a page, then the ramdisk padded to a page.
     pagepad = lambda data: data + bytes(-len(data) % 2048)
     image = pagepad(header) + pagepad(payload) + pagepad(rp)
     return dict(image=image, payload=payload, ramdisk_padded=rp, dtb=patched,
