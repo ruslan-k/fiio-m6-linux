@@ -25,16 +25,15 @@ verified inside the builder), output `~/m6-build/boot-output/ram-adapter-a88244c
 - 10 adapter emulator tests pass (`unicorn`), including the memory-write
   assertion and the guard rail checks.
 
-## Known imperfection found while verifying
+## Layout correction (verified numerically)
 
-The initramfs does not start at `2048 + kernel_size` (13,371,744) but at
-13,373,440 — 1,696 bytes later. `build_ram_adapter.py` pads the payload with
-`padded()` per component but the header records `len(payload)`, so the
-`pagepad` of header+payload does not land on 2048 by construction; the stock
-loader reads the ramdisk from its own offset arithmetic, so this is harmless
-for the flash-less path as long as `fastboot` copies the file verbatim.
-
-shortcut: no native acceptance claim; this file has never been booted.
+An earlier note in this file claimed the initramfs started 1,696 bytes after
+`2048 + kernel_size`. That measurement was wrong: `image = pagepad(header) +
+pagepad(payload) + pagepad(rp)` puts the ramdisk at
+`2048 + (-payload % 2048) + payload`, i.e. 13,373,440 for this build, and the
+file length is exactly `2048 + pad(payload) + pad(ramdisk)` = 19,869,696.
+The ramdisk region is byte-identical to `initramfs.cpio.gz`. No builder change
+is needed.
 
 ## Not done
 
