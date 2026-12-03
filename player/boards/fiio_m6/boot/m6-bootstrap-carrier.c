@@ -15,17 +15,19 @@
 #define BOOT_GUARD_SECONDS 120
 #endif
 
-/* Installed (recovery-partition) variant: every failure must end in a normal
- * Android boot, never in an unreachable pause or a host-only fastboot wait. */
-#ifdef M6_INSTALLED
+/* Experimental native variant: NOT flash-approved. Recovery selection and
+ * failure handling are not proven safe across pre-PID1 hangs. */
+#if defined(M6_INSTALLED) && !defined(M6_UNSAFE_TEST_ONLY)
+#error M6_INSTALLED is not flash-safe: no proven one-shot selector or pre-PID1 rollback
+#endif
+#if defined(M6_INSTALLED) || defined(M6_DISK_PROBE)
+#define ROOT_DIR "/mnt/compasos/root"
+/* Disk root is seeded separately; a mismatch must not delete user state. */
 #define UNPACK_CMD \
-    "set -o pipefail; export PATH=/bin; mkdir -p /card; " \
-    "if sha256sum -c /etc/rootfs.sha256 >/dev/null 2>&1; then " \
-    "src=/mnt/compasos/rootfs.cpio.gz; " \
-    "elif mount -t vfat -o ro /dev/mmcblk1p1 /card && cd /card && " \
-    "sha256sum -c compasos/rootfs.cpio.gz.sha256 >/dev/null 2>&1; then " \
-    "src=/card/compasos/rootfs.cpio.gz; " \
-    "else exit 10; fi; cd /newroot && gzip -dc \"$src\" | cpio -idm --quiet"
+    "export PATH=/bin; sha256sum -c /etc/rootfs.sha256 >/dev/null 2>&1 || exit 10; " \
+    "[ -x " ROOT_DIR "/sbin/init ] || exit 11; " \
+    "[ \"$(cat " ROOT_DIR "/.m6-seed)\" = \"$(cut -d' ' -f1 /etc/rootfs.sha256)\" ] || exit 12; " \
+    "echo M6_DISKROOT_SEED_REUSED"
 #else
 #define UNPACK_CMD \
     "set -o pipefail; export PATH=/bin; " \
@@ -33,9 +35,19 @@
     "cd /newroot && gzip -dc /mnt/compasos/rootfs.cpio.gz | cpio -idm --quiet"
 #endif
 static int logfd = STDOUT_FILENO;
+#ifdef M6_DISK_PROBE
+static int diskroot_stage;
+#endif
 
 static void mark(const char *message) {
     dprintf(logfd, logfd == 3 ? "<0>%s\n" : "%s\n", message);
+#ifdef M6_DISK_PROBE
+    const char *path = diskroot_stage == 2 ? "/.m6-diskprobe-49.log" :
+                       diskroot_stage == 1 ? "/newroot/.m6-diskprobe-49.log" :
+                       "/mnt/compasos/root/.m6-diskprobe-49.log";
+    int fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+    if (fd >= 0) { dprintf(fd, "%s\n", message); fsync(fd); close(fd); }
+#endif
 }
 
 #ifdef M6_INSTALLED
@@ -43,6 +55,17 @@ static void mark(const char *message) {
 static void reboot_now(int cmd) {
     sync();
     syscall(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, cmd, NULL);
+}
+
+/* A boot selector armed in misc must never outlive a failed Linux boot: the
+ * next reset has to reach Android, not this same broken image again. */
+static void clear_boot_selector(void) {
+    int fd = open("/dev/mmcblk0p3", O_WRONLY | O_CLOEXEC);
+    if (fd < 0) return;
+    char zeros[1024] = {0};
+    if (write(fd, zeros, sizeof(zeros)) != sizeof(zeros)) mark("M6_BOOT_SELECTOR_CLEAR_FAILED");
+    else mark("M6_BOOT_SELECTOR_CLEARED");
+    close(fd);
 }
 #endif
 
@@ -64,6 +87,7 @@ static void stop(const char *reason) {
     }
 #ifdef M6_INSTALLED
     mark("M6_BOOTSTRAP_REBOOT_AFTER_FAILURE");
+    clear_boot_selector();
     sleep(5);
     reboot_now(LINUX_REBOOT_CMD_RESTART);
 #endif
@@ -99,7 +123,12 @@ static int wait_for_carrier(const char *path) {
 }
 
 static void enter_compasos(void) {
+#if defined(M6_INSTALLED) || defined(M6_DISK_PROBE)
+    /* Disk-root reboot reuses this file as the boot acceptance mount point. */
+    int state = open("/newroot/etc/m6-boot-accepted", O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+#else
     int state = open("/newroot/etc/m6-boot-accepted", O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+#endif
     if (state < 0 || close(state) ||
         mount("/m6-boot-state", "/newroot/etc/m6-boot-accepted", NULL, MS_BIND, NULL))
         stop("M6_BOOTSTRAP_STOP_ACCEPT_BIND");
@@ -108,6 +137,12 @@ static void enter_compasos(void) {
     if (fd < 0 || write(fd, marker, sizeof(marker)-1) != sizeof(marker)-1)
         stop("M6_BOOTSTRAP_STOP_VERIFY_MARKER");
     if (close(fd)) stop("M6_BOOTSTRAP_STOP_VERIFY_MARKER");
+#if defined(M6_INSTALLED) || defined(M6_DISK_PROBE)
+    /* p43 stays nodev; give early init a usable /dev/null before it mounts /dev. */
+    if (mount("/dev", "/newroot/dev", NULL, MS_BIND, NULL))
+        stop("M6_BOOTSTRAP_STOP_DEV_BIND");
+    mark("M6_DISKROOT_DEV_BIND");
+#endif
     const char *mounts[] = {"/sys", "/proc", "/dev"};
     for (unsigned i = 0; i < sizeof(mounts)/sizeof(mounts[0]); ++i)
         if (umount2(mounts[i], MNT_DETACH) && errno != EINVAL && errno != ENOENT)
@@ -116,6 +151,11 @@ static void enter_compasos(void) {
     /* shortcut: retain old RAM root for bounded probes; reclaim before installation. */
     if (chdir("/newroot") || mount(".", "/", NULL, MS_MOVE, NULL) ||
         chroot(".") || chdir("/")) stop("M6_BOOTSTRAP_STOP_ROOT_MOVE");
+#ifdef M6_DISK_PROBE
+    diskroot_stage = 2;
+    mark("M6_DISKROOT_AFTER_CHROOT");
+    mark("M6_DISKROOT_EXEC_INIT");
+#endif
     execl("/sbin/init", "init", (char *)NULL);
     stop("M6_BOOTSTRAP_STOP_EXEC");
 }
@@ -132,6 +172,9 @@ int main(void) {
         logfd = 3;
     }
     mark("M6_BOOTSTRAP_START");
+#ifdef M6_DISK_PROBE
+    mark("M6_PROBE_ENTER id=diskroot-01-20261203");
+#endif
 #ifdef M6_INSTALLED
     int panicfd = open("/proc/sys/kernel/panic", O_WRONLY | O_CLOEXEC);
     if (panicfd >= 0) {
@@ -158,6 +201,7 @@ int main(void) {
             }
 #ifdef M6_INSTALLED
             mark("M6_BOOTSTRAP_GUARD_REBOOT_ANDROID");
+            clear_boot_selector();
             reboot_now(LINUX_REBOOT_CMD_RESTART);
 #else
             mark("M6_BOOTSTRAP_GUARD_REBOOT_FASTBOOT");
@@ -180,6 +224,12 @@ int main(void) {
     if (!f || !fgets(cmdline, sizeof(cmdline), f)) stop("M6_BOOTSTRAP_STOP_CMDLINE");
     if (!strchr(cmdline, '\n') && !feof(f)) stop("M6_BOOTSTRAP_STOP_CMDLINE_LENGTH");
     fclose(f);
+#ifdef M6_PRE_CARRIER_PROBE
+    mark("M6_PROBE50_PID1_EXECUTED");
+    mark(strstr(cmdline, "m6.bootstrap=50 ") ?
+         "M6_PROBE50_CMDLINE_OK" : "M6_PROBE50_CMDLINE_UNEXPECTED");
+    stop("M6_PROBE50_FORCED_ANDROID_FALLBACK");
+#endif
     f = fopen("/etc/rootfs.sha256", "r");
     if (!f || fscanf(f, "%64[0-9a-f]%c", digest, &separator) != 2 || separator != ' ')
         stop("M6_BOOTSTRAP_STOP_DIGEST_MANIFEST");
@@ -187,12 +237,20 @@ int main(void) {
     if (!digest_matches_cmdline(cmdline, digest)) stop("M6_BOOTSTRAP_STOP_NO_DIGEST");
     mark("M6_BOOTSTRAP_PIN_POLICY_OK");
     if (wait_for_carrier("/dev/mmcblk0p43")) stop("M6_BOOTSTRAP_STOP_CARRIER_WAIT");
+#if defined(M6_INSTALLED) || defined(M6_DISK_PROBE)
+    /* Read-write and executable: this mount becomes '/'. */
+    if (mount("/dev/mmcblk0p43", "/mnt", "ext4", MS_NOSUID | MS_NODEV, NULL))
+        stop("M6_BOOTSTRAP_STOP_CARRIER_MOUNT");
+#else
     if (mount("/dev/mmcblk0p43", "/mnt", "ext4",
               MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, "noload"))
         stop("M6_BOOTSTRAP_STOP_CARRIER_MOUNT");
+#endif
     mark("M6_BOOTSTRAP_CARRIER_MOUNTED");
+#if !defined(M6_INSTALLED) && !defined(M6_DISK_PROBE)
     if (mount("tmpfs", "/newroot", "tmpfs", MS_NOSUID, "size=192m,mode=0755"))
         stop("M6_BOOTSTRAP_STOP_TMPFS");
+#endif
     pid_t child = fork();
     if (child < 0) stop("M6_BOOTSTRAP_STOP_FORK");
     if (!child) {
@@ -204,8 +262,19 @@ int main(void) {
     if (WEXITSTATUS(status) == 10) stop("M6_BOOTSTRAP_STOP_DIGEST_MISMATCH");
     if (WEXITSTATUS(status)) stop("M6_BOOTSTRAP_STOP_UNPACK");
     mark("M6_BOOTSTRAP_UNPACK_OK");
+#if defined(M6_INSTALLED) || defined(M6_DISK_PROBE)
+    if (mount(ROOT_DIR, "/newroot", NULL, MS_BIND, NULL))
+        stop("M6_BOOTSTRAP_STOP_ROOT_BIND");
+#ifdef M6_DISK_PROBE
+    diskroot_stage = 1;
+#endif
+    if (umount("/mnt")) stop("M6_BOOTSTRAP_STOP_CARRIER_UMOUNT");
+    mark("M6_DISKROOT_BEFORE_MOVE");
+    mark("M6_BOOTSTRAP_ROOT_ON_DISK");
+#else
     if (umount("/mnt")) stop("M6_BOOTSTRAP_STOP_CARRIER_UMOUNT");
     mark("M6_BOOTSTRAP_CARRIER_RELEASED");
+#endif
     if (access("/newroot/sbin/init", X_OK)) stop("M6_BOOTSTRAP_STOP_NO_SBIN_INIT");
     enter_compasos();
     return 1;
