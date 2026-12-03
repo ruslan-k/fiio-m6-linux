@@ -22,6 +22,14 @@ itself) and the network is remembered on the card between boots: cold boot
 `7ef64e3d…` reached `COMPLETED`, DHCP `192.168.50.226` and 3/3 ICMP with no
 manual profile. The image still carries no credentials.
 
+**USB Storage (probes 42–44):** [investigation](docs/compasos-usb-storage-investigation-44.md).
+The kernel and hardware can expose a mass-storage drive (Android's own gadget
+reports `08/06/50` + `usb-storage` on the same device), but CompasOS's configfs
+attempts never get past `bNumInterfaces=1`, and linking the function kills the
+UDC bind until reboot. Feature not delivered; the tree was reverted to the
+working adb-only gadget. Out-of-band SSH (`0.0.0.0:2222`, key-only) was added
+first, and it is what kept the device reachable through those failures.
+
 **Media + recovery progress:** [tests 35–36](docs/compasos-media-recovery-35-36.md).
 The microSD is now bound at the player's real media root `/data/mnt/sd_0`, the M6
 board build validates `mmcblk1` (real SD slot, not the internal eMMC), and a

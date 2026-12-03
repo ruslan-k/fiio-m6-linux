@@ -241,7 +241,10 @@ class M6BootImageTest(unittest.TestCase):
         self.assertNotIn('compas_player_target_fiio_m6', init)
         dropbear = (BOOT / 'm6-dropbear.sh').read_text()
         self.assertIn('-s', dropbear)
-        self.assertIn('127.0.0.1:2222', dropbear)
+        # Out-of-band access: the USB link is what disappears during USB-mode
+        # work, so the listener must not be loopback-only.
+        self.assertIn('-p 0.0.0.0:2222', dropbear)
+        self.assertNotIn('-p 127.0.0.1:2222', dropbear)
 
     def test_wlan_mib_matches_the_driver_variant_conf_path(self):
         # mgt.c supplies wlan/wlan.hcf; mx140_file_request_conf prepends

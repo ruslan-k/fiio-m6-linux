@@ -118,6 +118,7 @@ printf '%s' 'M6 Linux RAM diagnostic' >"$g/strings/0x409/product"
 printf '%s' 'adb' >"$g/configs/c.1/strings/0x409/configuration"
 mkdir -p "$g/functions/adb.0"
 ln -s "$g/functions/adb.0" "$g/configs/c.1/adb.0"
+
 dev=$(cat /sys/class/misc/android_adb/dev)
 case "$dev" in ''|*[!0-9:]*|:*|*:) echo 'invalid android_adb dev_t'; exit 1;; esac
 mknod /dev/android_adb c "${dev%:*}" "${dev#*:}"

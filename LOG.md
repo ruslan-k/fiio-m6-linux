@@ -413,6 +413,24 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
   [DTB audit](docs/compasos-bootstrap-dtb-audit-0b6baca8.json).
 
 
+## 2026-12-03 (USB Storage investigated, not delivered)
+
+- **Control:** on Android the same device enumerates **three** interfaces,
+  including `08/06/50` bound to `usb-storage`; `/init.samsungexynos7570.usb.rc`
+  holds the vendor recipe (`stall`, ISO LUN, `enable 0` → ids → `functions` →
+  `UDC` → `enable 1`).
+- **In CompasOS:** every variant — late link, boot-time link, legacy shim,
+  mass_storage alone, both functions in either order — ends at
+  `bNumInterfaces=1`; the bind fails with `write error: Not supported` and the
+  UDC stays `not attached` until reboot. `soft_connect` re-enumerates but cannot
+  re-run the bind.
+- **Safety work that paid off:** `m6-dropbear.sh` now listens on `0.0.0.0:2222`
+  (key-only) instead of loopback only, so the LAN kept the device reachable when
+  USB dropped (and once took the player down with it).
+- **Reverted** the boot-time `mass_storage.0` staging in the tree; the installed
+  image is unchanged in behaviour (adb-only gadget) and boots normally.
+- **Report:** [USB Storage investigation](docs/compasos-usb-storage-investigation-44.md).
+
 ## 2026-12-03 (Wi-Fi connects and remembers its network)
 
 - **Root cause of `wpa_state=DISCONNECTED`**: this build parses a profile but
