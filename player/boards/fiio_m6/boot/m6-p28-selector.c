@@ -23,6 +23,7 @@
 #define NEW_ROOT "/.newroot"
 #define OPT_IN "m6_linux=1"
 
+#ifndef SELECTOR_RULES_ONLY
 static void kmsg(const char *message) {
     int fd = open("/dev/kmsg", O_WRONLY | O_CLOEXEC);
     if (fd < 0)
@@ -30,8 +31,10 @@ static void kmsg(const char *message) {
     dprintf(fd, "m6-selector: %s\n", message);
     close(fd);
 }
+#endif
 
-static int opted_in(char **envp) {
+/* Compiled for the unit test as well; non-static so a native harness links it. */
+int opted_in(char **envp) {
     int hits = 0;
     for (char **e = envp; e && *e; e++)
         if (strcmp(*e, OPT_IN) == 0)
@@ -40,27 +43,30 @@ static int opted_in(char **envp) {
 }
 
 /* Copies envp without the opt-in, so a restored Android does not retry Linux. */
-static void strip_opt_in(char **envp, char **out, int size) {
+/* Returns the number of entries kept. */
+int strip_opt_in(char **envp, char **out, int size) {
     int n = 0;
     for (char **e = envp; e && *e && n < size - 1; e++)
         if (strcmp(*e, OPT_IN) != 0)
             out[n++] = *e;
     out[n] = NULL;
+    return n;
 }
 
-/* Never returns on success. */
+#ifndef SELECTOR_RULES_ONLY
+static void unmount_new_root(void) {
+    umount2(NEW_ROOT "/dev", MNT_DETACH);
+    umount2(NEW_ROOT, MNT_DETACH);
+}
+
 static void start_android(char **argv, char **envp) {
     if (rename(MAGISK_INIT, "/init") != 0) {
         kmsg("cannot restore Magisk init");
         return;
     }
+    unmount_new_root();
     execve("/init", argv, envp);
     kmsg("exec of restored Magisk init failed");
-}
-
-static void unmount_new_root(void) {
-    umount2(NEW_ROOT "/dev", MNT_DETACH);
-    umount2(NEW_ROOT, MNT_DETACH);
 }
 
 /* Never returns on success. */
@@ -93,7 +99,10 @@ static void start_linux(char **envp) {
     execve(ROOT_INIT, (char *[]) {"/sbin/init", NULL}, clean);
     kmsg("linux init exec failed");
 }
+#endif
 
+/* Compiled twice: as PID 1, and with SELECTOR_RULES_ONLY for the native test. */
+#if !defined(SELECTOR_RULES_ONLY)
 int main(int argc, char **argv, char **envp) {
     (void) argc;
     if (getpid() != 1) {
@@ -113,3 +122,4 @@ int main(int argc, char **argv, char **envp) {
     for (;;)
         pause();
 }
+#endif

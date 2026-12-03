@@ -6,8 +6,8 @@ Artefacts in `~/m6-build/boot-output/p28-canary-selector/`.
 
 | file | bytes | SHA-256 |
 | --- | --- | --- |
-| `ramdisk-canary.uimg` | 5,242,880 | `407f7efacfdf6a6960997a84a0538d8e5f52511f486f40e23adb2c9b0c418a97` |
-| `init-selector` (source: `m6-p28-selector.c`) | 39,944 | `6e1d3414c7ff6917bb80684340f585082fadb4b90f7d51ec350c1085daefaf56` |
+| `ramdisk-canary.uimg` | 5,242,880 | `22eeddef5fb101fc76bea48cd128dbe78207b5f8707336c5ae4c033a2b0682f6` |
+| `init-selector` (source: `m6-p28-selector.c`) | 39,928 | see `SHA256SUMS` next to the image |
 
 ## What changed relative to the live p28
 
@@ -45,6 +45,12 @@ exactly 5,242,880 B, i.e. the whole p28 partition.
 ## Not done
 
 - No device run of any kind: no `fastboot`, no partition write, no boot.
-- No emulated PID1 run yet (`unicorn` harness for the rename/exec path).
+- No emulated PID1 run: musl's static ARM start-up reads the TLS pointer through
+  CP15 (`mrc p15, 0, r, c13, c0, 3`), which Unicorn cannot execute, so the
+  process never reaches `main`. The rule logic is instead compiled natively from
+  the same source (`-DSELECTOR_RULES_ONLY`) and tested:
+  `player/tests/test_m6_p28_selector.py` (opt-in only on exactly one exact
+  `m6_linux=1`; the handoff drops every copy of the flag). The static ARM binary
+  is only checked by compiling and ELF inspection.
 - U-Boot acceptance of a rebuilt p28 is still unproven; the vendor trailer is
   preserved but its purpose is unknown.
