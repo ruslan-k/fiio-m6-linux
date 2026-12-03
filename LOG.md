@@ -413,6 +413,26 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
   [DTB audit](docs/compasos-bootstrap-dtb-audit-0b6baca8.json).
 
 
+## 2026-12-03 (media bound at the player root; recovery proven reachable)
+
+- **Change:** board SD sysfs nodes (`mmcblk1`/`mmcblk1p1` on M6, `mmcblk0`
+  elsewhere) plus an M6-only rule that only an `mmcblk` mount counts as the card;
+  `m6-compas.sh` binds the validated FAT32 slot at `/data/mnt/sd_0`. New
+  `test_m6_media.py` compiles the real predicates; **77/77** M6 tests pass.
+- **Evidence:** carrier `/cache/compasos/rootfs.cpio.gz` `385390575d13…` (prior
+  `a5b291de48a2…` kept as `.before-media-35`, staged/final read back); RAM probe
+  `m6.bootstrap=35`, boot UUID `2f0c2c56…`, player stable past 478 s, caps 0;
+  capability-free probe in the player namespace read the card through the real
+  library walker (1 WAV, 0 skipped, whole-disk nodes absent).
+- **Recovery:** ordinary `adb reboot bootloader` from stock Android reached
+  firmware 1.0.4 stock recovery (MTP `04e8:6860`, ≥150 s); recovery adb shell
+  denied as expected. Power + Play ≈10 s returned to Android. Boot partitions
+  untouched; no update/wipe requested.
+- **Outcome:** media path and a non-key recovery route are proven; physical
+  UI/touch/audio, USB Storage (exit 127), Wi-Fi/BT and a first flash from recovery
+  remain open. No image was flashed.
+- **Report:** [media + recovery](docs/compasos-media-recovery-35-36.md).
+
 ## 2026-12-02 (bootstrap ramdisk built; internal flash blocked by recovery gate)
 
 - **Change:** the stocks' `mmcblk0p28` is 5 242 880 B and the CompasOS rootfs is

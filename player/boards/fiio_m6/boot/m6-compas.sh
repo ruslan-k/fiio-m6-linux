@@ -26,7 +26,11 @@ if [ -f /sys/class/block/mmcblk1/device/type ] &&
         mount --bind "$STATE" "$ROOT/usr/data"
         mountpoint -q "$ROOT/usr/data"
         [ "$(cat "$ROOT/usr/data/.m6-state-owner")" = M6_COMPAS_STATE_V1 ]
+        mkdir -p "$ROOT/data/mnt/sd_0"
+        mount --bind "$CARD" "$ROOT/data/mnt/sd_0"
+        mountpoint -q "$ROOT/data/mnt/sd_0"
         echo 'M6_STATE_PERSISTENT sd=mmcblk1p1 settings=.compasos-m6'
+        echo 'M6_MEDIA_READY sd=mmcblk1p1 path=/data/mnt/sd_0'
     else
         echo 'M6_STATE_RAM_ONLY: card could not be mounted; existing card files untouched'
     fi

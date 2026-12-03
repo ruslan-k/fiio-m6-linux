@@ -26,6 +26,14 @@
 #include <sys/wait.h>
 
 
+#if defined(BOARD_FIIO_M6)
+#define SD_SYSFS_DISK "mmcblk1"
+#define SD_SYSFS_PARTITION "mmcblk1p1"
+#else
+#define SD_SYSFS_DISK "mmcblk0"
+#define SD_SYSFS_PARTITION "mmcblk0p1"
+#endif
+
 static bool sd_format_active;
 
 static gui_busy_handle_t sd_format_token = 0;
@@ -112,12 +120,16 @@ static bool sd_card_root_is_mounted_observed(bool * attached_observed) {
     bool attached = sd_card_mount_attached(&mounted_device);
     if (attached_observed) *attached_observed = attached;
     if (!attached) return false;
+#if defined(BOARD_FIIO_M6)
+    /* The M6 mount is the validated native FAT32 slot, never eMMC or FUSE. */
+    if (major(mounted_device) != 179) return false;
+#endif
     /* ntfs-3g uses a FUSE filesystem device rather than the underlying MMC
      * device. Its identity is checked by the card CID in the hotplug poll;
      * presence in sysfs still catches a removed card. */
     if (major(mounted_device) != 179) {
         struct stat st;
-        if (stat("/sys/class/block/mmcblk0", &st) == 0) return true;
+        if (stat("/sys/class/block/" SD_SYSFS_DISK, &st) == 0) return true;
         /* A failed stat that is not "node missing" is not a pulled card. */
         return errno != ENOENT;
     }
@@ -127,8 +139,8 @@ static bool sd_card_root_is_mounted_observed(bool * attached_observed) {
      * inserted card even when its /dev node has not been recreated. A sysfs
      * read error is not that comparison and must not look like removal. */
     return !sd_card_probes_confirm_removed(
-        sd_kernel_device_probe(mounted_device, "mmcblk0p1"),
-        sd_kernel_device_probe(mounted_device, "mmcblk0"));
+        sd_kernel_device_probe(mounted_device, SD_SYSFS_PARTITION),
+        sd_kernel_device_probe(mounted_device, SD_SYSFS_DISK));
 }
 
 bool sd_card_root_is_mounted(void) {
@@ -151,15 +163,15 @@ static bool sd_card_device_node_present(void) {
     int ignored = 0;
     /* Query sysfs rather than /dev: mdev may have left stale nodes behind.
      * A partition-less card has only the whole-disk entry. */
-    return sd_card_sysfs_node_stat("mmcblk0p1", &ignored) == 0 ||
-           sd_card_sysfs_node_stat("mmcblk0", &ignored) == 0;
+    return sd_card_sysfs_node_stat(SD_SYSFS_PARTITION, &ignored) == 0 ||
+           sd_card_sysfs_node_stat(SD_SYSFS_DISK, &ignored) == 0;
 }
 
 /* Both nodes missing. A read error on either one is not confirmation. */
 static bool sd_card_device_nodes_confirmed_absent(void) {
     int partition_errno = 0, disk_errno = 0;
-    int partition_rc = sd_card_sysfs_node_stat("mmcblk0p1", &partition_errno);
-    int disk_rc = sd_card_sysfs_node_stat("mmcblk0", &disk_errno);
+    int partition_rc = sd_card_sysfs_node_stat(SD_SYSFS_PARTITION, &partition_errno);
+    int disk_rc = sd_card_sysfs_node_stat(SD_SYSFS_DISK, &disk_errno);
     return sd_card_sysfs_stats_confirm_absent(partition_rc, partition_errno, disk_rc, disk_errno);
 }
 
@@ -176,13 +188,13 @@ static bool sd_card_base_device_present(void) {
     return false;
 #else
     struct stat st;
-    return stat("/sys/class/block/mmcblk0", &st) == 0;
+    return stat("/sys/class/block/" SD_SYSFS_DISK, &st) == 0;
 #endif
 }
 
 static void sd_card_read_cid(char out[64]) {
     out[0] = '\0';
-    FILE * file = fopen("/sys/class/block/mmcblk0/device/cid", "r");
+    FILE * file = fopen("/sys/class/block/" SD_SYSFS_DISK "/device/cid", "r");
     if (!file) return;
     if (fgets(out, 64, file)) out[strcspn(out, "\r\n")] = '\0';
     fclose(file);

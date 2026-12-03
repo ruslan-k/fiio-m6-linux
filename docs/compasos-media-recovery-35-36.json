@@ -1,0 +1,62 @@
+{
+  "tests_passed": 77,
+  "tests_skipped": 0,
+  "boot_partition_writes": 0,
+  "media_fix": {
+    "changed_entries": [
+      "etc/m6-compas.sh",
+      "data/local/br/opt/compas/compas_player_target_fiio_m6"
+    ],
+    "rootfs_before": "a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101",
+    "rootfs_after": "385390575d13b03175cbe4ad116f88f2754418f85f33823147b09c688568ecf9",
+    "rootfs_bytes": 24668708,
+    "unchanged_entries_and_metadata_verified": true,
+    "carrier_update": {
+      "before": "a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101",
+      "after": "385390575d13b03175cbe4ad116f88f2754418f85f33823147b09c688568ecf9",
+      "backup": "/cache/compasos/rootfs.cpio.gz.before-media-35",
+      "boot_partition_writes": 0,
+      "stage_backup_final_readback_verified": true
+    },
+    "ram_image": {
+      "sha256": "d519d6dc7a4f324d0228399d63005a32184f3caa75cf36132814fff96a96e3d8",
+      "emulation": {
+        "memory_writes": 2114818,
+        "handoff_pc": "0x40080000",
+        "handoff_fdt": "0x48000000",
+        "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+        "ramdisk_sha256": "087b73cefc463914ed1c03757d165e8104a83ea2a19168e10a75132462b252d0"
+      }
+    },
+    "boot_uuid": "2f0c2c56-e13a-418d-939c-e1945389c78e",
+    "stable_uptime_s": 189.1,
+    "native_probe": "caps=0 sandbox chroot; /data/mnt/sd_0 = mmcblk1p1; CID read; 1 WAV via library walker; skipped=0; /dev/mmcblk* absent",
+    "test_audio_sha256": "e9350d4efe843cc263b4b354d10a5be354d3da0cb865f2a3a7c9563e80fd22a3"
+  },
+  "recovery_reach": {
+    "route": "adb reboot bootloader from stock Android",
+    "observed": "Android 1.0.4 stock recovery, USB MTP 04e8:6860",
+    "host_bus_sample_seconds": 150,
+    "recovery_adb_shell": "permission denied (expected: /system ro,noexec; ro.debuggable=0)",
+    "return": "Power+Play ~10 s -> Android 1.0.4",
+    "android_boot_uuid_after_return": "a8e26ab7-b52d-4b73-942d-196463800f16"
+  },
+  "recovery_control_36": {
+    "built_not_run": true,
+    "source_recovery_sha256": "8e34b515e26f6d33e5b81aa745dfb86770fab958e3839ed446235e4b5454d9d7",
+    "ram_image_sha256": "49245c238b8ff70df37a582b7ff6267bab534f2f9ef99629a0c168b7b99d7e03",
+    "emulation": {
+      "memory_writes": 2165608,
+      "handoff_pc": "0x40080000",
+      "handoff_fdt": "0x48000000",
+      "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+      "ramdisk_sha256": "6a34ede726fc526f37dd830a46fc5bd68f5d75358cbb6e60c45ce9bc9ca618e9"
+    }
+  },
+  "limits": [
+    "official recovery menu items not exercised",
+    "no image flashed from recovery yet",
+    "physical UI/touch/audio on card content not captured (host has no camera)",
+    "USB Storage exit 127 unresolved; Wi-Fi/Bluetooth state unchanged"
+  ]
+}
