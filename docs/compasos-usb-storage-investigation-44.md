@@ -36,6 +36,7 @@ appeared on the host in an earlier probe).
 | `enable 0` → ids → `functions "mass_storage,adb"` → UDC → `enable 1` | `android_usb/functions` stays empty; the shim is a no-op here, no symlink appears |
 | set `lun.0/file` to the ISO, `stall 0`, link only `mass_storage`, rebind | UDC refuses: `write error: Not supported`, `state=not attached` |
 | both functions linked, order varied, rebind | UDC again `not attached` — the link drops off USB until a reboot |
+| **whole gadget rebuilt from scratch** (`rmdir g1`, recreate `adb.0` + `mass_storage.0`, LUN = the vendor ISO, `stall 0`) | `UDC` write returns `write error: Not supported`, `state=not attached` — this is the decisive one: a fresh gadget with the vendor's own ISO still refuses to bind |
 
 `soft_connect` (`/sys/class/udc/13600000.dwc3/soft_connect`) does force a real
 re-enumeration — that is the only way to make the host re-read descriptors
