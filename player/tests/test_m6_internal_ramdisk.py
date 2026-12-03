@@ -26,7 +26,7 @@ class InternalRamdiskTests(unittest.TestCase):
 
     def test_bootstrap_fits_and_retains_exact_android_fallback(self):
         fixture = gzip.compress(pack_newc({'init': dict(mode=stat.S_IFREG | 0o755, data=b'stock-init-fixture')}), mtime=0)
-        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk')
+        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk') + b'\0' * 65536
         stock = make_uimage(fixture, template)
         baseline = {name: dict(mode=stat.S_IFREG | 0o755, data=b'unit-test-runtime-fixture')
                     for name in ('bin/busybox', 'lib/libc.so', 'lib/ld-musl-armhf.so.1')}
@@ -36,10 +36,10 @@ class InternalRamdiskTests(unittest.TestCase):
         self.assertEqual(entries['stock.cpio.gz']['data'], fixture)
         self.assertEqual(entries['stock-init']['data'], b'stock-init-fixture')
         self.assertIn(DIGEST.encode(), entries['etc/rootfs.sha256']['data'])
-        self.assertLess(len(image), LIMIT)
+        self.assertEqual(len(image), len(stock))
         self.assertEqual((compressed, image), build_bootstrap(baseline, stock, DIGEST))
         corrupt = bytearray(stock)
-        corrupt[-1] ^= 1
+        corrupt[90] ^= 1  # inside the compressed data; the tail is vendor padding
         with self.assertRaises(ValueError):
             build_bootstrap(baseline, bytes(corrupt), DIGEST)
         with self.assertRaises(ValueError):
@@ -47,7 +47,7 @@ class InternalRamdiskTests(unittest.TestCase):
 
     def test_carrier_init_replaces_shell_and_rejects_bad_variants(self):
         fixture = gzip.compress(pack_newc({'init': dict(mode=stat.S_IFREG | 0o755, data=b'stock')}), mtime=0)
-        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk')
+        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0x41000000, 0x41000000, 0, 5, 22, 3, 0, b'ramdisk') + b'\0' * 65536
         stock = make_uimage(fixture, template)
         baseline = {n: dict(mode=stat.S_IFREG | 0o755, data=b'dep') for n in
                     ('bin/busybox', 'lib/libc.so', 'lib/ld-musl-armhf.so.1')}

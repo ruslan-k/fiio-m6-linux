@@ -22,7 +22,7 @@ from build_internal_ramdisk import build_bootstrap, LIMIT  # pyright: ignore[rep
 class DiagnosticImageTests(unittest.TestCase):
     def test_diagnostic_payload_validation_and_archive(self):
         fallback = gzip.compress(pack_newc({'init': dict(mode=stat.S_IFREG | 0o755, data=b'fixture')}), mtime=0)
-        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0, 0, 0, 5, 22, 3, 0, b'ramdisk')
+        template = struct.pack('>7I4B32s', 0x27051956, 0, 0, 0, 0, 0, 0, 5, 22, 3, 0, b'ramdisk') + b'\0' * 65536
         stock = make_uimage(fallback, template)
         baseline = {n: dict(mode=stat.S_IFREG | 0o755, data=b'fixture')
                     for n in ('bin/busybox', 'lib/libc.so', 'lib/ld-musl-armhf.so.1')}

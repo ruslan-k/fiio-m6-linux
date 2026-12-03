@@ -146,6 +146,13 @@ def read_newc(data):
 
 
 def read_uimage(image):
+    """Header fields plus the `size` field's payload bytes.
+
+    Validates the header CRC exactly as U-Boot does (64 bytes, CRC field
+    zeroed). Offset 24 holds a vendor number that is not a payload CRC, so
+    payload integrity is never checked here; the caller inflates the gzip
+    member at offset 64 and validates the archive itself.
+    """
     if len(image) < 64:
         raise ValueError('short uImage')
     f = struct.unpack('>7I4B32s', image[:64])
@@ -155,23 +162,39 @@ def read_uimage(image):
     header[4:8] = b'\0' * 4
     if zlib.crc32(header) & 0xffffffff != f[1]:
         raise ValueError('bad uImage header CRC')
-    data = image[64:64+f[3]]
-    if len(data) != f[3] or zlib.crc32(data) & 0xffffffff != f[6]:
-        raise ValueError('short uImage or bad payload CRC')
-    return dict(size=f[3], load=f[4], entry=f[5], os=f[7], arch=f[8],
+    if f[7:10] != (5, 22, 3):
+        raise ValueError('not an M6 Linux/ARM64/ramdisk uImage')
+    if f[3] < 1 or len(image) < 64 + f[3]:
+        raise ValueError('short uImage')
+    data = image[64:64 + f[3]]
+    return dict(size=len(data), load=f[4], entry=f[5], os=f[7], arch=f[8],
                 image_type=f[9], compression=f[10]), data
 
 
 def make_uimage(payload, template):
+    """Fill the vendor header and pad the image to `template`'s length.
+
+    The stock header words at 8/12/16/24 are a fixed vendor template: offset 12
+    is a length-like long word (not the payload length: 0x24a696 for a
+    0x4fffc0-byte p28 payload) and 8/24 are opaque numbers the loader does not
+    recompute. Writing our own CRC32 of the payload into 8 and 24, as this
+    function used to do, produced images that differ from every shipped image.
+
+    shortcut: our own header CRC replaces the stock one, so byte-identical
+    stock reproduction needs the template untouched; zero padding stands in for
+    the stock tail, and native acceptance of a rebuilt image is still
+    unproven.
+    """
     if len(template) < 64:
         raise ValueError('short uImage template')
     f = list(struct.unpack('>7I4B32s', template[:64]))
     if f[0] != 0x27051956 or f[7:10] != [5, 22, 3]:
         raise ValueError('not an M6 Linux/ARM64/ramdisk template')
-    f[1], f[2], f[3], f[6] = 0, 0, len(payload), zlib.crc32(payload) & 0xffffffff
-    header = struct.pack('>7I4B32s', *f)
-    f[1] = zlib.crc32(header) & 0xffffffff
-    return struct.pack('>7I4B32s', *f) + payload
+    f[3] = len(template) - 64  # payload length the loader reads
+    image = struct.pack('>7I4B32s', *f) + payload + b'\0' * max(0, f[3] - len(payload))
+    f[1] = 0
+    f[1] = zlib.crc32(struct.pack('>7I4B32s', *f)) & 0xffffffff
+    return struct.pack('>7I4B32s', *f) + image[64:]
 
 
 def make_android_boot(kernel, ramdisk, dtb):

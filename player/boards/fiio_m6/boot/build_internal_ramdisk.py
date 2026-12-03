@@ -22,10 +22,11 @@ import stat
 import struct
 import zlib
 
-from build_initramfs import ROOTFS_SHA256, make_uimage, pack_newc, read_newc, tar_entries
+from build_initramfs import (ROOTFS_SHA256, make_uimage, pack_newc, read_newc, read_uimage,
+                             tar_entries)
 
 HERE = Path(__file__).resolve().parent
-LIMIT = 5 * 1024 * 1024
+LIMIT = 5242880  # p28 partition bytes; the stock image and its template are this long
 
 
 def validate_static_arm32_init(payload):
@@ -48,14 +49,17 @@ def build_bootstrap(baseline, stock_partition, rootfs_sha256, *, diagnostic_init
     for payload in (diagnostic_init, carrier_init, android_fallback_init):
         if payload is not None:
             validate_static_arm32_init(payload)
-    fields = struct.unpack('>7I4B32s', stock_partition[:64])
-    if fields[0] != 0x27051956 or fields[7:10] != (5, 22, 3):
-        raise ValueError('not an M6 stock ramdisk uImage')
-    header = bytearray(stock_partition[:64])
-    struct.pack_into('>I', header, 4, 0)
-    fallback = stock_partition[64:64 + fields[3]]
-    if zlib.crc32(header) & 0xffffffff != fields[1] or zlib.crc32(fallback) & 0xffffffff != fields[6]:
-        raise ValueError('stock ramdisk CRC mismatch')
+    # The stock image is padded with vendor bytes after its single gzip member;
+    # the member ends at EOF and those bytes are not part of the archive.
+    padded = stock_partition[64:]
+    try:
+        cached = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        cached.decompress(padded)
+        if not cached.eof:
+            raise ValueError('stock ramdisk gzip member is truncated')
+        fallback = padded[:len(padded) - len(cached.unused_data)]
+    except zlib.error as error:
+        raise ValueError('stock ramdisk payload is not a gzip member') from error
     stock_entries = read_newc(gzip.decompress(fallback))
     if 'init' not in stock_entries or len(rootfs_sha256) != 64:
         raise ValueError('missing stock init or rootfs digest')

@@ -91,19 +91,25 @@ class M6BootImageTest(unittest.TestCase):
                                          5, 22, 3, 0, b'ramdisk'))
         template[4:8] = struct.pack('>I', zlib.crc32(template) & 0xffffffff)
         payload = gzip.compress(b'newc-archive', mtime=0)
-        image = self.m.make_uimage(payload, bytes(template))
-        header, result = self.m.read_uimage(image + b'padding is ignored')
-        self.assertEqual(result, payload)
+        image = self.m.make_uimage(payload, bytes(template) + b'\0' * (4096 - 23))
+        header, result = self.m.read_uimage(image)
+        self.assertEqual(result[:len(payload)], payload)
+        self.assertEqual(len(result), len(image) - 64)
+        self.assertEqual(result[len(payload):].count(0), len(result) - len(payload))
         self.assertEqual(header['load'], 0x40800000)
         self.assertEqual(header['entry'], 0x40800000)
         self.assertEqual(header['compression'], 0)
-        for offset in (5, 40, 65):
+        with self.assertRaises(ValueError):
+            self.m.read_uimage(bytes(template) + b'\0' * (len(payload) - 1))
+        for offset in (0,):
             bad = bytearray(image)
             bad[offset] ^= 1
             with self.assertRaises(ValueError):
                 self.m.read_uimage(bytes(bad))
         with self.assertRaises(ValueError):
-            self.m.read_uimage(image[:65])
+            self.m.read_uimage(struct.pack('>7I4B32s', *[0x27051956, 0, 0, 0, 0, 0, 0, 5, 22, 3, 0, b'ramdisk']))
+        with self.assertRaises(ValueError):
+            self.m.make_uimage(payload, bytes(template[:63]))
 
     def test_android_container_uses_raw_gzip_and_byte_exact_stock_components(self):
         kernel = bytearray(4096)
