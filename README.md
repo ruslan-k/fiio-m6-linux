@@ -8,6 +8,14 @@ ADB reboot request alone is not proof that a restart occurred.
 
 Current stage: **The reproduced RAM Android SError blocker is fixed: the adapter now preserves the native bootloader's 8 MiB reservation at 0x5f800000. Both the unchanged device archive and the in-place bootstrap handoff reach Android boot completion; 75 M6-specific tests pass. Earlier RAM images must be rebuilt with this fix. CompasOS previously booted its sandboxed player with microSD settings persistence, and Wi-Fi is accepted by the owner. This is still not an installable release: final CompasOS audio/BT, media-library/network Settings, physical screen/touch acceptance and independent flash recovery remain open.** See the [isolated A/B and actual handoff](docs/compasos-native-memreserve-fix-17-19.md).
 
+**Installed in internal memory (probe 39):** [report](docs/compasos-internal-install-39.md).
+CompasOS now boots from the **recovery partition `p22`** with no host: normal
+power-on still boots Android 1.0.4 untouched (kernel/ramdisk/dtb/bootimg hashes
+unchanged), `adb reboot recovery` boots CompasOS from eMMC. Verified twice, both
+directions, 79 M6 tests. The installed init reboots into Android on any failure
+instead of hanging. USB Storage (exit 127), Bluetooth, Wi-Fi integration and a
+photographed physical pass remain open.
+
 **Media + recovery progress:** [tests 35–36](docs/compasos-media-recovery-35-36.md).
 The microSD is now bound at the player's real media root `/data/mnt/sd_0`, the M6
 board build validates `mmcblk1` (real SD slot, not the internal eMMC), and a

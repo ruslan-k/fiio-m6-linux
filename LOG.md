@@ -413,6 +413,26 @@ Newest entry first. Every entry states: change, evidence, outcome, rollback.
   [DTB audit](docs/compasos-bootstrap-dtb-audit-0b6baca8.json).
 
 
+## 2026-12-03 (CompasOS installed in the recovery partition)
+
+- **Change:** `m6-bootstrap-carrier.c` gained an `M6_INSTALLED` variant: panic
+  timeout 10 s, watchdog reboots to Android instead of fastboot, every failure
+  path reboots after 5 s, and the rootfs may come from the microSD copy when the
+  eMMC carrier fails its digest. New `test_m6_installed_variant.py`; **79/79**.
+- **Install:** 868,014-byte uImage (header copied from the original p22, load
+  0x40800000, CRCs valid, SHA-256 `1d03c321…`) written over p22 from rooted
+  Android after zero-fill; whole partition reads back `ebe532c5…`. Android boot
+  partitions (p27/p28/p29/p32) still match the pre-work backup exactly. Restore
+  image staged at `/data/local/tmp/m6-p22-backup.img` (`ff2dc01b…`).
+- **Evidence:** `adb reboot recovery` → boot `c5a178cf…`, our USB gadget
+  (`FiiO_M6_Linux_RAM_diagnostic…`), `M6_MEDIA_READY`, caps 0, accepted at 77 s,
+  alive at 183 s; normal reboot → Android 1.0.4 complete; second recovery boot
+  `7889d2f9…` with the same self-test, accepted at 77 s.
+- **Outcome:** CompasOS is persistent in internal memory while Android remains
+  the default, independent rescue. USB Storage 127, Bluetooth, Wi-Fi integration
+  and physical screen/touch/audio acceptance remain open.
+- **Report:** [internal install](docs/compasos-internal-install-39.md).
+
 ## 2026-12-03 (media bound at the player root; recovery proven reachable)
 
 - **Change:** board SD sysfs nodes (`mmcblk1`/`mmcblk1p1` on M6, `mmcblk0`

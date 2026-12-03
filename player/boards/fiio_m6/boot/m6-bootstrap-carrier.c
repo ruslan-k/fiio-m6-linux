@@ -14,11 +14,37 @@
 #ifndef BOOT_GUARD_SECONDS
 #define BOOT_GUARD_SECONDS 120
 #endif
+
+/* Installed (recovery-partition) variant: every failure must end in a normal
+ * Android boot, never in an unreachable pause or a host-only fastboot wait. */
+#ifdef M6_INSTALLED
+#define UNPACK_CMD \
+    "set -o pipefail; export PATH=/bin; mkdir -p /card; " \
+    "if sha256sum -c /etc/rootfs.sha256 >/dev/null 2>&1; then " \
+    "src=/mnt/compasos/rootfs.cpio.gz; " \
+    "elif mount -t vfat -o ro /dev/mmcblk1p1 /card && cd /card && " \
+    "sha256sum -c compasos/rootfs.cpio.gz.sha256 >/dev/null 2>&1; then " \
+    "src=/card/compasos/rootfs.cpio.gz; " \
+    "else exit 10; fi; cd /newroot && gzip -dc \"$src\" | cpio -idm --quiet"
+#else
+#define UNPACK_CMD \
+    "set -o pipefail; export PATH=/bin; " \
+    "sha256sum -c /etc/rootfs.sha256 >/dev/null 2>&1 || exit 10; " \
+    "cd /newroot && gzip -dc /mnt/compasos/rootfs.cpio.gz | cpio -idm --quiet"
+#endif
 static int logfd = STDOUT_FILENO;
 
 static void mark(const char *message) {
     dprintf(logfd, logfd == 3 ? "<0>%s\n" : "%s\n", message);
 }
+
+#ifdef M6_INSTALLED
+/* An installed image has no host and no Android to fall back on if it hangs. */
+static void reboot_now(int cmd) {
+    sync();
+    syscall(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, cmd, NULL);
+}
+#endif
 
 static void stop(const char *reason) {
     int saved_errno = errno;
@@ -36,6 +62,11 @@ static void stop(const char *reason) {
         execl("/android-init", "android-init", (char *)NULL);
         mark("M6_BOOTSTRAP_STOP_FALLBACK_EXEC");
     }
+#ifdef M6_INSTALLED
+    mark("M6_BOOTSTRAP_REBOOT_AFTER_FAILURE");
+    sleep(5);
+    reboot_now(LINUX_REBOOT_CMD_RESTART);
+#endif
     for (;;) pause();
 }
 
@@ -101,6 +132,13 @@ int main(void) {
         logfd = 3;
     }
     mark("M6_BOOTSTRAP_START");
+#ifdef M6_INSTALLED
+    int panicfd = open("/proc/sys/kernel/panic", O_WRONLY | O_CLOEXEC);
+    if (panicfd >= 0) {
+        if (write(panicfd, "10", 2) != 2) mark("M6_BOOTSTRAP_PANIC_UNSET");
+        close(panicfd);
+    }
+#endif
     int accepted = open("/m6-boot-state", O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
     int state_error = accepted < 0 ? errno : 0;
     if (accepted >= 0 && write(accepted, "0", 1) != 1) state_error = EIO;
@@ -118,9 +156,14 @@ int main(void) {
                 close(accepted);
                 _exit(0);
             }
+#ifdef M6_INSTALLED
+            mark("M6_BOOTSTRAP_GUARD_REBOOT_ANDROID");
+            reboot_now(LINUX_REBOOT_CMD_RESTART);
+#else
             mark("M6_BOOTSTRAP_GUARD_REBOOT_FASTBOOT");
             syscall(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
                     LINUX_REBOOT_CMD_RESTART2, "fastboot");
+#endif
             mark("M6_BOOTSTRAP_GUARD_REBOOT_FAILED");
         }
     }
@@ -153,11 +196,7 @@ int main(void) {
     pid_t child = fork();
     if (child < 0) stop("M6_BOOTSTRAP_STOP_FORK");
     if (!child) {
-        execl("/bin/sh", "sh", "-c",
-              "set -o pipefail; export PATH=/bin; "
-              "sha256sum -c /etc/rootfs.sha256 >/dev/null 2>&1 || exit 10; "
-              "cd /newroot && gzip -dc /mnt/compasos/rootfs.cpio.gz | cpio -idm --quiet",
-              (char *)NULL);
+        execl("/bin/sh", "sh", "-c", UNPACK_CMD, (char *)NULL);
         _exit(127);
     }
     int status;

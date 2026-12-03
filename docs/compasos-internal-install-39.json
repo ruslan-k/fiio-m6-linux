@@ -1,0 +1,79 @@
+{
+  "tests_passed": 79,
+  "tests_skipped": 0,
+  "target": {
+    "partition": "p22 (recovery)",
+    "partition_bytes": 27262976,
+    "android_boot_partitions_touched": false,
+    "untouched_sha256": {
+      "p27_kernel": "7d4076296427c32228d334d99493f497c91d5567ba9d52c7ee345f2d67bbfca7",
+      "p28_ramdisk": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d",
+      "p29_dtb": "7eb22d046a1333758015a9a8d3c4e3bc693c53d987be18a3dc99fb8985b05850",
+      "p32_bootimg": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc"
+    }
+  },
+  "image": {
+    "bytes": 868014,
+    "sha256": "1d03c321b61f4e9680c5a859de759f6471357888dbff607114f65b199b2614da",
+    "load": "0x40800000",
+    "header_os_arch_type": "5/22/3",
+    "crc_header": true,
+    "crc_data": true,
+    "init_sha256": "050d01ba7954ef4fd64f479330f96ff5a3ca2b1d8a98d476a82965ebcb2ef76f",
+    "rootfs_pin": "385390575d13b03175cbe4ad116f88f2754418f85f33823147b09c688568ecf9"
+  },
+  "write": {
+    "verified_partition_sha256": "ebe532c5d827f895f540fb08204d6f32c5d97af61a8bf6127cb0a14914d7ab84",
+    "matches_image_plus_zeros": true,
+    "restore_image": "p22 backup ff2dc01bd297ae16\u2026 (27,262,976 B) staged at /data/local/tmp/m6-p22-backup.img"
+  },
+  "boots": [
+    {
+      "trigger": "adb reboot recovery",
+      "boot_uuid": "c5a178cf-5891-41a6-8ad4-781f46b9d52c",
+      "usb": "04e8:6860 ID_SERIAL=FiiO_M6_Linux_RAM_diagnostic_0000048df47627d4",
+      "log": [
+        "M6_STATE_PERSISTENT",
+        "M6_MEDIA_READY",
+        "M6_BOOT_READY player=stable caps=0"
+      ],
+      "accepted_uptime_s": 107.13,
+      "alive_uptime_s": 122.55
+    },
+    {
+      "trigger": "normal reboot -> Android",
+      "result": "Android 1.0.4, sys.boot_completed=1, boot uuid 1.0.4/\u2026",
+      "fallback_proven": true
+    },
+    {
+      "trigger": "adb reboot recovery (repeat)",
+      "boot_uuid": "7889d2f9-383e-4d6b-ad51-457f9f591d53",
+      "self_test": "M6_SANDBOX_SELF_TEST_OK caps=0",
+      "accepted_uptime_s": 76.82,
+      "alive_past_guard_s": 182.05
+    }
+  ],
+  "media": {
+    "mount": "/dev/mmcblk1p1 -> /data/local/br/data/mnt/sd_0",
+    "tests": [
+      "CompasOS-Test/pilot-35.wav",
+      "compasos/rootfs.cpio.gz (+ .sha256)"
+    ]
+  },
+  "limits": [
+    "physical screen/touch/analog audio not photographed (no camera on host)",
+    "USB Storage exit 127 unresolved",
+    "Wi-Fi stays RAM-only accepted state; Bluetooth not integrated",
+    "misc/BCB not modified; bootloader reports androidboot.mode=normal",
+    "vendor OTA or factory reset would replace p22: reinstall afterwards"
+  ],
+  "hardening": {
+    "panic_timeout_s": 10,
+    "watchdog_reboot_target": "Android (normal restart)",
+    "failure_path": "5 s then reboot",
+    "rootfs_order": [
+      "eMMC p43 pinned digest",
+      "microSD compasos/rootfs.cpio.gz with sibling sha256"
+    ]
+  }
+}
