@@ -2,7 +2,8 @@
 Updated 2026-12-03. **Current decision: NO-GO for partition writes; GO for read-only
 audit and RAM-only canary development.** This is the active installation plan,
 superseding the installation recommendations in probe 39 and older boot notes.
-It is independent of the player (CompásOS baseline or future GabagoolOS/Rockbox).
+The native boot mechanism is independent of the player. This master plan also
+tracks the parallel GabagoolOS/Rockbox migration and final integration below.
 
 ## Objective and current facts
 
@@ -311,6 +312,107 @@ partitions, persistent settings and audiobook state. Wi-Fi, Bluetooth, USB
 storage and GabagoolOS migration remain separate functional gates.
 Do not claim a production firmware before all relevant gates pass.
 
+## Parallel GabagoolOS migration — workstream G
+
+The final product is a native FiiO M6 Linux firmware with GabagoolOS/Rockbox
+as its primary music and audiobook player. The boot workstream (I0–I6)
+remains player-independent. CompásOS is the known baseline and rollback
+player, not the long-term UI target. Continue G0–G5 host-side while I0/I1
+are blocked by physical recovery or owner availability. Do not make a
+player change and a native boot change in the same hardware experiment.
+
+Authoritative implementation branch: `gabagoolos-m6`,
+[draft PR #1](https://github.com/ruslan-k/fiio-m6-linux/pull/1).
+See the [migration design](https://github.com/ruslan-k/fiio-m6-linux/blob/gabagoolos-m6/docs/gabagoolos-m6-migration.md)
+and [upstream synchronization guide](https://github.com/ruslan-k/fiio-m6-linux/blob/gabagoolos-m6/gabagool/UPSTREAM.md).
+The branch contains source-only scaffolding as of
+[276c257](https://github.com/ruslan-k/fiio-m6-linux/commit/276c2574ebc69cef1856bcf77806546b8525bf47);
+no simulator/ARM/hardware build is accepted by that commit.
+
+### Milestones and exit gates
+
+| ID | Implementation | Required evidence |
+| --- | --- | --- |
+| G0 | Build pinned GabagoolOS R1 SDL simulator; validate upstream sync helper | Reproducible host build; music and audiobook smoke tests, screenshots, clean/conflicting patch replay |
+| G1 | New hosted M6 ARM32 hard-float musl Rockbox target | Native cross-compile, ELF interpreter/ABI/dependency audit, codecs/plugins built for ARM32; old 3.18 syscall compatibility; no MIPS binaries |
+| G2 | Connect RGB565 LCD callbacks to the existing M6 DECON adapter | 480x800 real image, correct colors/stride/rotation, fence retirement and safe teardown; no generic fbdev mmap workaround |
+| G3 | Board-specific input | Actual touchscreen, swipes/releases, track/volume/play/power keys, 16-byte ARM32 evdev ABI; measured real event nodes |
+| G4 | Native PCM via ALSA/tinyalsa and ES9018Q2C | Audible physical stereo WAV/FLAC/MP3/AAC/M4B, safe gain, seek/pause, sample-rate transitions and underrun logs |
+| G5 | Package runtime, codecs, resources and separate sandbox launcher | Zero player capabilities; no raw disks or leaked control FDs; isolated .gabagoolos-m6 state; existing media initially read-only |
+| G6 | Launch through known RAM transport and persistent disk-root baseline | Actual Gabagool executable/first frame, fresh acceptance marker, >120 s liveness, USB SSH, physical UI/audio and return to Android; retain CompásOS |
+| G7 | Audiobook regression gate | Matrix below, not just a successful playback or boot marker |
+| G8 | Device-specific services | Reuse audited SCSC Wi-Fi; independently validate power/backlight/battery, userspace H4 BT, USB storage and DAC; disable unsupported HiBy hooks |
+| G9 | Runtime cutover on persistent root | Repeatable RAM-transport disk-root launch, explicit runtime rollback, no boot partition changes; only combine with native boot after I-stage gates |
+| J0 | Final integration (I6 + G9) | Independently accepted native boot and player; host-disconnected cold boot, physical audio/UI, persistence, recovery and rollback |
+
+For G1/G2 use the current verified M6 headers and display implementation:
+`gabagool/m6_display.[ch]`, `player/src/hardware/display/m6_decon_abi.h`.
+Retain WIN_CONFIG 0x458846d1, 1416-byte request, 8 window slots, channel 1,
+RGBA8888 format 2, and the tested ION compat ABI. Compile the extracted adapter
+before wiring it. Audit clock/stat wrappers separately. The existing
+CompásOS launcher expects a specific binary name; add a separate launcher
+rather than changing its acceptance markers to falsely identify GabagoolOS.
+Do not assume a physical interface works merely because a software log says so.
+
+### Audiobooks are a mandatory release gate (G7)
+
+- Dedicated library and Continue Listening; author/series grouping, Cyrillic
+  metadata, M4B chapters, and multi-file book ordering.
+- Independent per-book resume position, bookmarks and speed; chapter seek,
+  short skip, automatic rewind after pause, sleep timer and chapter-end stop.
+- Test playback speed at 0.75x, 1x, 1.25x, 1.5x and 2x where supported,
+  including pitch preservation and intelligibility.
+- Switch between at least three books; clean restart/reboot resume within
+  two seconds of the saved position (proposed target). Terminate only the
+  sandboxed player with disposable state to test crash recovery; measure the
+  durable checkpoint interval and aim for at most 30 s lost progress.
+  Do not intentionally cut device power or corrupt storage.
+- Run at least two hours of local audiobook playback with screen off;
+  record RSS/CPU, underruns, battery and resume. Confirm music playback and
+  unrelated SD state remain unaffected.
+- Use [Sonix Player Audiobooks](https://github.com/vetka925/sonix-player-audiobooks)
+  as a feature reference for adaptive rewind, undo seek, per-book EQ,
+  sleep fade and remaining listening time. Verify upstream feature availability
+  rather than assuming everything is implemented; audit licenses before reuse.
+
+### Upstream maintenance and branch boundaries
+
+Keep pristine GabagoolOS source in its own checkout. The outer M6 repository
+tracks the exact upstream revision (`gabagool/upstream.lock`), ordered small
+M6-specific mail patches (`gabagool/patches/series`), board integration and
+build scripts. Do not vendor the entire Rockbox tree into legacy `player/`.
+Use new target-specific files and narrow hooks; separate generic upstreamable
+fixes. Test `sync-upstream.sh check` and `prepare` in fresh directories,
+review conflicts from git am --3way, verify a clean replay reproduces the
+intended source tree, and update the pin and patch series together in a
+reviewed commit. No automatic lock bump, merge or deployment.
+
+The upstream pin introduced in PR #1 is
+[2a2d114a9768793a6202f561b052ad4407e13e7a](https://github.com/SmallGaps/gabagoolOS/tree/2a2d114a9768793a6202f561b052ad4407e13e7a);
+check the branch's lock for the actual current value. GPL-2.0-or-later Rockbox
+and GPLv3 CompásOS-derived code require file-level license/notice review before
+combining or distributing. No proprietary firmware blobs or private backups.
+
+Boot diagnostics and accepted I-stage work belong on main; player implementation
+belongs on the migration branch. Bring relevant main changes into that branch
+with normal Git integration and review; do not force-push over concurrent work.
+Keep PR #1 draft until its stated acceptance gates are satisfied. A player-only
+cutover can be validated using RAM transport; it does not authorize native
+installation, and native installation does not authorize replacing the player.
+
+## Cross-device Android-to-Linux and DAP reference projects
+
+Detailed same/near-SoC work remains in
+[Exynos related Linux ports](docs/exynos-related-linux-ports-20261203.md).
+The [cross-device reference matrix](docs/android-linux-dap-references-20261203.md)
+adds the closest audio-player and Android conversion projects, with concrete
+source-review tasks R2–R5. Use these to reduce porting effort, not to add new
+kernel/bootloader dependencies. In particular, use iBasso ARM hosted Rockbox
+as an additional reference alongside GabagoolOS's HiBy R1 target, and
+NW-A306 Open as a test/evidence methodology reference. Distinguish QEMU,
+hosted stock-kernel players, native Linux using Android HALs, and fully
+installed standalone Linux; none proves M6 boot compatibility.
+
 ## Stop rules and ownership
 
 No unattended reboot/flash, no M6_UNSAFE_TEST_ONLY install, no raw misc edits,
@@ -326,3 +428,7 @@ restore evidence; in parallel perform R0/R1 from the related-Exynos source
 review. Do not repeat completed tests unless receipts conflict or are stale.
 No flash or replacement bootloader build. Record results and unresolved
 comparisons in a dated evidence report.
+
+**Parallel action:** start G0/G1 and R2/R3 on the host using PR #1; continue
+installation tasks without changing the player baseline. No device write is
+approved by the migration or reference research.
