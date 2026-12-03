@@ -148,12 +148,11 @@ def read_newc(data):
 def read_uimage(image):
     """Header fields plus the payload bytes the header actually describes.
 
-    The vendor header is not stock U-Boot: offset 4 is a CRC32 of the 64-byte
-    header with its own field zeroed, offset 24 is CRC32 of the gzip member at
-    offset 64, and offset 8 is an opaque per-build value that matches nothing
-    we can compute. `size` at offset 12 is NOT the payload length (p28 stores
-    0x24a696 for a 0x4fffc0-byte payload), so the payload ends where the gzip
-    member ends and the rest is a vendor trailer.
+    Standard legacy uImage: ih_hcrc at 4, ih_time at 8, ih_size at 12, ih_dcrc
+    at 24. `ih_size` equals the gzip member length on all four shipped images
+    (p28 2,401,942 B of member inside a 5,242,816 B payload region), and
+    `ih_dcrc` covers exactly those member bytes, so the payload ends where the
+    member ends and any remaining bytes are a vendor trailer.
     """
     if len(image) < 64:
         raise ValueError('short uImage')
@@ -183,12 +182,11 @@ def read_uimage(image):
 def make_uimage(payload, template):
     """Wrap a gzip payload in the vendor header of `template`.
 
-    Every word of the stock header is preserved except the two the format
-    actually defines: offset 4 (header CRC32) and offset 24 (CRC32 of the gzip
-    member). Offset 12 is a vendor length-like value the loader does not use for
-    the payload boundary, so the stock value is kept; the image is padded to the
-    template length with zeros, which is what the stock trailer holds past the
-    member (p28: 2,840,810 zero bytes).
+    Writes ih_hcrc, ih_size (member length) and ih_dcrc; ih_time and the load
+    addresses come from the template. The image is padded to the template
+    length, which is the partition size for a partition-bound image.
+    shortcut: the stock p28 trailer past the member is vendor junk we
+    zero-fill; a partition canary must instead reuse the live payload verbatim.
     """
     if len(template) < 64:
         raise ValueError('short uImage template')
@@ -197,6 +195,7 @@ def make_uimage(payload, template):
         raise ValueError('not an M6 Linux/ARM64/ramdisk template')
     if not payload.startswith(b'\x1f\x8b') or len(template) < 64 + len(payload):
         raise ValueError('payload must be a gzip member that fits the stock image')
+    f[3] = len(payload)
     f[6] = zlib.crc32(payload) & 0xffffffff
     f[1] = 0
     f[1] = zlib.crc32(struct.pack('>7I4B32s', *f)) & 0xffffffff
