@@ -1,3 +1,22 @@
+# FiiO M6 (Exynos 7270) — GabagoolOS migration
+
+**New player target: GabagoolOS (Rockbox/LVGL).** Development is moving from
+CompásOS to GabagoolOS. The existing CompásOS source and all hardware
+bring-up/recovery evidence are retained as a baseline; the current boot
+scripts still launch CompásOS. No working GabagoolOS M6 binary or flashable
+image is available yet.
+
+- [Migration plan and acceptance gates](docs/gabagoolos-m6-migration.md)
+- [Pinned upstream checkout, simulator build and experimental DECON adapter](gabagool/README.md)
+- [Latest persistent disk-root RAM probe](docs/compasos-diskroot-ram-probe-51.md)
+
+**Current safety status:** the p43 ext4 root was proven through RAM transport;
+stock p22 recovery was restored after the earlier installation experiment.
+Historical reports below describe their respective test dates, not current
+installed state. Do not flash or alter BCB/boot partitions for this migration.
+
+---
+
 # FiiO M6 (Exynos 7270) — Linux from RAM: audio + Wi-Fi
 
 Diagnostic snapshot of a **RAM-booted BusyBox Linux** on a FiiO M6, running the
