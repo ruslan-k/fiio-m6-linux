@@ -25,10 +25,41 @@ static void fail(const char *s) { perror(s);_exit(1); }
 static void directory(const char *s) {if(mkdir(s,0755)<0 && errno!=EEXIST)fail(s);}
 static void join(char out[512],const char *s) {if(snprintf(out,512,ROOT"/%s",s)>=512)fail("path length");}
 
+static int open_boot_accept(void) {
+    int fd=open("/etc/m6-boot-accepted",O_RDWR|O_NOFOLLOW|O_CLOEXEC);
+    if(fd<0) {if(errno==ENOENT)return -1;fail("boot acceptance file");}
+    struct stat st;char state;
+    if(fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_uid!=0||(st.st_mode&077)||st.st_size!=1||
+       pread(fd,&state,1,0)!=1||(state!='0'&&state!='1')) {
+        errno=EPERM;fail("boot acceptance file");
+    }
+    return fd;
+}
+
+static int sandbox_ready(pid_t pid,const struct stat *expected) {
+    char path[64],line[256];struct stat actual;
+    snprintf(path,sizeof path,"/proc/%ld/exe",(long)pid);
+    if(stat(path,&actual)||actual.st_dev!=expected->st_dev||actual.st_ino!=expected->st_ino)return 0;
+    snprintf(path,sizeof path,"/proc/%ld/status",(long)pid);
+    FILE *f=fopen(path,"r");if(!f)return 0;
+    /* M6 omits NoNewPrivs in proc; our child must pass SET_NO_NEW_PRIVS before exec. */
+    unsigned masks=0,nnp=1;unsigned long long bits;
+    while(fgets(line,sizeof line,f)) {
+        if(sscanf(line,"CapInh: %llx",&bits)==1||sscanf(line,"CapPrm: %llx",&bits)==1||
+           sscanf(line,"CapEff: %llx",&bits)==1||sscanf(line,"CapBnd: %llx",&bits)==1) {
+            if(bits){fclose(f);return 0;}masks++;
+        }
+        sscanf(line,"NoNewPrivs: %u",&nnp);
+    }
+    fclose(f);return masks==4&&nnp==1;
+}
+
 int main(int argc,char **argv) {
     int test=argc==2 && !strcmp(argv[1],"--self-test");
     if(argc>1 && !test)return 2;
     setvbuf(stdout,NULL,_IONBF,0);setvbuf(stderr,NULL,_IONBF,0);
+    int accepted=test ? -1 : open_boot_accept();struct stat expected;
+    if(accepted>=0&&stat(ROOT"/opt/compas/compas_player_target_fiio_m6",&expected))fail("expected player");
     if(unshare(CLONE_NEWNS|CLONE_NEWPID|CLONE_NEWUTS)<0)fail("unshare");
     if(mount(NULL,"/",NULL,MS_REC|MS_PRIVATE,NULL)<0)fail("mount private");
     pid_t p=fork();if(p<0)fail("fork");
@@ -36,9 +67,26 @@ int main(int argc,char **argv) {
         child_pid=p;
         signal(SIGTERM,forward);signal(SIGINT,forward);signal(SIGHUP,forward);
         fprintf(stderr,"M6_SANDBOX_CHILD=%ld\n",(long)p);
-        int status;while(waitpid(p,&status,0)<0)if(errno!=EINTR)fail("waitpid");
+        int status;pid_t waited=0;
+        if(accepted>=0) {
+            /* shortcut: startup liveness only; add frame/runtime health checks for late recovery. */
+            unsigned stable=0;
+            while(stable<10) {
+                sleep(1);waited=waitpid(p,&status,WNOHANG);
+                if(waited==p)break;
+                if(waited<0){if(errno==EINTR)continue;fail("waitpid");}
+                stable=sandbox_ready(p,&expected)?stable+1:0;
+            }
+            if(waited!=p) {
+                if(pwrite(accepted,"1",1,0)!=1)fail("accept boot");
+                fputs("M6_BOOT_READY player=stable caps=0 no_new_privs=1\n",stderr);
+            }
+            if(close(accepted))fail("close boot acceptance");
+        }
+        if(waited!=p)while(waitpid(p,&status,0)<0)if(errno!=EINTR)fail("waitpid");
         return WIFEXITED(status)?WEXITSTATUS(status):128+WTERMSIG(status);
     }
+    if(accepted>=0)close(accepted);
     if(prctl(PR_SET_PDEATHSIG,SIGKILL)<0)fail("PDEATHSIG");
     char path[512];
     join(path,"dev");if(mount("tmpfs",path,"tmpfs",MS_NOSUID,"size=1m,mode=755")<0)fail("private dev");

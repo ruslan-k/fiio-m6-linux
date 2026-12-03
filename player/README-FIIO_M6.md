@@ -104,6 +104,13 @@ playback/control/timer, and basic null/random devices are present. It chroots
 into the existing Buildroot root and resets PATH. The parent forwards termination;
 the child requests SIGKILL if its parent dies. Namespace mounts disappear on exit.
 
+For standalone carrier boots only, a protected `/etc/m6-boot-accepted` channel
+enables automatic one-shot startup acceptance after ten samples of the expected
+player inode and four zero capability masks. NoNewPrivs remains mandatory before
+exec; the M6 kernel does not expose that status field. The control FD is closed
+in the child. Hosted mode without this channel and `--self-test` retain their
+previous behavior. This is not a frame/functional-health or late-crash watchdog.
+
 Run `compas-m6-launch --self-test` before stopping Android. Its native checks
 require PID 1/PPID 0, capabilities zero, no-new-privileges, read-only proc/sys and
 absence of raw devices. The original Android/SSH namespace must remain intact.

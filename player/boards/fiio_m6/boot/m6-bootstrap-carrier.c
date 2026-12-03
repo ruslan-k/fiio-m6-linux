@@ -68,6 +68,10 @@ static int wait_for_carrier(const char *path) {
 }
 
 static void enter_compasos(void) {
+    int state = open("/newroot/etc/m6-boot-accepted", O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    if (state < 0 || close(state) ||
+        mount("/m6-boot-state", "/newroot/etc/m6-boot-accepted", NULL, MS_BIND, NULL))
+        stop("M6_BOOTSTRAP_STOP_ACCEPT_BIND");
     int fd = open("/newroot/etc/m6-bootstrap-verified", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     const char marker[] = "M6_BOOTSTRAP_VERIFIED_V1\n";
     if (fd < 0 || write(fd, marker, sizeof(marker)-1) != sizeof(marker)-1)
@@ -92,17 +96,28 @@ int main(void) {
     }
     int fd = open("/dev/kmsg", O_WRONLY | O_NOCTTY);
     if (fd >= 0) {
-        if (dup2(fd, 3) < 0) stop("M6_BOOTSTRAP_STOP_LOGFD");
+        if (dup2(fd, 3) < 0 || fcntl(3, F_SETFD, FD_CLOEXEC)) stop("M6_BOOTSTRAP_STOP_LOGFD");
         if (fd != 3) close(fd);
         logfd = 3;
     }
     mark("M6_BOOTSTRAP_START");
+    int accepted = open("/m6-boot-state", O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    int state_error = accepted < 0 ? errno : 0;
+    if (accepted >= 0 && write(accepted, "0", 1) != 1) state_error = EIO;
     /* A separate process covers all mount/error paths and survives PID-1 exec. */
     pid_t guard = fork();
     if (guard < 0) stop("M6_BOOTSTRAP_STOP_GUARD_FORK");
     if (!guard) {
         for (;;) {
             sleep(BOOT_GUARD_SECONDS);
+            char state;struct stat st;
+            if (accepted >= 0 && !fstat(accepted, &st) && S_ISREG(st.st_mode) &&
+                st.st_uid == 0 && !(st.st_mode & 077) && st.st_size == 1 &&
+                pread(accepted, &state, 1, 0) == 1 && state == '1') {
+                mark("M6_BOOTSTRAP_GUARD_ACCEPTED");
+                close(accepted);
+                _exit(0);
+            }
             mark("M6_BOOTSTRAP_GUARD_REBOOT_FASTBOOT");
             syscall(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
                     LINUX_REBOOT_CMD_RESTART2, "fastboot");
@@ -110,6 +125,7 @@ int main(void) {
         }
     }
     mark("M6_BOOTSTRAP_GUARD_ARMED");
+    if (state_error) { errno = state_error; stop("M6_BOOTSTRAP_STOP_ACCEPT_STATE"); }
     if (mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))
         stop("M6_BOOTSTRAP_STOP_PROC");
     if (mount("sysfs", "/sys", "sysfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL))

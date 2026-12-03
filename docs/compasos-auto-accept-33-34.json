@@ -1,0 +1,121 @@
+{
+  "tests_passed": 75,
+  "tests_skipped": 0,
+  "execution_order": [
+    34,
+    33
+  ],
+  "boot_partition_writes": 0,
+  "carrier_update": {
+    "carrier_file_update": true,
+    "boot_partition_writes": 0,
+    "backup": "/cache/compasos/rootfs.cpio.gz.before-boot-accept-33",
+    "previous_sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+    "sha256": "a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101",
+    "bytes": 24668467,
+    "staged_backup_final_and_sidecar_hashes_verified": true
+  },
+  "cases": [
+    {
+      "probe": 34,
+      "proof": {
+        "rootfs_sha256": "a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101",
+        "rootfs_bytes": 24668467,
+        "previous_rootfs_sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+        "changed_archive_entries": [
+          "etc/m6-boot-guard.sh",
+          "usr/sbin/m6-compas-launch"
+        ],
+        "unchanged_entries_and_metadata_verified": true,
+        "ram_image_sha256": "3dea9d61555c0cde3e1a0872d80487e3c5472aaf8cbd966b0492e5308c79c794",
+        "bootstrap_uimage_bytes": 3553006,
+        "emulation": {
+          "memory_writes": 2114829,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "ce96f1b99e20969dc486a53ab94cd9b023fc4405090b438e4d0023cf036949b0"
+        },
+        "watchdog_seconds": 120,
+        "boot_acceptance": "10 consecutive samples: expected player inode and zero Inh/Prm/Eff/Bnd; mandatory pre-exec NoNewPrivs",
+        "test": "bad selector must still restore Android and retain deadline",
+        "tests_passed": 75,
+        "boot_partition_writes": 0
+      },
+      "boot_uuid": "39c0e1b9-f143-4c1e-8796-6fb9ed9f8d3b",
+      "stage_markers": [
+        "[   13.709823]  [0:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.714452]  [0:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.721191]  [0:           init:    1] M6_BOOTSTRAP_STOP_NO_DIGEST",
+        "[   13.829523]  [1:           init:    1] M6_BOOTSTRAP_FALLBACK_ANDROID",
+        "[   13.830831]  [0:   android-init:    1] M6_BOOTSTRAP_START",
+        "[   13.830941]  [0:   android-init:    1] M6_BOOTSTRAP_PID1_OK",
+        "[   13.831857]  [0:   android-init:    1] M6_BOOTSTRAP_ANDROID_RESTORE_IN_PLACE",
+        "[   15.686343]  [0:   android-init:    1] M6_BOOTSTRAP_STOCK_UNPACK_OK",
+        "[   15.709720]  [1:   android-init:    1] M6_BOOTSTRAP_HANDOFF_ANDROID"
+      ],
+      "android_fallback_completed": true,
+      "acceptance_state": "0",
+      "fastboot_observed_seconds": 142.37
+    },
+    {
+      "probe": 33,
+      "proof": {
+        "rootfs_sha256": "a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101",
+        "rootfs_bytes": 24668467,
+        "previous_rootfs_sha256": "ac0f38b35c8a1c0dcdbae177cd316353de676129ca4bf625a511940d86918d68",
+        "changed_archive_entries": [
+          "etc/m6-boot-guard.sh",
+          "usr/sbin/m6-compas-launch"
+        ],
+        "unchanged_entries_and_metadata_verified": true,
+        "ram_image_sha256": "7261156c6330019c3fe13180eda78aa43693a4afb2e644cea61612edd2f7420d",
+        "bootstrap_uimage_bytes": 3553006,
+        "emulation": {
+          "memory_writes": 2114818,
+          "handoff_pc": "0x40080000",
+          "handoff_fdt": "0x48000000",
+          "kernel_sha256": "b52f28ead1109e89b51fef1445bf623de6d546a10d30694750804843d0df5da1",
+          "ramdisk_sha256": "ce96f1b99e20969dc486a53ab94cd9b023fc4405090b438e4d0023cf036949b0"
+        },
+        "watchdog_seconds": 120,
+        "boot_acceptance": "10 consecutive samples: expected player inode and zero Inh/Prm/Eff/Bnd; mandatory pre-exec NoNewPrivs",
+        "test": "healthy automatic acceptance",
+        "tests_passed": 75,
+        "boot_partition_writes": 0
+      },
+      "boot_uuid": "c5d0a291-8678-40ff-9fd2-f19d2e4eda0d",
+      "stage_markers": [
+        "[   13.325093]  [0:           init:    1] M6_BOOTSTRAP_START",
+        "[   13.325887]  [0:           init:    1] M6_BOOTSTRAP_GUARD_ARMED",
+        "[   13.327427]  [0:           init:    1] M6_BOOTSTRAP_PIN_POLICY_OK",
+        "[   13.540335]  [0:           init:    1] M6_BOOTSTRAP_CARRIER_MOUNTED",
+        "[   19.551765]  [0:           init:    1] M6_BOOTSTRAP_UNPACK_OK",
+        "[   19.614316]  [1:           init:    1] M6_BOOTSTRAP_CARRIER_RELEASED",
+        "[   19.719667]  [1:           init:    1] M6_BOOTSTRAP_HANDOFF_COMPAS",
+        "[  133.328334]  [0:           init: 1369] M6_BOOTSTRAP_GUARD_ACCEPTED"
+      ],
+      "automatic_acceptance": true,
+      "manual_accept_marker_written": false,
+      "accepted_observed_uptime": 39.2,
+      "verified_uptime": 180.04,
+      "same_player_pid": 1575,
+      "caps_zero": true,
+      "sandbox_self_test_passed": true,
+      "privileged_fd_leak_absent": true,
+      "installed_ramdisk_backup_match": {
+        "bytes": 5242880,
+        "sha256": "df64444ec89a10a743583ac911b288699e402463d2d81148ab48f978154d447d"
+      }
+    }
+  ],
+  "current_os": "CompasOS in RAM, automatically accepted, no recurring diagnostic reboot",
+  "current_boot_uuid": "c5d0a291-8678-40ff-9fd2-f19d2e4eda0d",
+  "recovery": "original installed Android ramdisk remains byte-identical; previous carrier versions retained",
+  "limits": [
+    "acceptance proves executable identity and sandboxed process stability, not physical GUI/audio or full features",
+    "one-shot boot deadline only; post-acceptance app crash recovery not implemented",
+    "native installed boot and old-root reclamation not accepted",
+    "Wi-Fi/BT/audio/input/library/USB Storage acceptance still open"
+  ]
+}

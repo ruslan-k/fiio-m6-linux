@@ -37,11 +37,15 @@ check. No partition-write command is part of this directory.
   It is not a LAN SSH service and does not prove that Linux Wi-Fi works.
 - Generate temporary SSH host keys in RAM; never embed old private host keys.
   Only the user's public login key is an input.
-- A 120-second return timer starts before early mounts/USB setup. Unless a
-  verified session creates `/run/m6-boot-accepted`, it requests a forced reboot.
-  This is implemented but has not yet been validated during a real boot. It
-  cannot recover a kernel/bootloader hard hang; physical power control remains
-  required. `panic=10` is also a candidate boot argument, not a tested guarantee.
+- Startup deadlines remain 120 seconds. In a carrier boot the existing launcher's
+  privileged parent accepts a protected RAM state file after ten consecutive
+  samples of the expected executable and all capability masks zero; both guards
+  then exit without rebooting. The legacy `/run/m6-boot-accepted` route remains
+  available to the shell guard. [Probes 33–34](../../../../docs/compasos-auto-accept-33-34.md)
+  verify automatic acceptance beyond both deadlines and retained fastboot recovery
+  on failure. This proves startup liveness, not frame/functional or late-crash
+  health. A kernel/bootloader hard hang still requires physical power control;
+  `panic=10` is not a tested recovery guarantee.
 
 The player and music are deliberately absent from stage A. First establish
 control of a standalone Linux boot; only then add display/input/audio/storage

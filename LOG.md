@@ -3,6 +3,36 @@
 Chronological record of what was tried on the device and what it produced.
 Newest entry first. Every entry states: change, evidence, outcome, rollback.
 
+## Carrier 33–34: automatic startup acceptance, no periodic test reboot
+
+- **Change:** protected one-byte RAM inode shared across root handoff; existing
+  launcher parent checks its own child against the pre-fork expected ELF inode and
+  all four capability masks for ten consecutive samples, then writes acceptance.
+  Both 120-second guards honor the shared state. No new service/dependency/option.
+- **Target correction:** M6 has no NoNewPrivs proc-status field; mandatory pre-exec
+  SET_NO_NEW_PRIVS still enforces it, with direct GET_NO_NEW_PRIVS in the device
+  self-test. A legacy-formatter regression prevents host-kernel assumptions.
+- **Security:** control file regular/root-owned/0600/one byte, no symlink following;
+  control FD closed in child, kmsg FD CLOEXEC. Actual player FD inspection passes.
+- **34 first, failure:** Android completed `39c0e1b9-f143-4c1e-8796-6fb9ed9f8d3b`,
+  state remained 0, automatic fastboot observed 142.37 s after host boot command.
+- **33 last, success:** automatic readiness observed uptime 39.20; kernel guard
+  accepted at 133.328334. Same boot `c5d0a291-8678-40ff-9fd2-f19d2e4eda0d`,
+  same player 1575, caps zero at uptime 180.04, both deadlines survived. No manual
+  /run acceptance marker. Later live recheck uptime 553.64, RSS 13980 KiB.
+- **Verification:** 75 tests pass/no skips; state failure and malformed states,
+  inode sharing, early child exit, capability/legacy proc format, unsafe metadata,
+  CLOEXEC; actual-image emulation; device sandbox self-test. Full p28 unchanged.
+- **Carrier/rollback:** new SHA
+  `a5b291de48a24824dbfd3f6a8e29c6f48d64d97fc3cf83c38309935079bfe101`;
+  only launcher and shell guard differ inside archive. Staged/backup/activated
+  hashes verified, previous version retained as `.before-boot-accept-33`.
+  CompasOS left running, original Android still installed; no boot partition write.
+- **Limit:** one-shot startup liveness, not frame/full-feature/late-crash health.
+  Native installation, late/independent recovery and previous functional gates
+  remain open. [Report](docs/compasos-auto-accept-33-34.md) and
+  [receipt](docs/compasos-auto-accept-33-34.json).
+
 ## Carrier 31–32: diagnostic-specific argument dependency removed
 
 - **Change:** early hardware setup still checks PID-1 parent and rootfs identity,
