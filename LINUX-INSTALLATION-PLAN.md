@@ -81,6 +81,51 @@ Do not confuse a hostless Android-hosted player with autonomous native Linux.
    BootROM USB rescue, SD bootloader, UART pinout or native Linux distribution
    was found. Do not infer a usable recovery from a similar SoC.
 
+## Related Exynos projects — new source leads (2026-12-03)
+
+See [the comparative source review and agent tasks](docs/exynos-related-linux-ports-20261203.md).
+The closest working Linux distribution precedent is AsteroidOS on Casio
+WSD-F21HR (medaka), nominal Exynos7270, Android Pie, patched downstream
+4.4.133, AArch64 kernel and ARM32 hard-float userspace. Its board initramfs
+hook offers early ADB if the expected root marker is absent, and has a short
+physical-key selection path. It uses Android HAL components and a different
+boot container; it is not an unchanged-kernel M6 solution. Casio also lists
+manufacturer U-Boot source archives for medaka and kingyo (same nominal SoC,
+kingyo port in progress). Inspect source offline against our boot0
+disassembly, particularly native image parsing and reboot/selection semantics.
+This is a higher-priority source lead than generic modern Exynos U-Boot.
+
+Adjacent precedents: Exynos7570 Galaxy J4 postmarketOS internal-storage boot
+report (MR 5936, December 2024), Xcover4, and J3 2017 recovery sources;
+same-family Tizen Exynos7270 kernel mirror. They establish research directions,
+not M6 compatibility. The [comparative document](docs/exynos-related-linux-ports-20261203.md)
+distinguishes inspected files from unverified archive/MR leads.
+
+Parallel host-only tasks R0/R1: inspect Casio bootloader sources and AsteroidOS
+initrd/device recipes, then record exact source/disassembly comparisons.
+Extend I2/I3 with a separately tested early USB rescue mode in RAM, using
+the M6's proven USB transport and event ABI; never confuse post-PID1 rescue
+with an independent restore path. Keep the first Android canary minimal.
+Keep the proven disk-root scheme; no foreign flash commands, no userdata
+writes, no sparse rootfs conversion, no replacement kernel or bootloader.
+
+### Local evidence correction (latest agent commit)
+
+[Latest p22 restore-baseline report](docs/m6-p22-restore-baseline-20261203.md)
+supersedes earlier claims of stock recovery: the report identifies the
+ff2dc01b... image as a Linux recovery, and the old backup as non-inflating
+and unverified. It also records a later live p22 hash beginning 4112b75b...,
+different from the stated ff2dc01b... baseline. Reconcile these two receipts
+against fresh read-only full hashes before selecting any restore artifact.
+Do not label either as factory OTA recovery. Plain fastboot reboot and
+RAM control boot were observed to return to Android; fastboot partition
+restore remains unproven. The hard stop on selector writes remains in force.
+The [later offline p22 selector build](docs/m6-p22-selector-built-unwritten-20261203.md)
+was deliberately left unwritten: an empty partition-size response still
+leaves fastboot restoration unproven. Preserve that work as an offline
+candidate, not an approved installation.
+No native p28 or p22 write is authorized by this update.
+
 ## Ranked architecture and explicit decision
 
 | Route | Value | Status |
@@ -267,6 +312,8 @@ mode or hash. If I0/I1 cannot be satisfied, prioritize reversible Android-hosted
 player use and seek device-specific recovery evidence instead of escalating
 bootloader modifications.
 
-**Next action:** I0 read-only p28/p22 provenance audit, then I1 physical
-stock recovery/fastboot matrix. Not another flash and not another full player
-build. Record actual results in a new dated evidence report.
+**Next action:** reconcile I0 p28/p22 read-only receipts and I1 independent
+restore evidence; in parallel perform R0/R1 from the related-Exynos source
+review. Do not repeat completed tests unless receipts conflict or are stale.
+No flash or replacement bootloader build. Record results and unresolved
+comparisons in a dated evidence report.
