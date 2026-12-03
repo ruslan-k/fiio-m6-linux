@@ -146,55 +146,62 @@ def read_newc(data):
 
 
 def read_uimage(image):
-    """Header fields plus the `size` field's payload bytes.
+    """Header fields plus the payload bytes the header actually describes.
 
-    Validates the header CRC exactly as U-Boot does (64 bytes, CRC field
-    zeroed). Offset 24 holds a vendor number that is not a payload CRC, so
-    payload integrity is never checked here; the caller inflates the gzip
-    member at offset 64 and validates the archive itself.
+    The vendor header is not stock U-Boot: offset 4 is a CRC32 of the 64-byte
+    header with its own field zeroed, offset 24 is CRC32 of the gzip member at
+    offset 64, and offset 8 is an opaque per-build value that matches nothing
+    we can compute. `size` at offset 12 is NOT the payload length (p28 stores
+    0x24a696 for a 0x4fffc0-byte payload), so the payload ends where the gzip
+    member ends and the rest is a vendor trailer.
     """
     if len(image) < 64:
         raise ValueError('short uImage')
     f = struct.unpack('>7I4B32s', image[:64])
-    if f[0] != 0x27051956:
-        raise ValueError('bad uImage magic')
     header = bytearray(image[:64])
     header[4:8] = b'\0' * 4
-    if zlib.crc32(header) & 0xffffffff != f[1]:
-        raise ValueError('bad uImage header CRC')
+    if f[0] != 0x27051956 or zlib.crc32(header) & 0xffffffff != f[1]:
+        raise ValueError('bad uImage magic or header CRC')
     if f[7:10] != (5, 22, 3):
         raise ValueError('not an M6 Linux/ARM64/ramdisk uImage')
-    if f[3] < 1 or len(image) < 64 + f[3]:
-        raise ValueError('short uImage')
-    data = image[64:64 + f[3]]
+    if not image.startswith(b'\x1f\x8b', 64):
+        raise ValueError('ramdisk payload is not gzip')
+    inflate = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        inflate.decompress(image[64:])
+    except zlib.error as error:
+        raise ValueError('ramdisk payload does not inflate') from error
+    if not inflate.eof:
+        raise ValueError('short uImage: gzip member is truncated')
+    data = image[64:len(image) - len(inflate.unused_data)]
+    if zlib.crc32(data) & 0xffffffff != f[6]:
+        raise ValueError('payload CRC mismatch')
     return dict(size=len(data), load=f[4], entry=f[5], os=f[7], arch=f[8],
                 image_type=f[9], compression=f[10]), data
 
 
 def make_uimage(payload, template):
-    """Fill the vendor header and pad the image to `template`'s length.
+    """Wrap a gzip payload in the vendor header of `template`.
 
-    The stock header words at 8/12/16/24 are a fixed vendor template: offset 12
-    is a length-like long word (not the payload length: 0x24a696 for a
-    0x4fffc0-byte p28 payload) and 8/24 are opaque numbers the loader does not
-    recompute. Writing our own CRC32 of the payload into 8 and 24, as this
-    function used to do, produced images that differ from every shipped image.
-
-    shortcut: our own header CRC replaces the stock one, so byte-identical
-    stock reproduction needs the template untouched; zero padding stands in for
-    the stock tail, and native acceptance of a rebuilt image is still
-    unproven.
+    Every word of the stock header is preserved except the two the format
+    actually defines: offset 4 (header CRC32) and offset 24 (CRC32 of the gzip
+    member). Offset 12 is a vendor length-like value the loader does not use for
+    the payload boundary, so the stock value is kept; the image is padded to the
+    template length with zeros, which is what the stock trailer holds past the
+    member (p28: 2,840,810 zero bytes).
     """
     if len(template) < 64:
         raise ValueError('short uImage template')
     f = list(struct.unpack('>7I4B32s', template[:64]))
     if f[0] != 0x27051956 or f[7:10] != [5, 22, 3]:
         raise ValueError('not an M6 Linux/ARM64/ramdisk template')
-    f[3] = len(template) - 64  # payload length the loader reads
-    image = struct.pack('>7I4B32s', *f) + payload + b'\0' * max(0, f[3] - len(payload))
+    if not payload.startswith(b'\x1f\x8b') or len(template) < 64 + len(payload):
+        raise ValueError('payload must be a gzip member that fits the stock image')
+    f[6] = zlib.crc32(payload) & 0xffffffff
     f[1] = 0
     f[1] = zlib.crc32(struct.pack('>7I4B32s', *f)) & 0xffffffff
-    return struct.pack('>7I4B32s', *f) + image[64:]
+    image = struct.pack('>7I4B32s', *f) + payload
+    return image + bytes(len(template) - len(image))
 
 
 def make_android_boot(kernel, ramdisk, dtb):

@@ -64,6 +64,36 @@ family but a different build: it shares header, CPIO size and compressed length
 with something that does not inflate as a contiguous gzip stream, and its
 variable content differs; it is not a usable "stock" reference.
 
+## Header format correction (2026-12-03, later in the same session)
+
+The first reading of this inventory said all four words after the magic were an
+"opaque vendor template" with no computable meaning. Re-measured, two of them
+are meaningful and one is checkable against every sample:
+
+- **offset 4** — CRC32 of the 64-byte header with this field zeroed (all four
+  images match).
+- **offset 24** — **CRC32 of the gzip member** at offset 64, including its
+  own trailer and excluding the vendor padding after it. Verified on p28
+  (`0x2c027b3a`), p22 (`0x67ba8654`), OTA ramdisk (`0x4e1a80e9`) and OTA
+  recovery (`0x4b4439f8`).
+- **offset 12** — not the payload length: p28 stores `0x24a696` for a
+  `0x4fffc0`-byte payload. It must not be treated as the payload boundary.
+- **offset 8** — differs per image (`5ec39dea`, `5df34024`, `5ec39dd1`,
+  `5ec39dea`) and matches no variant we computed (CRC32/Adler32 of header,
+  payload, member; lengths). Two images share the value `0x5ec39dea`
+  (p28 and OTA recovery), so it is a build-family constant, not a checksum of
+  this image. Kept verbatim from the template.
+
+What this changes: `read_uimage` now locates the payload by the gzip member,
+validates the header CRC and the member CRC, and `make_uimage` recomputes
+offsets 4 and 24 while copying every other stock word. Rebuilding p22, the OTA
+ramdisk and the OTA recovery from their own payloads now reproduces all three
+byte for byte. p28 cannot be reproduced byte-exactly because its vendor
+trailer past the member is real data, not zeros; the loader's copy loop reads a
+fixed length, so the rebuilt p28 keeps the member intact and zero-fills the
+trailer — a difference that has never been exercised on hardware.
+
+
 ## p22 (recovery) — heritage
 
 - Live p22 header is a different template (`w2=0x5df34024`, `w3=0x482a7e`,

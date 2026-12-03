@@ -93,23 +93,25 @@ class M6BootImageTest(unittest.TestCase):
         payload = gzip.compress(b'newc-archive', mtime=0)
         image = self.m.make_uimage(payload, bytes(template) + b'\0' * (4096 - 23))
         header, result = self.m.read_uimage(image)
-        self.assertEqual(result[:len(payload)], payload)
-        self.assertEqual(len(result), len(image) - 64)
-        self.assertEqual(result[len(payload):].count(0), len(result) - len(payload))
+        # The payload boundary is the gzip member, not the vendor size field.
+        self.assertEqual(result, payload)
+        self.assertEqual(len(image), 64 + len(payload) + (4096 - 23 - len(payload)))
         self.assertEqual(header['load'], 0x40800000)
         self.assertEqual(header['entry'], 0x40800000)
         self.assertEqual(header['compression'], 0)
+        self.assertEqual(struct.unpack('>I', image[24:28])[0], zlib.crc32(payload) & 0xffffffff)
         with self.assertRaises(ValueError):
-            self.m.read_uimage(bytes(template) + b'\0' * (len(payload) - 1))
-        for offset in (0,):
-            bad = bytearray(image)
-            bad[offset] ^= 1
-            with self.assertRaises(ValueError):
-                self.m.read_uimage(bytes(bad))
+            self.m.make_uimage(b'not-gzip', bytes(template) + b'\0' * 4096)
+        bad = bytearray(image)
+        bad[40] ^= 1
+        with self.assertRaises(ValueError):
+            self.m.read_uimage(bytes(bad))
+        bad = bytearray(image)
+        bad[70] ^= 1
+        with self.assertRaises(ValueError):
+            self.m.read_uimage(bytes(bad))
         with self.assertRaises(ValueError):
             self.m.read_uimage(struct.pack('>7I4B32s', *[0x27051956, 0, 0, 0, 0, 0, 0, 5, 22, 3, 0, b'ramdisk']))
-        with self.assertRaises(ValueError):
-            self.m.make_uimage(payload, bytes(template[:63]))
 
     def test_android_container_uses_raw_gzip_and_byte_exact_stock_components(self):
         kernel = bytearray(4096)
