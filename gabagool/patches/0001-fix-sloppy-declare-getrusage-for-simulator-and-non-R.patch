@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: M6 port integration <m6-port@localhost>
+Date: Thu, 3 Dec 2026 19:52:46 +0400
+Subject: [PATCH 1/2] fix(sloppy): declare getrusage for simulator and non-R1
+ builds
+
+---
+ apps/sloppy/sloppy.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/apps/sloppy/sloppy.c b/apps/sloppy/sloppy.c
+index cedd93b..593ef66 100644
+--- a/apps/sloppy/sloppy.c
++++ b/apps/sloppy/sloppy.c
+@@ -10,6 +10,9 @@
+  * as published by the Free Software Foundation; either version 2
+  * of the License, or (at your option) any later version.
+  ****************************************************************************/
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE /* tm_gmtoff is a GNU/BSD extension used by sloppy_wifi.inc */
++#endif
+ #include "config.h"
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -20,6 +23,7 @@
+ #include <time.h>
+ #include <math.h>
+ #include <pthread.h>                    /* sl_log's lock: worker threads log too, in the harness as on the R1 */
++#include <sys/resource.h>               /* bl_extra() calls getrusage() in simulator builds too */
+ #include <unistd.h>
+ #include <errno.h>                      /* the card's errors (sloppy_card_error) */
+ #if defined(HIBY_R1) && !defined(SIMULATOR)

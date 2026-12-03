@@ -7,7 +7,8 @@ upstream source stays in its own working tree with original history. Do not
 vendor the full Rockbox tree into this repository or mix it into legacy
 `player/`. The outer repository tracks the M6 boot/rootfs/hardware code,
 `gabagool/upstream.lock`, and `gabagool/patches/series` plus mail-format patches.
-The patch list is intentionally empty until native Rockbox changes exist.
+The patch list currently carries two simulator fixes. Keep those
+upstreamable fixes separate from upcoming M6-specific target patches.
 
 Prefer new target-specific files and narrowly scoped build/source-selection
 hooks over changes to upstream UI/audio/library code. Put M6-only changes in

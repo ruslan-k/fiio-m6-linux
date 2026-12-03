@@ -1,3 +1,4 @@
 # Ordered git format-patch filenames (one per line).
-# Empty until the native M6 Rockbox target is implemented.
-# Keep M6-only changes in this stack; never copy upstream source into player/.
+# Keep target changes in this stack; never copy upstream source into player/.
+0001-fix-sloppy-declare-getrusage-for-simulator-and-non-R.patch
+0002-fix-simulator-feed-touch-trail-and-USB-card-state-to.patch
